@@ -645,10 +645,10 @@
   <!-- LÓGICA DO APLICATIVO -->
   <script>
 
-// Celular: mantém 800 (como já funciona). Computador: usa a largura real da janela.
+// Largura padrão idêntica à do container (.pdf-page-container: 700px)
+// Garante proporção 1:1 e centralização perfeita sem folgas assimétricas no canvas
 function larguraJanelaPDF() {
-  const ehCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 800;
-  return ehCelular ? 800 : document.documentElement.clientWidth;
+  return 700;
 }
 
      // ===== FUNÇÕES NOVAS (início) =====
