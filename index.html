@@ -1488,7 +1488,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
           jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
+          pagebreak: { mode: 'css' }
         };
         blob = await html2pdf().set(opt).from(element).outputPdf('blob');
         const file = new File([blob], nomeArquivo, { type: 'application/pdf' });
@@ -1579,7 +1579,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
           jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
+          pagebreak: { mode: 'css' }
         };
         blob = await html2pdf().set(opt).from(element).outputPdf('blob');
         const file = new File([blob], nomeArquivo, { type: 'application/pdf' });
@@ -1785,6 +1785,14 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         box.classList.add('hidden');
         input.value = '';
       }
+      const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
+      const ta = document.getElementById(`serv-mat-lista-${id}`);
+      if ((tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') && ta && ta.value.trim() === '') {
+        const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
+        if (q > 0) {
+          calcularESugerirMateriais(id, false);
+        }
+      }
     }
     function alternarCaixaMaterial(id) {
       const tM = document.getElementById(`serv-mat-tipo-${id}`).value;
@@ -1801,14 +1809,28 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         if (dica) dica.classList.add('hidden');
       } else if (tM === 'Mão de Obra + Material') {
         bM.classList.remove('hidden');
-        lM.innerText = "Quais materiais inclusos (fornecidos por você)?";
-        if (btnSug) btnSug.classList.add('hidden');
-        if (dica) dica.classList.add('hidden');
+        lM.innerText = "Lista de materiais inclusos (fornecidos pelo prestador):";
+        if (btnSug) btnSug.classList.remove('hidden');
+        if (dica) {
+          dica.innerText = "💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF e contrato, estes materiais constarão como fornecidos por você (prestador).";
+          dica.classList.remove('hidden');
+        }
+
+        // Se o textarea estiver vazio e a quantidade já tiver sido preenchida, calcula automaticamente
+        if (ta && ta.value.trim() === '') {
+          const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
+          if (q > 0) {
+            calcularESugerirMateriais(id, false);
+          }
+        }
       } else if (tM === 'Mão de Obra + Lista para o cliente') {
         bM.classList.remove('hidden');
         lM.innerText = "Lista de materiais para o cliente comprar:";
         if (btnSug) btnSug.classList.remove('hidden');
-        if (dica) dica.classList.remove('hidden');
+        if (dica) {
+          dica.innerText = "💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF, esta lista será organizada no Guia de Compras na Página 2.";
+          dica.classList.remove('hidden');
+        }
 
         // Se o textarea estiver vazio e a quantidade já tiver sido preenchida, calcula automaticamente
         if (ta && ta.value.trim() === '') {
@@ -1825,7 +1847,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     function aoDigitarQtdServico(id) {
       const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
       const ta = document.getElementById(`serv-mat-lista-${id}`);
-      if (tM === 'Mão de Obra + Lista para o cliente' && ta && ta.value.trim() === '') {
+      if ((tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') && ta && ta.value.trim() === '') {
         const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
         if (q > 0) {
           calcularESugerirMateriais(id, false);
@@ -2486,46 +2508,49 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             `;
           }).join('');
 
+          pagMateriais.style.pageBreakBefore = 'always';
+          pagMateriais.style.breakBefore = 'page';
+          pagMateriais.style.display = 'block';
+          pagMateriais.className = 'pt-4 space-y-3';
           pagMateriais.innerHTML = `
-            <div class="html2pdf__page-break" style="height:0; margin:0; padding:0;"></div>
-            <div class="pt-4 space-y-3">
-              <div class="border-b-2 border-emerald-800 pb-2 flex justify-between items-start avoid-break">
-                <div class="space-y-0.5">
-                  <div class="flex items-center gap-2">
-                    <span class="text-xl">🛒</span>
-                    <div>
-                      <h2 class="text-base font-black text-emerald-950 uppercase tracking-wide leading-tight">Guia de Compras de Materiais</h2>
-                      <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Anexo da Proposta • Lista Estimada de Insumos para o Cliente</p>
-                    </div>
+            <div class="border-b-2 border-emerald-800 pb-2 flex justify-between items-start avoid-break">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">🛒</span>
+                  <div>
+                    <h2 class="text-base font-black text-emerald-950 uppercase tracking-wide leading-tight">Guia de Compras de Materiais</h2>
+                    <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Anexo da Proposta • Lista Estimada de Insumos para o Cliente</p>
                   </div>
                 </div>
-                <div class="text-right">
-                  <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full text-[9px] uppercase border border-emerald-300">Anexo - Pág. 2</span>
-                  <p class="text-[10px] text-slate-500 mt-1 font-semibold">${refTexto}</p>
-                </div>
               </div>
-
-              <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[10px] text-emerald-950 leading-relaxed avoid-break space-y-1">
-                <div class="font-extrabold flex items-center gap-1.5 text-emerald-900 text-[10px]">
-                  <i class="fa-solid fa-circle-info text-emerald-600"></i> Orientações para Compra na Loja de Materiais:
-                </div>
-                <p class="text-slate-700 leading-snug">
-                  Prezado(a) cliente, esta lista reúne a <strong>estimativa quantitativa recomendada</strong> para a perfeita execução dos serviços contratados. 
-                  Apresente este anexo ao vendedor da loja de sua confiança para cotação e escolha das marcas/padrões de sua preferência.
-                </p>
-              </div>
-
-              <div class="space-y-2.5">${cardsHtml}</div>
-
-              <div class="border-t pt-2 mt-2 text-[9px] text-slate-500 text-center avoid-break">
-                * Quantitativos calculados com base nas metragens e normas técnicas de consumo médio. Variações podem ocorrer conforme marcas, paginação das peças e estado da base.
+              <div class="text-right">
+                <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full text-[9px] uppercase border border-emerald-300">Anexo - Pág. 2</span>
+                <p class="text-[10px] text-slate-500 mt-1 font-semibold">${refTexto}</p>
               </div>
             </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[10px] text-emerald-950 leading-relaxed avoid-break space-y-1">
+              <div class="font-extrabold flex items-center gap-1.5 text-emerald-900 text-[10px]">
+                <i class="fa-solid fa-circle-info text-emerald-600"></i> Orientações para Compra na Loja de Materiais:
+              </div>
+              <p class="text-slate-700 leading-snug">
+                Prezado(a) cliente, esta lista reúne a <strong>estimativa quantitativa recomendada</strong> para a perfeita execução dos serviços contratados. 
+                Apresente este anexo ao vendedor da loja de sua confiança para cotação e escolha das marcas/padrões de sua preferência.
+              </p>
+            </div>
+
+            <div class="space-y-2.5">${cardsHtml}</div>
+
+            <div class="border-t pt-2 mt-2 text-[9px] text-slate-500 text-center avoid-break">
+              * Quantitativos calculados com base nas metragens e normas técnicas de consumo médio. Variações podem ocorrer conforme marcas, paginação das peças e estado da base.
+            </div>
           `;
-          pagMateriais.style.display = 'block';
         } else {
-          pagMateriais.innerHTML = '';
+          pagMateriais.style.pageBreakBefore = '';
+          pagMateriais.style.breakBefore = '';
           pagMateriais.style.display = 'none';
+          pagMateriais.className = '';
+          pagMateriais.innerHTML = '';
         }
       }
       // Bloco de acréscimo de Nota Fiscal após os serviços
@@ -2651,7 +2676,7 @@ const opt = {
   image: { type: 'jpeg', quality: 0.98 },
   html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
   jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-  pagebreak: { mode: ['css', 'legacy'] }
+  pagebreak: { mode: 'css' }
 };
 gerarPDFSeguro(element, opt);
     }
@@ -2666,7 +2691,7 @@ function gerarPDF(id) {
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
     jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'] }
+    pagebreak: { mode: 'css' }
   };
   gerarPDFSeguro(element, opt);
 }
@@ -3382,7 +3407,7 @@ function mudarTempoFin(tempo) {
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'] }
+        pagebreak: { mode: 'css' }
       };
       gerarPDFSeguro(element, opt);
     }
@@ -3423,7 +3448,7 @@ function mudarTempoFin(tempo) {
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
           jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
+          pagebreak: { mode: 'css' }
         };
 
         blob = await html2pdf().set(opt).from(element).outputPdf('blob');
