@@ -25,6 +25,7 @@
   <style>
     .pdf-page-container { width: 700px; margin: 0 auto; background: white; box-sizing: border-box; }
     .avoid-break { page-break-inside: avoid !important; break-inside: avoid !important; }
+    .html2pdf__page-break { page-break-before: always !important; break-before: page !important; }
   </style>
 <!-- SISTEMA DE PROTEÇÃO ANTICÓPIA -->
   <script>
@@ -642,6 +643,45 @@
       </div>
       <div class="grid grid-cols-2 gap-2 avoid-break"><div class="bg-slate-50 p-2 rounded-lg border border-slate-200 text-[10px] space-y-0.5"><p><strong>Prazo Estimado:</strong> <span id="pdf-cond-prazo"></span></p><p><strong>Forma de Pagamento:</strong> <span id="pdf-cond-pagto"></span></p><p><strong>Validade do Orçamento:</strong> <span id="pdf-cond-validade"></span></p><p><strong>Chave Pix:</strong> <span id="pdf-prof-pix"></span> (<span id="pdf-prof-pix-titular"></span>)</p></div><div class="bg-blue-50 p-2 rounded-lg border border-blue-200 flex flex-col justify-center text-right"><span class="text-[9px] text-blue-800 font-bold uppercase">VALOR TOTAL DO ORÇAMENTO</span><span id="pdf-valor-final" class="text-xl font-black text-blue-900">R$ 0,00</span></div></div>
       <div id="pdf-footer-garantia" class="border-t pt-2 mt-2 text-center text-[9px] text-slate-500 avoid-break">Garantia.</div>
+
+      <!-- PÁGINA 2: ANEXO - GUIA DE COMPRAS DE MATERIAIS PARA O CLIENTE -->
+      <div id="pdf-pagina-materiais" class="html2pdf__page-break pt-6 space-y-4 hidden" style="page-break-before: always; break-before: page;">
+        <!-- Cabeçalho do Anexo -->
+        <div class="border-b-2 border-emerald-800 pb-2 flex justify-between items-start avoid-break">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🛒</span>
+              <div>
+                <h2 class="text-base font-black text-emerald-950 uppercase tracking-wide leading-tight">Guia de Compras de Materiais</h2>
+                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Anexo da Proposta • Lista Estimada de Insumos para o Cliente</p>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full text-[9px] uppercase border border-emerald-300">Anexo - Pág. 2</span>
+            <p id="pdf-mat-ref-orc" class="text-[10px] text-slate-500 mt-1 font-semibold"></p>
+          </div>
+        </div>
+
+        <!-- Orientações ao Cliente -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[10px] text-emerald-950 leading-relaxed avoid-break space-y-1">
+          <div class="font-extrabold flex items-center gap-1.5 text-emerald-900 text-[10px]">
+            <i class="fa-solid fa-circle-info text-emerald-600"></i> Orientações para Compra na Loja de Materiais:
+          </div>
+          <p class="text-slate-700 leading-snug">
+            Prezado(a) cliente, esta lista reúne a <strong>estimativa quantitativa recomendada</strong> para a perfeita execução dos serviços contratados. 
+            Apresente este anexo ao vendedor da loja de sua confiança para cotação e escolha das marcas/padrões de sua preferência.
+          </p>
+        </div>
+
+        <!-- Cards dos serviços com as listas de materiais em formato checklist -->
+        <div id="pdf-mat-container-servicos" class="space-y-3"></div>
+
+        <!-- Rodapé do Guia de Compras -->
+        <div class="border-t pt-2 mt-4 text-[9px] text-slate-500 text-center avoid-break">
+          * Quantitativos calculados com base nas metragens e normas técnicas de consumo médio. Variações podem ocorrer conforme marcas, paginação das peças e estado da base.
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1747,11 +1787,20 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fornecimento de Material</label><select id="serv-mat-tipo-${id}" onchange="alternarCaixaMaterial(${id})" class="w-full border rounded-xl p-2.5 text-sm bg-white"><option value="Somente Mão de Obra">Somente Mão de Obra</option><option value="Mão de Obra + Material">Mão de Obra + Material</option><option value="Mão de Obra + Lista para o cliente">Mão de Obra + Lista para o cliente</option></select></div>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 bg-white p-3 rounded-xl border border-slate-200">
-      <div><label id="lbl-qtd-${id}" class="block text-xs font-semibold text-slate-600 mb-1">Metragem Total (m²)</label><input type="number" id="serv-qtd-${id}" oninput="calcularTotalGeral()" inputmode="decimal" class="w-full border rounded-lg p-2 text-sm bg-slate-50" placeholder="Ex: 50"></div>
+      <div><label id="lbl-qtd-${id}" class="block text-xs font-semibold text-slate-600 mb-1">Metragem Total (m²)</label><input type="number" id="serv-qtd-${id}" oninput="calcularTotalGeral(); aoDigitarQtdServico(${id});" inputmode="decimal" class="w-full border rounded-lg p-2 text-sm bg-slate-50" placeholder="Ex: 50"></div>
       <div><label id="lbl-val-${id}" class="block text-xs font-semibold text-slate-600 mb-1">Valor Unitário (R$)</label><input type="number" id="serv-val-unit-${id}" oninput="calcularTotalGeral()" inputmode="decimal" class="w-full border rounded-lg p-2 text-sm bg-slate-50" value="${perfil.m2 || ''}"></div>
       <div class="col-span-2 md:col-span-1"><label class="block text-xs font-semibold text-slate-600 mb-1">Subtotal Mão de Obra</label><input type="text" id="serv-subtotal-${id}" readonly class="w-full border rounded-lg p-2 text-sm bg-slate-100 font-bold text-slate-800" value="R$ 0,00"></div>
     </div>
-    <div id="box-mat-detalhes-${id}" class="hidden"><label id="lbl-mat-detalhes-${id}" class="block text-xs font-bold text-slate-700 mb-1">Quais materiais serão fornecidos pelo cliente?</label><textarea id="serv-mat-lista-${id}" rows="2" class="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"></textarea></div>
+    <div id="box-mat-detalhes-${id}" class="hidden space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <label id="lbl-mat-detalhes-${id}" class="block text-xs font-bold text-slate-700">Quais materiais serão fornecidos pelo cliente?</label>
+        <button type="button" id="btn-sugerir-mat-${id}" onclick="calcularESugerirMateriais(${id})" class="hidden text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg px-2.5 py-1 transition flex items-center gap-1.5 shadow-2xs">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> Sugerir materiais com base na metragem
+        </button>
+      </div>
+      <textarea id="serv-mat-lista-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none font-sans leading-relaxed" placeholder="A lista de materiais aparecerá aqui e no anexo do PDF para o cliente comprar..."></textarea>
+      <p id="dica-mat-lista-${id}" class="text-[10px] text-slate-500 italic hidden">💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF, esta lista será organizada no Guia de Compras na Página 2.</p>
+    </div>
    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Observações deste Serviço</label><textarea id="serv-obs-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Ex: Assentamento com nivelador de piso, junta de 2mm. Serviço inclui recorte de rodapé."></textarea></div>
   `;
   container.prepend(card); alternarCamposCobranca(id); calcularTotalGeral();
@@ -1781,11 +1830,266 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       }
     }
     function alternarCaixaMaterial(id) {
-      const tM = document.getElementById(`serv-mat-tipo-${id}`).value; const bM = document.getElementById(`box-mat-detalhes-${id}`); const lM = document.getElementById(`lbl-mat-detalhes-${id}`);
-      if(tM==='Somente Mão de Obra') { bM.classList.remove('hidden'); lM.innerText="Quais materiais fornecidos pelo cliente?"; }
-      else if(tM==='Mão de Obra + Material') { bM.classList.remove('hidden'); lM.innerText="Quais materiais inclusos (fornecidos por ti)?"; }
-      else if(tM==='Mão de Obra + Lista para o cliente') { bM.classList.remove('hidden'); lM.innerText="Lista de materiais para o cliente comprar:"; }
-      else { bM.classList.add('hidden'); }
+      const tM = document.getElementById(`serv-mat-tipo-${id}`).value;
+      const bM = document.getElementById(`box-mat-detalhes-${id}`);
+      const lM = document.getElementById(`lbl-mat-detalhes-${id}`);
+      const btnSug = document.getElementById(`btn-sugerir-mat-${id}`);
+      const dica = document.getElementById(`dica-mat-lista-${id}`);
+      const ta = document.getElementById(`serv-mat-lista-${id}`);
+
+      if (tM === 'Somente Mão de Obra') {
+        bM.classList.remove('hidden');
+        lM.innerText = "Quais materiais fornecidos pelo cliente?";
+        if (btnSug) btnSug.classList.add('hidden');
+        if (dica) dica.classList.add('hidden');
+      } else if (tM === 'Mão de Obra + Material') {
+        bM.classList.remove('hidden');
+        lM.innerText = "Quais materiais inclusos (fornecidos por você)?";
+        if (btnSug) btnSug.classList.add('hidden');
+        if (dica) dica.classList.add('hidden');
+      } else if (tM === 'Mão de Obra + Lista para o cliente') {
+        bM.classList.remove('hidden');
+        lM.innerText = "Lista de materiais para o cliente comprar:";
+        if (btnSug) btnSug.classList.remove('hidden');
+        if (dica) dica.classList.remove('hidden');
+
+        // Se o textarea estiver vazio e a quantidade já tiver sido preenchida, calcula automaticamente
+        if (ta && ta.value.trim() === '') {
+          const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
+          if (q > 0) {
+            calcularESugerirMateriais(id, false);
+          }
+        }
+      } else {
+        bM.classList.add('hidden');
+      }
+    }
+
+    function aoDigitarQtdServico(id) {
+      const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
+      const ta = document.getElementById(`serv-mat-lista-${id}`);
+      if (tM === 'Mão de Obra + Lista para o cliente' && ta && ta.value.trim() === '') {
+        const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
+        if (q > 0) {
+          calcularESugerirMateriais(id, false);
+        }
+      }
+    }
+
+    function calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs = '') {
+      if (!qtd || qtd <= 0) return '';
+      const sLower = (servicoNome || '').toLowerCase();
+      const obsLower = (obs || '').toLowerCase();
+      const textoGeral = (sLower + ' ' + obsLower).trim();
+      let itens = [];
+
+      // 1. Cerâmica / Porcelanato
+      if (textoGeral.includes('porcelan') || textoGeral.includes('cerâm') || textoGeral.includes('ceram')) {
+        const margemPiso = Math.ceil(qtd * 1.10); // 10% quebra/recortes
+        const sacosArgamassa = Math.ceil((qtd * 7) / 20); // ~7kg/m² (1 saco 20kg a cada ~2.8m²)
+        const tipoArgamassa = textoGeral.includes('porcelan') ? 'Argamassa AC-III Especial' : 'Argamassa Colante AC-II';
+        const kgRejunte = Math.max(1, Math.ceil(qtd * 0.4)); // ~400g/m²
+        const clipes = Math.ceil(qtd * 10);
+        const cunhas = Math.min(300, Math.ceil(qtd * 5));
+
+        itens.push(`Piso / Revestimento (formato a escolher): ~${margemPiso} m² (já com 10% de margem p/ recortes)`);
+        itens.push(`${tipoArgamassa}: ${sacosArgamassa} saco(s) de 20kg`);
+        itens.push(`Rejunte flexível impermeável (cor a escolher): ${kgRejunte} kg`);
+        itens.push(`Clipes niveladores espaçadores: ~${clipes} un`);
+        itens.push(`Cunhas niveladoras plásticas reutilizáveis: ~${cunhas} un`);
+        itens.push(`Espaçadores tipo cruz (junta conforme especificação do fabricante)`);
+      }
+      // 2. Piso Quente (Laminado)
+      else if (textoGeral.includes('laminad')) {
+        const margemPiso = Math.ceil(qtd * 1.10);
+        const mRodape = Math.ceil(qtd * 0.85);
+        const tubosCola = Math.max(1, Math.ceil(mRodape / 15));
+        const perfis = Math.max(1, Math.ceil(qtd / 15));
+
+        itens.push(`Piso Laminado: ~${margemPiso} m² (com 10% de margem p/ recortes)`);
+        itens.push(`Manta polietileno acústica redutora de ruído: ~${margemPiso} m²`);
+        itens.push(`Rodapés para laminado: ~${mRodape} metros lineares`);
+        itens.push(`Cola de fixação para rodapé: ${tubosCola} tubo(s)`);
+        itens.push(`Perfis redutores / transição de portas: ${perfis} un`);
+      }
+      // 3. Piso Quente (Vinílico / LVT)
+      else if (textoGeral.includes('viníl') || textoGeral.includes('vinil') || textoGeral.includes('lvt')) {
+        const margemPiso = Math.ceil(qtd * 1.08);
+        const sacosMassa = Math.ceil((qtd * 2.5) / 20);
+        const litPrimer = Math.max(1, Math.ceil(qtd * 0.15));
+        const kgCola = Math.ceil((qtd * 0.35) / 4);
+        const mRodape = Math.ceil(qtd * 0.85);
+
+        itens.push(`Piso Vinílico (LVT/régua): ~${margemPiso} m² (com 8% a 10% de margem)`);
+        itens.push(`Massa autonivelante / de preparação: ${sacosMassa} saco(s) de 20kg`);
+        itens.push(`Primer promotor de aderência para base: ${litPrimer} litro(s)`);
+        itens.push(`Adesivo acrílico específico p/ vinílico: ${kgCola} galão(ões) de 4kg`);
+        itens.push(`Rodapé em poliestireno (resistente a umidade): ~${mRodape} metros`);
+        itens.push(`Cola de fixação para rodapés: ${Math.max(1, Math.ceil(mRodape / 15))} tubo(s)`);
+      }
+      // 4. Gesso Plaquinha 60x60
+      else if (textoGeral.includes('plaquinha') || textoGeral.includes('placa 60') || textoGeral.includes('placas 60') || (textoGeral.includes('gesso') && textoGeral.includes('placa'))) {
+        const placas = Math.ceil(qtd * 3 * 1.05); // ~3 placas por m² + 5% margem
+        const kgGessoPo = Math.ceil(qtd * 1.2);
+        const sacosGesso = Math.ceil(kgGessoPo / 40);
+        const sacosCola = Math.ceil((qtd * 0.5) / 5);
+        const mArame = Math.ceil(qtd * 1.5);
+        const kgSisal = Math.max(1, Math.ceil(qtd * 0.05));
+
+        itens.push(`Placas de Gesso 60x60cm: ~${placas} placas (com 5% margem)`);
+        itens.push(`Gesso em pó para chumbamento e acabamento: ${sacosGesso} saco(s) de 40kg (~${kgGessoPo} kg)`);
+        itens.push(`Gesso Cola: ${sacosCola} pacote(s) de 5kg`);
+        itens.push(`Arame galvanizado nº 18: ~${mArame} metros lineares`);
+        itens.push(`Sisal desfiado / estopa: ~${kgSisal} kg`);
+      }
+      // 5. Gesso / Drywall geral
+      else if (textoGeral.includes('drywall') || textoGeral.includes('gesso')) {
+        const chapas = Math.ceil((qtd / 2.16) * 1.05); // Chapa padrão 1,20x1,80m = 2.16m²
+        const mPerfil = Math.ceil(qtd * 1.6);
+        const tirantes = Math.ceil(qtd * 1.3);
+        const parafusosGN = Math.ceil(qtd * 18);
+        const mFita = Math.ceil(qtd * 1.6);
+        const kgMassa = Math.max(5, Math.ceil(qtd * 0.6));
+
+        itens.push(`Chapas de Drywall ST 1,20 x 1,80m: ~${chapas} chapas`);
+        itens.push(`Perfis canaleta / montante estruturais: ~${mPerfil} metros`);
+        itens.push(`Tirantes e reguladores de nível: ~${tirantes} conjuntos`);
+        itens.push(`Parafusos fosfatizados ponta agulha GN 25: ~${parafusosGN} un`);
+        itens.push(`Fita microperfurada de papel para tratamento de juntas: ~${mFita} metros`);
+        itens.push(`Massa pronta para junta de drywall: ~${kgMassa} kg`);
+      }
+      // 6. Pintura
+      else if (textoGeral.includes('pintur') || textoGeral.includes('emassar') || textoGeral.includes('tinta')) {
+        const latasTinta18L = Math.floor(qtd / 130);
+        const galoesTinta36L = Math.ceil((qtd % 130) / 35);
+        let textoTinta = '';
+        if (latasTinta18L > 0 && galoesTinta36L > 0) {
+          textoTinta = `${latasTinta18L} lata(s) 18L e ${galoesTinta36L} galão(ões) 3,6L (acabamento 2 a 3 demãos)`;
+        } else if (latasTinta18L > 0) {
+          textoTinta = `${latasTinta18L} lata(s) de 18 Litros (acabamento 2 a 3 demãos)`;
+        } else {
+          textoTinta = `${Math.max(1, galoesTinta36L)} galão(ões) de 3,6 Litros (acabamento 2 a 3 demãos)`;
+        }
+
+        const galoesSelador = Math.max(1, Math.ceil(qtd / 50));
+        const barricasMassa = Math.ceil((qtd * 0.8) / 25);
+        const folhasLixa = Math.max(4, Math.ceil(qtd / 8));
+        const rolosFita = Math.max(1, Math.ceil(qtd / 25));
+
+        itens.push(`Fundo preparador / Selador acrílico: ${galoesSelador} galão(ões) 3,6L`);
+        itens.push(`Massa corrida (interna) ou acrílica (externa): ${barricasMassa} barrica(s)/lata(s) de 25kg`);
+        itens.push(`Tinta Acrílica Premium (cor a definir): ${textoTinta}`);
+        itens.push(`Lixas para massa e parede (grãos 150 e 220): ~${folhasLixa} folhas`);
+        itens.push(`Fita crepe larga para proteção e isolamento: ${rolosFita} rolo(s)`);
+        itens.push(`Lona plástica para proteção de piso e móveis: ~${Math.ceil(qtd * 1.1)} m²`);
+      }
+      // 7. Embolso / Reboco / Chapisco
+      else if (textoGeral.includes('reboco') || textoGeral.includes('embolso') || textoGeral.includes('chapisco')) {
+        if (textoGeral.includes('chapisco')) {
+          const sacosCimento = Math.max(1, Math.ceil((qtd * 3) / 50));
+          const m3Areia = (Math.ceil(qtd * 0.008 * 10) / 10).toFixed(1);
+          const litAditivo = Math.max(1, Math.ceil(qtd * 0.25));
+          itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
+          itens.push(`Areia grossa/média lavada: ~${m3Areia} m³`);
+          itens.push(`Aditivo adesivo de alto desempenho (tipo Bianco): ${litAditivo} litro(s)`);
+        } else {
+          const sacosCimento = Math.max(1, Math.ceil((qtd * 6) / 50));
+          const sacosCal = Math.max(1, Math.ceil((qtd * 4) / 20));
+          const m3Areia = (Math.ceil(qtd * 0.02 * 10) / 10).toFixed(1);
+          itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
+          itens.push(`Cal hidratada (ou aditivo plastificante p/ reboco): ${sacosCal} saco(s) de 20kg`);
+          itens.push(`Areia média lavada: ~${m3Areia} m³`);
+          itens.push(`Aditivo impermeabilizante para reboco (tipo Vedacit): conforme umidade`);
+        }
+      }
+      // 8. Alvenaria / Bloco
+      else if (textoGeral.includes('alvenaria') || textoGeral.includes('bloco') || textoGeral.includes('tijolo')) {
+        const unBlocos = Math.ceil(qtd * 25 * 1.05);
+        const sacosCimento = Math.max(1, Math.ceil((qtd * 5) / 50));
+        const sacosCal = Math.max(1, Math.ceil((qtd * 3) / 20));
+        const m3Areia = (Math.ceil(qtd * 0.02 * 10) / 10).toFixed(1);
+        const barrasFerro = Math.max(1, Math.ceil(qtd * 0.8));
+
+        itens.push(`Blocos / Tijolos cerâmicos: ~${unBlocos} unidades (já com 5% de quebra)`);
+        itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
+        itens.push(`Cal hidratada para argamassa de assentamento: ${sacosCal} saco(s) de 20kg`);
+        itens.push(`Areia média lavada: ~${m3Areia} m³`);
+        itens.push(`Barras de aço CA-50 5/16 para vergas e amarrações: ~${barrasFerro} barra(s) de 12m`);
+      }
+      // 9. Contrapiso
+      else if (textoGeral.includes('contrapiso') || textoGeral.includes('contra-piso')) {
+        const sacosCimento = Math.max(1, Math.ceil((qtd * 8) / 50));
+        const m3Areia = (Math.ceil(qtd * 0.035 * 10) / 10).toFixed(1);
+        itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
+        itens.push(`Areia grossa/média lavada: ~${m3Areia} m³`);
+        itens.push(`Aditivo impermeabilizante (para áreas molhadas)`);
+      }
+      // 10. Telhado / Cobertura
+      else if (textoGeral.includes('telhad') || textoGeral.includes('cobertura') || textoGeral.includes('telha')) {
+        const margemTelha = Math.ceil(qtd * 1.08);
+        itens.push(`Telhas (modelo a definir): quantitativo para cobrir ~${margemTelha} m²`);
+        itens.push(`Madeiramento estrutural (caibros, ripas e vigas): conforme projeto`);
+        itens.push(`Pregos galvanizados com arruela e vedação para telhas`);
+        itens.push(`Manta térmica impermeabilizante subcobertura: ~${Math.ceil(qtd * 1.15)} m²`);
+        itens.push(`Cumeeiras e rufos metálicos de vedação`);
+      }
+      // 11. Elétrica
+      else if (textoGeral.includes('elétr') || textoGeral.includes('eletr')) {
+        itens.push(`Fios flexíveis de cobre antichama (bitolas 1.5mm, 2.5mm e 4.0mm conforme circuito)`);
+        itens.push(`Eletrodutos corrugados flexíveis (conduítes) e caixas de embutir 4x2 / 4x4`);
+        itens.push(`Módulos de tomadas 10A / 20A e interruptores com espelhos de acabamento`);
+        itens.push(`Disjuntores DIN compatíveis com a amperagem do quadro`);
+        itens.push(`Fita isolante antichama de alta qualidade e conectores de emenda`);
+      }
+      // 12. Hidráulica
+      else if (textoGeral.includes('hidrául') || textoGeral.includes('hidraul')) {
+        itens.push(`Tubos e conexões de água fria soldáveis PVC (20mm, 25mm e 32mm)`);
+        itens.push(`Tubos e conexões para esgoto primário e secundário (40mm, 50mm e 100mm)`);
+        itens.push(`Adesivo plástico para PVC e lixa d'água 100`);
+        itens.push(`Fita veda-rosca teflon de 18mm x 50m`);
+        itens.push(`Registros de gaveta e pressão com acabamentos`);
+      }
+      // 13. Padrão genérico baseado na metragem
+      else {
+        itens.push(`Materiais e insumos de acabamento específicos para execução de ${qtd} ${cobranca}`);
+        itens.push(`Lona plástica para proteção de pisos e áreas adjacentes: ~${Math.ceil(qtd * 1.1)} m²`);
+        itens.push(`Fita crepe para isolamento e arremates: 2 rolos`);
+        itens.push(`Sacos de ráfia reforçados para recolhimento de entulhos`);
+      }
+
+      return itens.map(i => `• ${i}`).join('\n');
+    }
+
+    function calcularESugerirMateriais(id, manual = true) {
+      const tipoSelect = document.getElementById(`serv-tipo-${id}`)?.value || '';
+      const tipoCustom = document.getElementById(`serv-tipo-custom-${id}`)?.value || '';
+      const servicoNome = (tipoSelect === 'Outros Serviços' && tipoCustom.trim() !== '') ? tipoCustom : tipoSelect;
+      const cobranca = document.getElementById(`serv-cobranca-${id}`)?.value || 'm2';
+      const qtdInput = document.getElementById(`serv-qtd-${id}`);
+      const qtd = parseFloat(qtdInput?.value) || 0;
+      const obs = document.getElementById(`serv-obs-${id}`)?.value || '';
+      const ta = document.getElementById(`serv-mat-lista-${id}`);
+      if (!ta) return;
+
+      if (qtd <= 0) {
+        if (manual) {
+          alert('Por favor, informe a Metragem/Quantidade do serviço antes de sugerir os materiais.');
+          if (qtdInput) qtdInput.focus();
+        }
+        return;
+      }
+
+      if (manual && ta.value.trim() !== '') {
+        const confirmar = confirm(`Já existem materiais descritos para este item. Deseja substituir pela estimativa calculada para ${qtd} ${cobranca === 'm2' ? 'm²' : cobranca}?`);
+        if (!confirmar) return;
+      }
+
+      const lista = calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs);
+      if (lista) {
+        ta.value = lista;
+      } else if (manual) {
+        alert('Não encontramos uma fórmula automática para este serviço específico. Você pode digitar os materiais necessários manualmente.');
+      }
     }
     function calcularSubtotalServicos() {
       let sub = 0;
@@ -2146,14 +2450,92 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       const pdfLogoBox = document.getElementById('pdf-logo-container'); const pdfLogoImg = document.getElementById('pdf-logo-img'); if(perfil.logo) { pdfLogoImg.src = perfil.logo; pdfLogoBox.classList.remove('hidden'); } else { pdfLogoBox.classList.add('hidden'); }
       document.getElementById('pdf-prof-nome').innerText = perfil.nome || 'Prestador de Serviço'; document.getElementById('pdf-prof-doc').innerText = perfil.doc ? `CPF/CNPJ: ${perfil.doc}` : ''; document.getElementById('pdf-prof-whats').innerText = perfil.whats ? `WhatsApp: ${perfil.whats}` : ''; document.getElementById('pdf-prof-pix').innerText = perfil.pix || 'A combinar'; document.getElementById('pdf-prof-pix-titular').innerText = perfil.pixTitular || 'Não informado'; document.getElementById('pdf-data').innerText = `Nº ${String(orcamento.numero || 0).padStart(4, '0')} • Data: ${orcamento.data}`; document.getElementById('pdf-cli-nome').innerText = orcamento.cliente.nome; document.getElementById('pdf-cli-whats').innerText = orcamento.cliente.whats; document.getElementById('pdf-cli-endereco').innerText = orcamento.cliente.endereco || 'Não informado'; document.getElementById('pdf-th-subtotal').innerText = orcamento.ocultarValores ? '' : 'Subtotal';
       const tbody = document.getElementById('pdf-tbody-servicos');
+      const servicosComListaCliente = [];
+
       tbody.innerHTML = orcamento.servicos.map(s => {
-       let textoMetrica = ''; if(s.cobranca === 'm2') textoMetrica = `${s.qtd} m² x R$ ${s.valUnit}`; else if(s.cobranca === 'm3') textoMetrica = `${s.qtd} m³ x R$ ${s.valUnit}`; else if(s.cobranca === 'ml') textoMetrica = `${s.qtd} ml x R$ ${s.valUnit}`; else if(s.cobranca === 'ponto') textoMetrica = `${s.qtd} Pontos x R$ ${s.valUnit}`; else if(s.cobranca === 'diaria') textoMetrica = `${s.qtd} Diárias x R$ ${s.valUnit}`; else if(s.cobranca === 'empreita') textoMetrica = `Serviço por Empreita`;
-        let matTipoAtualizado = s.materialTipo; if (matTipoAtualizado === 'Mão de Obra + Material' || matTipoAtualizado === 'Material Incluso' || matTipoAtualizado === 'Material Fornecido pela parte Contratada') { matTipoAtualizado = 'Material Fornecido pela parte Contratada'; } if (matTipoAtualizado === 'Mão de Obra + Lista para o cliente' || matTipoAtualizado === 'Com Lista de Materiais' || matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') { matTipoAtualizado = 'Materiais Fornecidos pela parte Contratante'; }
-        let tituloMateriais = ''; if (matTipoAtualizado === 'Somente Mão de Obra' || matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') { tituloMateriais = 'Lista de materiais fornecidos pelo cliente:'; } else if (matTipoAtualizado === 'Material Fornecido pela parte Contratada') { tituloMateriais = 'Lista de materiais fornecidos pelo prestador:'; } else { tituloMateriais = 'Lista de materiais:'; }
-        let htmlMateriais = ''; if (s.materialLista && s.materialLista.trim() !== '') { const itens = s.materialLista.split(/,|\n/).map(item => item.trim()).filter(item => item.length > 0); const listaItens = itens.map(item => `<li class="ml-2">• ${item}</li>`).join(''); htmlMateriais = `<div class="text-[9px] text-slate-700 bg-slate-100 p-1 rounded mt-0.5 border border-slate-200"><strong>${tituloMateriais}</strong><ul class="mt-0.5 space-y-0.5 text-slate-800">${listaItens}</ul></div>`; }
+        let textoMetrica = '';
+        if(s.cobranca === 'm2') textoMetrica = `${s.qtd} m² x R$ ${s.valUnit}`;
+        else if(s.cobranca === 'm3') textoMetrica = `${s.qtd} m³ x R$ ${s.valUnit}`;
+        else if(s.cobranca === 'ml') textoMetrica = `${s.qtd} ml x R$ ${s.valUnit}`;
+        else if(s.cobranca === 'ponto') textoMetrica = `${s.qtd} Pontos x R$ ${s.valUnit}`;
+        else if(s.cobranca === 'diaria') textoMetrica = `${s.qtd} Diárias x R$ ${s.valUnit}`;
+        else if(s.cobranca === 'empreita') textoMetrica = `Serviço por Empreita`;
+
+        let matTipoAtualizado = s.materialTipo;
+        if (matTipoAtualizado === 'Mão de Obra + Material' || matTipoAtualizado === 'Material Incluso' || matTipoAtualizado === 'Material Fornecido pela parte Contratada') {
+          matTipoAtualizado = 'Material Fornecido pela parte Contratada';
+        }
+        if (matTipoAtualizado === 'Mão de Obra + Lista para o cliente' || matTipoAtualizado === 'Com Lista de Materiais' || matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') {
+          matTipoAtualizado = 'Materiais Fornecidos pela parte Contratante';
+        }
+
         const nomeServico = (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo;
+
+        let htmlMateriais = '';
+        if (s.materialLista && s.materialLista.trim() !== '') {
+          if (matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') {
+            servicosComListaCliente.push({
+              nomeServico,
+              textoMetrica,
+              materialLista: s.materialLista.trim()
+            });
+            htmlMateriais = `<div class="mt-1"><span class="inline-flex items-center gap-1 text-[9px] font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded shadow-2xs"><i class="fa-solid fa-cart-shopping text-amber-600"></i> Materiais pelo cliente: Ver Guia de Compras Anexo na Pág. 2</span></div>`;
+          } else {
+            const itens = s.materialLista.split(/,|\n/).map(item => item.trim().replace(/^•\s*/, '')).filter(item => item.length > 0);
+            const listaItens = itens.map(item => `<li class="ml-2">• ${item}</li>`).join('');
+            htmlMateriais = `<div class="text-[9px] text-slate-700 bg-slate-100 p-1 rounded mt-0.5 border border-slate-200"><strong>Lista de materiais fornecidos pelo prestador:</strong><ul class="mt-0.5 space-y-0.5 text-slate-800">${listaItens}</ul></div>`;
+          }
+        }
+
         return `<tr class="border-b avoid-break"><td class="p-1"><strong class="text-blue-900">${nomeServico}</strong><div class="text-[9px] text-slate-500 font-medium">${matTipoAtualizado}</div>${htmlMateriais}${s.obs ? `<div class="text-[10px] text-slate-700 mt-1">Obs: ${s.obs}</div>` : ''}</td><td class="p-1 text-[10px]">${textoMetrica}</td><td class="p-1 text-right font-bold text-[10px]">${orcamento.ocultarValores ? '-' : s.subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
       }).join('');
+
+      // Página 2: Anexo Guia de Compras de Materiais
+      const pagMateriais = document.getElementById('pdf-pagina-materiais');
+      const containerMat = document.getElementById('pdf-mat-container-servicos');
+      if (pagMateriais && containerMat) {
+        if (servicosComListaCliente.length > 0) {
+          const elRef = document.getElementById('pdf-mat-ref-orc');
+          if (elRef) elRef.innerText = `Nº ${String(orcamento.numero || 0).padStart(4, '0')} • Cliente: ${orcamento.cliente.nome}`;
+          containerMat.innerHTML = servicosComListaCliente.map(s => {
+            const itens = s.materialLista.split(/\n/).map(i => i.trim().replace(/^[•\-\*]\s*/, '')).filter(i => i.length > 0);
+            const linhas = itens.map(item => `
+              <tr class="border-b border-slate-200/80 avoid-break">
+                <td class="p-1.5 text-center w-8 align-middle">
+                  <div class="w-3.5 h-3.5 border-2 border-slate-400 rounded-xs inline-block"></div>
+                </td>
+                <td class="p-1.5 text-slate-800 font-medium text-[10px] align-middle leading-snug">${item}</td>
+              </tr>
+            `).join('');
+
+            return `
+              <div class="border border-slate-300 rounded-xl overflow-hidden avoid-break shadow-xs bg-white">
+                <div class="bg-gradient-to-r from-slate-100 to-slate-50 px-3 py-1.5 border-b border-slate-300 flex justify-between items-center">
+                  <span class="font-extrabold text-blue-950 text-[10px] uppercase tracking-wide flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-blue-700"></i> ${s.nomeServico}
+                  </span>
+                  <span class="text-[9px] bg-white border border-slate-300 font-bold px-2 py-0.5 rounded-full text-slate-700 shadow-2xs">${s.textoMetrica}</span>
+                </div>
+                <table class="w-full text-left text-[10px] border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-[9px] uppercase tracking-wider">
+                      <th class="p-1.5 text-center w-8">Check</th>
+                      <th class="p-1.5">Item / Insumo Necessário</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${linhas}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }).join('');
+          pagMateriais.classList.remove('hidden');
+        } else {
+          containerMat.innerHTML = '';
+          pagMateriais.classList.add('hidden');
+        }
+      }
       // Bloco de acréscimo de Nota Fiscal após os serviços
       const tfootNf = document.getElementById('pdf-tfoot-nf');
       if (orcamento.aplicarNf && (parseFloat(orcamento.porcentagemNf) > 0 || parseFloat(orcamento.valorNf) > 0)) {
@@ -2220,12 +2602,38 @@ document.getElementById('pdf-footer-garantia').innerHTML = textoRodape + (respon
       }).join('\n');
       document.getElementById('edit-ctr-c1').value = `O presente contrato, referente ao Orçamento Nº ${String(orcamento.numero || 0).padStart(4, '0')}, tem por objeto a execução, pela CONTRATADA, dos serviços de mão de obra para reforma e finalização no imóvel citado, englobando:\n${servicosTexto}`;
       let matTexto = '';
+      let temListaCliente = false;
+      const numOrcFormatado = String(orcamento.numero || 0).padStart(4, '0');
+
       orcamento.servicos.forEach(s => {
-        let matTipoAtualizado = s.materialTipo; if (matTipoAtualizado === 'Mão de Obra + Material' || matTipoAtualizado === 'Material Incluso' || matTipoAtualizado === 'Material Fornecido pela parte Contratada') { matTipoAtualizado = 'Material Fornecido pela parte Contratada'; } if (matTipoAtualizado === 'Mão de Obra + Lista para o cliente' || matTipoAtualizado === 'Com Lista de Materiais' || matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') { matTipoAtualizado = 'Materiais Fornecidos pela parte Contratante'; }
+        let matTipoAtualizado = s.materialTipo;
+        if (matTipoAtualizado === 'Mão de Obra + Material' || matTipoAtualizado === 'Material Incluso' || matTipoAtualizado === 'Material Fornecido pela parte Contratada') {
+          matTipoAtualizado = 'Material Fornecido pela parte Contratada';
+        }
+        if (matTipoAtualizado === 'Mão de Obra + Lista para o cliente' || matTipoAtualizado === 'Com Lista de Materiais' || matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') {
+          matTipoAtualizado = 'Materiais Fornecidos pela parte Contratante';
+          temListaCliente = true;
+        }
         const nomeServico = (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo;
-        if(s.materialLista && s.materialLista.trim() !== '') { matTexto += `- ${nomeServico} (${matTipoAtualizado}): ${s.materialLista}\n`; } else { matTexto += `- ${nomeServico}: ${matTipoAtualizado}\n`; }
+
+        if (s.materialLista && s.materialLista.trim() !== '') {
+          if (matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') {
+            const itensLinhas = s.materialLista.split('\n').map(l => l.trim()).filter(l => l.length > 0).map(l => `   ${l.startsWith('•') ? l : '• ' + l}`).join('\n');
+            matTexto += `• ${nomeServico} (Materiais pelo CONTRATANTE):\n  Insumos discriminados no Guia de Compras (Página 2 do Orçamento Nº ${numOrcFormatado}):\n${itensLinhas}\n\n`;
+          } else {
+            matTexto += `• ${nomeServico} (${matTipoAtualizado}): ${s.materialLista}\n\n`;
+          }
+        } else {
+          matTexto += `• ${nomeServico}: ${matTipoAtualizado}\n`;
+        }
       });
-      document.getElementById('edit-ctr-c2').value = `A responsabilidade pelo fornecimento dos materiais de construção e acabamento está dividida conforme a seguir:\n${matTexto}`;
+
+      let clausula2Final = `A responsabilidade pelo fornecimento dos materiais de construção e acabamento está dividida conforme a seguir:\n\n${matTexto.trim()}`;
+      if (temListaCliente) {
+        clausula2Final += `\n\nPARÁGRAFO PRIMEIRO: Os insumos sob responsabilidade do(a) CONTRATANTE devem obedecer às especificações e quantidades recomendadas no Guia de Compras de Materiais (Anexo / Pág. 2 do Orçamento Nº ${numOrcFormatado}), devendo ser disponibilizados no local da obra em tempo hábil para o início e andamento ininterrupto dos trabalhos.`;
+        clausula2Final += `\n\nPARÁGRAFO SEGUNDO: A CONTRATADA não se responsabiliza por atrasos ou paralisações causados pela falta, insuficiência ou demora na entrega dos materiais sob encargo do(a) CONTRATANTE, sendo o prazo da Cláusula 3 automaticamente prorrogado em tais situações.`;
+      }
+      document.getElementById('edit-ctr-c2').value = clausula2Final;
       document.getElementById('edit-ctr-c3').value = `Previsão de Execução: ${orcamento.condicoes.prazo || '10 dias úteis'} (sujeito a alterações em caso de chuvas extremas ou falta de material sob responsabilidade do cliente).`;
       document.getElementById('edit-ctr-c4').value = `O valor total da obra é de ${orcamento.totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}. Pagamento: ${orcamento.condicoes.pagto}.`;
       document.getElementById('edit-ctr-extras').value = ''; document.getElementById('container-clausulas-dinamicas').innerHTML = ''; clausulaDinamicaCount = 0; 
