@@ -964,6 +964,9 @@ function larguraJanelaPDF() {
     }
 
     function adicionarServicoDaTabela(index) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       const item = TABELA_REFERENCIA_PRECOS[index];
       if (!item) return;
 
@@ -989,13 +992,13 @@ function larguraJanelaPDF() {
 
         if (mapCategorias[item.cat]) {
           tipoSel.value = mapCategorias[item.cat];
-          alternarCampoTipoServico(id);
+          alternarCampoTipoServico(id, false);
           matched = true;
         }
 
         if (!matched) {
           tipoSel.value = 'Outros Serviços';
-          alternarCampoTipoServico(id);
+          alternarCampoTipoServico(id, false);
           const customInput = document.getElementById(`serv-tipo-custom-${id}`);
           if (customInput) customInput.value = item.nome;
         }
@@ -1765,13 +1768,13 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       else if(tipo==='empreita') { lQ.innerText="Qtd (Geralmente 1)"; lV.innerText="Valor Empreita (R$)"; if(!document.getElementById(`serv-qtd-${id}`).value) document.getElementById(`serv-qtd-${id}`).value = 1; inputVal.value=''; }
       calcularTotalGeral();
     }
-    function alternarCampoTipoServico(id) {
+    function alternarCampoTipoServico(id, focar = true) {
       const tipo = document.getElementById(`serv-tipo-${id}`).value;
       const box = document.getElementById(`box-tipo-custom-${id}`);
       const input = document.getElementById(`serv-tipo-custom-${id}`);
       if (tipo === 'Outros Serviços') {
         box.classList.remove('hidden');
-        input.focus();
+        if (focar) input.focus();
       } else {
         box.classList.add('hidden');
         input.value = '';
@@ -1947,7 +1950,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         if (s.tipo === 'Outros Serviços' && s.tipoCustom) {
           document.getElementById(`serv-tipo-custom-${sid}`).value = s.tipoCustom;
         }
-        alternarCampoTipoServico(sid);
+        alternarCampoTipoServico(sid, false);
         document.getElementById(`serv-cobranca-${sid}`).value = s.cobranca; alternarCamposCobranca(sid);
         document.getElementById(`serv-mat-tipo-${sid}`).value = s.materialTipo; alternarCaixaMaterial(sid);
         document.getElementById(`serv-qtd-${sid}`).value = s.qtd; document.getElementById(`serv-val-unit-${sid}`).value = s.valUnit;
@@ -1959,81 +1962,120 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     }
     
     async function salvarOrcamento() {
-      const cliNome = document.getElementById('cli-nome').value;
+      const cliNome = document.getElementById('cli-nome').value.trim();
       if(!cliNome) { alert('Por favor, digite o nome do cliente.'); return; }
+
       const listaServicos = [];
       document.querySelectorAll('[id^="card-servico-"]').forEach(card => {
         const id = card.id.replace('card-servico-', '');
-        const qtd = parseFloat(document.getElementById(`serv-qtd-${id}`).value) || 0;
-        const valUnit = parseFloat(document.getElementById(`serv-val-unit-${id}`).value) || 0;
-        const tipoBase = document.getElementById(`serv-tipo-${id}`).value;
+        const qtd = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
+        const valUnit = parseFloat(document.getElementById(`serv-val-unit-${id}`)?.value) || 0;
+        const tipoBase = document.getElementById(`serv-tipo-${id}`)?.value || 'Outros Serviços';
         const tipoCustom = document.getElementById(`serv-tipo-custom-${id}`)?.value?.trim() || '';
 
         listaServicos.push({
           tipo: tipoBase,
           tipoCustom: (tipoBase === 'Outros Serviços') ? tipoCustom : '',
-          cobranca: document.getElementById(`serv-cobranca-${id}`).value,
-          materialTipo: document.getElementById(`serv-mat-tipo-${id}`).value,
-          materialLista: document.getElementById(`serv-mat-lista-${id}`).value || '',
-          qtd: qtd, valUnit: valUnit, subtotal: qtd * valUnit,
-          obs: document.getElementById(`serv-obs-${id}`).value || ''
+          cobranca: document.getElementById(`serv-cobranca-${id}`)?.value || 'm2',
+          materialTipo: document.getElementById(`serv-mat-tipo-${id}`)?.value || 'Somente Mão de Obra',
+          materialLista: document.getElementById(`serv-mat-lista-${id}`)?.value || '',
+          qtd: qtd,
+          valUnit: valUnit,
+          subtotal: qtd * valUnit,
+          obs: document.getElementById(`serv-obs-${id}`)?.value || ''
         });
       });
 
-  // Calcula o próximo número sequencial (só para orçamentos novos)
-let numeroAtribuido;
-if (orcamentoEditandoId) {
-  numeroAtribuido = orcamentos.find(o => o.id === orcamentoEditandoId)?.numero || 0;
-} else {
-  numeroAtribuido = orcamentos.length > 0
-    ? Math.max(...orcamentos.map(o => parseInt(o.numero) || 0)) + 1
-    : 1;
-}
+      // Calcula o próximo número sequencial (só para orçamentos novos)
+      let numeroAtribuido;
+      const orcExistente = orcamentoEditandoId ? orcamentos.find(o => o.id === orcamentoEditandoId) : null;
+      if (orcamentoEditandoId && orcExistente) {
+        numeroAtribuido = orcExistente.numero || 0;
+      } else {
+        numeroAtribuido = orcamentos.length > 0
+          ? Math.max(...orcamentos.map(o => parseInt(o.numero) || 0)) + 1
+          : 1;
+      }
 
-    const subtotalCalc = calcularSubtotalServicos();
-    const aplicarNf = document.getElementById('aplicar-nf')?.checked || false;
-    const pctNf = Math.max(0, parseFloat(document.getElementById('porcentagem-nf')?.value) || 0);
-    const valorNf = (aplicarNf && pctNf > 0) ? (subtotalCalc * (pctNf / 100)) : 0;
-    const totalFinal = subtotalCalc + valorNf;
+      const subtotalCalc = calcularSubtotalServicos();
+      const aplicarNf = document.getElementById('aplicar-nf')?.checked || false;
+      const pctNf = Math.max(0, parseFloat(document.getElementById('porcentagem-nf')?.value) || 0);
+      const valorNf = (aplicarNf && pctNf > 0) ? (subtotalCalc * (pctNf / 100)) : 0;
+      const totalFinal = subtotalCalc + valorNf;
 
-    const novoOrcamento = {
-      id: orcamentoEditandoId ? orcamentoEditandoId : Date.now(),
-      numero: numeroAtribuido,
-      data: orcamentoEditandoId ? orcamentos.find(o => o.id === orcamentoEditandoId).data : new Date().toLocaleDateString('pt-BR'),
-      cliente: { nome: cliNome, whats: document.getElementById('cli-whats').value, endereco: document.getElementById('cli-endereco').value },
-      responsavel: document.getElementById('cond-responsavel').value.trim(),
-      obsGerais: document.getElementById('cond-obs-gerais')?.value?.trim() || '',
-      aplicarNf: aplicarNf,
-      porcentagemNf: pctNf,
-      valorNf: valorNf,
-      subtotalServicos: subtotalCalc,
-      servicos: listaServicos,
-      condicoes: { prazo: document.getElementById('cond-prazo').value, pagto: document.getElementById('cond-pagto').value, validade: document.getElementById('cond-validade').value, garantia: document.getElementById('cond-garantia').value },
-      totalGeral: totalFinal,
-      status: orcamentoEditandoId ? orcamentos.find(o => o.id === orcamentoEditandoId).status : 'Pendente',
-      ocultarValores: document.getElementById('ocultar-valores').checked,
-      uid: window.usuarioAtualId 
-    };
+      const uidUsuario = window.usuarioAtualId || (window.auth?.currentUser?.uid) || '';
 
-      const btnSalvar = document.getElementById('btn-salvar-orc'); btnSalvar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando na Nuvem...';
+      const novoOrcamento = {
+        id: orcamentoEditandoId ? orcamentoEditandoId : Date.now(),
+        numero: numeroAtribuido,
+        data: orcExistente?.data || new Date().toLocaleDateString('pt-BR'),
+        cliente: {
+          nome: cliNome,
+          whats: document.getElementById('cli-whats')?.value?.trim() || '',
+          endereco: document.getElementById('cli-endereco')?.value?.trim() || ''
+        },
+        responsavel: document.getElementById('cond-responsavel')?.value?.trim() || '',
+        obsGerais: document.getElementById('cond-obs-gerais')?.value?.trim() || '',
+        aplicarNf: aplicarNf,
+        porcentagemNf: pctNf,
+        valorNf: valorNf,
+        subtotalServicos: subtotalCalc,
+        servicos: listaServicos,
+        condicoes: {
+          prazo: document.getElementById('cond-prazo')?.value || '10 dias úteis',
+          pagto: document.getElementById('cond-pagto')?.value || '50% sinal e 50% entrega',
+          validade: document.getElementById('cond-validade')?.value || '15 Dias',
+          garantia: document.getElementById('cond-garantia')?.value || '90 dias'
+        },
+        totalGeral: totalFinal,
+        status: orcExistente?.status || 'Pendente',
+        ocultarValores: document.getElementById('ocultar-valores')?.checked || false,
+        uid: uidUsuario
+      };
+
+      const btnSalvar = document.getElementById('btn-salvar-orc');
+      if (btnSalvar) {
+        btnSalvar.disabled = true;
+        btnSalvar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando na Nuvem...';
+      }
+
       try {
-        if (orcamentoEditandoId) { await window.updateDoc(window.doc(window.db, "orcamentos", String(orcamentoEditandoId)), novoOrcamento); } 
-        else { 
-            await window.setDoc(window.doc(window.db, "orcamentos", String(novoOrcamento.id)), novoOrcamento); 
-            try {
-                const qCli = window.query(window.collection(window.db, "clientes"), window.where("uid", "==", window.usuarioAtualId));
-                const snapCli = await window.getDocs(qCli);
-                let clienteExiste = false;
-                snapCli.forEach(doc => { if (doc.data().whats === novoOrcamento.cliente.whats) { clienteExiste = true; } });
-                if (!clienteExiste) {
-                  await window.addDoc(window.collection(window.db, "clientes"), {
-                    uid: window.usuarioAtualId, nome: novoOrcamento.cliente.nome, whats: novoOrcamento.cliente.whats, endereco: novoOrcamento.cliente.endereco || '', dataCadastro: new Date().toISOString()
-                  });
-                }
-            } catch (erroCli) { console.error("Aviso: Erro menor ao gerir cliente na nuvem.", erroCli); }
+        if (orcamentoEditandoId) {
+          await window.updateDoc(window.doc(window.db, "orcamentos", String(orcamentoEditandoId)), novoOrcamento);
+        } else {
+          await window.setDoc(window.doc(window.db, "orcamentos", String(novoOrcamento.id)), novoOrcamento);
+
+          // Cadastro rápido do cliente em segundo plano (sem travar a tela)
+          try {
+            const whatsCli = (novoOrcamento.cliente.whats || '').replace(/\D/g, '');
+            const clienteExiste = whatsCli ? clientesBD.some(c => (c.whats || '').replace(/\D/g, '') === whatsCli) : false;
+            if (!clienteExiste && novoOrcamento.cliente.nome && window.addDoc && window.collection) {
+              window.addDoc(window.collection(window.db, "clientes"), {
+                uid: uidUsuario,
+                nome: novoOrcamento.cliente.nome,
+                whats: novoOrcamento.cliente.whats,
+                endereco: novoOrcamento.cliente.endereco || '',
+                dataCadastro: new Date().toISOString()
+              }).catch(e => console.warn("Aviso menor ao cadastrar cliente automático:", e));
+            }
+          } catch (erroCli) {
+            console.warn("Aviso menor ao gerir cliente na nuvem:", erroCli);
+          }
         }
-        limparFormulario(); mudarAba('lista');
-      } catch (erro) { console.error("Erro completo:", erro); alert("Erro ao guardar na nuvem: " + erro.message); btnSalvar.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Salvar e Gerar Orçamento'; }
+
+        // Limpa e muda imediatamente para a lista de orçamentos
+        limparFormulario();
+        mudarAba('lista');
+        exibirToastFeedback('✅ Orçamento salvo com sucesso!');
+      } catch (erro) {
+        console.error("Erro completo ao salvar orçamento:", erro);
+        alert("Erro ao guardar na nuvem: " + erro.message);
+      } finally {
+        if (btnSalvar) {
+          btnSalvar.disabled = false;
+          btnSalvar.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Salvar e Gerar Orçamento';
+        }
+      }
     }
 
     async function atualizarStatus(id, novoStatus) {
