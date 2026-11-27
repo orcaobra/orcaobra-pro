@@ -127,6 +127,16 @@
           <h2 class="text-base font-bold text-slate-700 flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench text-blue-600"></i> Serviços Incluídos</h2>
           <button onclick="adicionarServico()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Adicionar Serviço</span></button>
         </div>
+
+        <!-- BÔNUS 5: BOTÃO TABELA DE PREÇOS COM EFEITO PULSANTE -->
+        <div>
+          <button id="btn-tabela-precos-novo" type="button" onclick="abrirModalTabelaPrecos()" class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold p-3 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transition-all transform hover:scale-[1.01] active:scale-[0.99] border border-amber-300">
+            <span class="text-base sm:text-lg">📊</span>
+            <span>Tabela de Referência de Preços (Mão de Obra)</span>
+            <span class="bg-amber-950/30 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider border border-white/30">Bônus</span>
+          </button>
+        </div>
+
         <div id="container-servicos" class="space-y-4"></div>
       </div>
       <div class="space-y-3">
@@ -441,6 +451,9 @@
     <button id="btn-novo-orc-do-cliente" onclick="criarOrcamentoParaClienteAtual()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
       <i class="fa-solid fa-plus-circle"></i> Criar Novo Orçamento para Este Cliente
     </button>
+    <button type="button" onclick="abrirCentralMensagens({ whats: window.clienteAtualParaOrcamento?.whats, nome: window.clienteAtualParaOrcamento?.nome })" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
+      <i class="fa-brands fa-whatsapp text-lg"></i> Central de Mensagens WhatsApp
+    </button>
     <div class="border-t pt-3">
       <h4 class="font-bold text-sm text-slate-700 mb-2">Orçamentos Vinculados</h4>
       <div id="view-cli-orcamentos" class="space-y-2 mb-4"></div>
@@ -478,6 +491,146 @@
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label><input type="text" id="trans-obs" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
         <button type="submit" id="btn-salvar-trans" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition text-sm mt-2">Salvar Lançamento</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL BÔNUS 5: TABELA DE REFERÊNCIA DE PREÇOS & INSUMOS -->
+  <!-- ============================================================== -->
+  <div id="modal-tabela-precos" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-5 space-y-3 shadow-2xl max-h-[92vh] flex flex-col">
+      <!-- Cabeçalho -->
+      <div class="flex justify-between items-start border-b pb-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📊</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-800">Tabela de Referência de Mão de Obra</h3>
+            <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-200">BÔNUS 5</span>
+          </div>
+          <p class="text-xs text-slate-500">Média de preços cobrados no Brasil para apoiar sua visita técnica e orçamentos.</p>
+        </div>
+        <button onclick="fecharModalTabelaPrecos()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <!-- Barra de Busca Rápida -->
+      <div>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="busca-tabela-precos" oninput="filtrarTabelaPrecos()" placeholder="Filtrar serviço (ex: vinílico, porcelanato, reboco, drywall, pintura, ajudante...)" class="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition">
+        </div>
+      </div>
+
+      <!-- Pílulas de Categorias -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar" id="filtros-categoria-tabela">
+        <button type="button" onclick="selecionarCategoriaTabela('Todos')" data-cat="Todos" class="btn-tab-cat active whitespace-nowrap px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition">Todos</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Alvenaria e Base')" data-cat="Alvenaria e Base" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Alvenaria & Base</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Pisos e Vinílicos')" data-cat="Pisos e Vinílicos" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pisos & Vinílicos</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Gesso e Drywall')" data-cat="Gesso e Drywall" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Gesso & Drywall</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Hidráulica')" data-cat="Hidráulica" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Hidráulica</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Pintura')" data-cat="Pintura" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pintura</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Elétrica')" data-cat="Elétrica" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Elétrica</button>
+        <button type="button" onclick="selecionarCategoriaTabela('Diárias e Gestão')" data-cat="Diárias e Gestão" class="btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Diárias & Gestão</button>
+      </div>
+
+      <!-- Lista de Itens com rolagem interna -->
+      <div id="lista-itens-tabela-precos" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[220px]">
+        <!-- Preenchido via JavaScript -->
+      </div>
+
+      <!-- Rodapé / Dica -->
+      <div class="border-t pt-2 flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] text-slate-500">
+        <p class="flex items-center gap-1 text-center sm:text-left">
+          <span>💡</span> <span>Valores médios para mão de obra (sem material). Podem variar de 15% a 25% conforme região.</span>
+        </p>
+        <button onclick="fecharModalTabelaPrecos()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL BÔNUS 6: CENTRAL DE MENSAGENS WHATSAPP INTELIGENTE -->
+  <!-- ============================================================== -->
+  <div id="modal-central-mensagens" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-3.5 shadow-2xl max-h-[92vh] flex flex-col">
+      <!-- Cabeçalho -->
+      <div class="flex justify-between items-start border-b pb-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💬</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-800">Central de Mensagens WhatsApp</h3>
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-200">BÔNUS 6</span>
+          </div>
+          <p class="text-xs text-slate-500">Envio com 1 clique de propostas, lembretes, cobranças neutras e contato rápido.</p>
+        </div>
+        <button onclick="fecharModalCentralMensagens()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="space-y-3 overflow-y-auto pr-1 flex-1">
+        <!-- Campo 1: Selecionar Cliente / Obra -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+            <i class="fa-solid fa-user-check text-blue-700"></i> Selecionar Cliente / Obra de Destino:
+          </label>
+          <select id="msg-select-origem" onchange="aoTrocarOrigemMensagem()" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none font-medium text-slate-800">
+            <!-- Populado via JavaScript -->
+          </select>
+        </div>
+
+        <!-- Indicador com dados extraídos -->
+        <div id="msg-dados-extraidos" class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold">Cliente:</span>
+            <span id="msg-badge-nome" class="font-semibold text-emerald-900">-</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold">WhatsApp:</span>
+            <span id="msg-badge-whats" class="font-mono text-emerald-900">-</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold">Valor Obra:</span>
+            <span id="msg-badge-valor" class="font-semibold text-emerald-900">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Campo 2: Seletor de Modelo de Mensagem -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-lines text-blue-700"></i> Escolher Modelo de Mensagem Pronta:
+          </label>
+          <select id="msg-select-modelo" onchange="aoTrocarModeloMensagem()" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm bg-white font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="0">👋 Modelo 0: Saudação & Contato Rápido (Agenda)</option>
+            <option value="1">📄 Modelo 1: Envio da Proposta Executiva em PDF</option>
+            <option value="2">⏳ Modelo 2: Fechamento Rápido (Follow-up 24h a 48h)</option>
+            <option value="3">🛡️ Modelo 3: Resposta Elegante para Pedido de Desconto</option>
+            <option value="4">🧱 Modelo 4: Blindagem de Serviço Extra / Escopo Adicional</option>
+            <option value="5">📅 Modelo 5: Lembrete Amigável de Vencimento de Parcela (D-1)</option>
+            <option value="6">🔔 Modelo 6: Cobrança Neutra de Parcela em Atraso (Sem Climão)</option>
+            <option value="7">🧾 Modelo 7: Envio do Recibo Formal com Extenso</option>
+          </select>
+          <p id="msg-dica-quando-usar" class="text-[11px] text-slate-500 italic mt-1 bg-slate-50 p-2 rounded-lg border border-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Preview Editável -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-bold text-slate-700 flex items-center gap-1">
+              <i class="fa-solid fa-pen-to-square text-slate-500"></i> Mensagem Formatada (você pode editar o texto antes de enviar):
+            </label>
+            <span class="text-[10px] text-slate-400">Preenchimento automático</span>
+          </div>
+          <textarea id="msg-preview-texto" rows="8" class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm font-sans leading-relaxed focus:ring-2 focus:ring-emerald-500 bg-white outline-none resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Botões de Ação -->
+      <div class="border-t pt-3 flex items-center gap-2">
+        <button id="btn-copiar-msg" type="button" onclick="copiarTextoMensagemWhatsApp()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-3.5 rounded-xl border border-slate-300 transition flex items-center justify-center gap-1.5 text-xs shrink-0 active:scale-95">
+          <i class="fa-solid fa-copy"></i> <span id="lbl-copiar-msg">Copiar</span>
+        </button>
+        <button id="btn-disparar-whatsapp" type="button" onclick="dispararEnvioWhatsAppCentral()" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-95">
+          <i class="fa-brands fa-whatsapp text-lg sm:text-xl"></i> <span>Enviar via WhatsApp</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -652,15 +805,589 @@ function larguraJanelaPDF() {
 }
 
      // ===== FUNÇÕES NOVAS (início) =====
-    function enviarWhatsApp(id) {
-      const orc = orcamentos.find(o => o.id === id);
-      if (!orc) return;
-      let num = (orc.cliente.whats || '').replace(/\D/g, '');
-      if (num && !num.startsWith('55')) num = '55' + num;
-      const total = orc.totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      const msg = `Olá ${orc.cliente.nome}! Segue o orçamento Nº ${String(orc.numero || 0).padStart(4, '0')} de ${perfil.nome || 'nossa empresa'}.\nValor total: ${total}\nPrazo: ${orc.condicoes.prazo || 'A combinar'}\nQualquer dúvida estou à disposição!`;
-      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+    // ===== BÔNUS 5 & 6: TABELA DE PREÇOS & CENTRAL WHATSAPP (início) =====
+    const TABELA_REFERENCIA_PRECOS = [
+      // 1. Alvenaria, Reboco e Pisos Base
+      { cat: "Alvenaria e Base", nome: "Levantamento de Alvenaria (Tijolo 6/8 furos)", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 65,00", precoMedio: 55, obs: "Alinhamento e prumo com massa" },
+      { cat: "Alvenaria e Base", nome: "Levantamento de Bloco de Concreto Estrutural", unidade: "m²", cobranca: "m2", faixa: "R$ 55,00 a R$ 80,00", precoMedio: 67, obs: "Exige maior alinhamento e peso" },
+      { cat: "Alvenaria e Base", nome: "Chapisco e Reboco Paulista (Massa Única)", unidade: "m²", cobranca: "m2", faixa: "R$ 38,00 a R$ 52,00", precoMedio: 45, obs: "Por demão sarrafeada e desempenada" },
+      { cat: "Alvenaria e Base", nome: "Execução de Contrapiso Farofa / Nivelamento", unidade: "m²", cobranca: "m2", faixa: "R$ 30,00 a R$ 45,00", precoMedio: 37, obs: "Espessura padrão até 5 cm" },
+      { cat: "Alvenaria e Base", nome: "Quebra e Remoção de Paredes/Pisos", unidade: "m²", cobranca: "m2", faixa: "R$ 28,00 a R$ 40,00", precoMedio: 34, obs: "Sem caçamba de entulho inclusa" },
+      { cat: "Alvenaria e Base", nome: "Vigas e Colunas (Armação, Forma e Concretagem)", unidade: "metro linear", cobranca: "ml", faixa: "R$ 55,00 a R$ 90,00", precoMedio: 72, obs: "Depende da altura e escoramento" },
+
+      // 2. Pisos, Revestimentos, Laminados e Vinílicos
+      { cat: "Pisos e Vinílicos", nome: "Instalação de Piso Laminado (Sistema Click)", unidade: "m²", cobranca: "m2", faixa: "R$ 25,00 a R$ 38,00", precoMedio: 31, obs: "Com colocação de manta inclusa" },
+      { cat: "Pisos e Vinílicos", nome: "Instalação de Piso Vinílico Colado (LVT)", unidade: "m²", cobranca: "m2", faixa: "R$ 30,00 a R$ 45,00", precoMedio: 37, obs: "Exige piso 100% liso e sem imperfeições" },
+      { cat: "Pisos e Vinílicos", nome: "Instalação de Piso Vinílico (Sistema Click)", unidade: "m²", cobranca: "m2", faixa: "R$ 28,00 a R$ 40,00", precoMedio: 34, obs: "Mais rápido e limpo, não usa cola" },
+      { cat: "Pisos e Vinílicos", nome: "Aplicação de Massa Autonivelante para Vinílico", unidade: "m²", cobranca: "m2", faixa: "R$ 22,00 a R$ 34,00", precoMedio: 28, obs: "Preparação obrigatória sobre contrapiso ou cerâmica" },
+      { cat: "Pisos e Vinílicos", nome: "Instalação de Rodapé em Poliestireno / MDF", unidade: "metro linear", cobranca: "ml", faixa: "R$ 15,00 a R$ 24,00", precoMedio: 19, obs: "Colagem, fixação e calafetação superior" },
+      { cat: "Pisos e Vinílicos", nome: "Assentamento de Cerâmica Comum (até 60x60)", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 60,00", precoMedio: 52, obs: "Com rejunte incluso" },
+      { cat: "Pisos e Vinílicos", nome: "Porcelanato Padrão (80x80 a 90x90)", unidade: "m²", cobranca: "m2", faixa: "R$ 65,00 a R$ 90,00", precoMedio: 77, obs: "Uso de niveladores e dupla colagem" },
+      { cat: "Pisos e Vinílicos", nome: "Porcelanato Grandes Formatos (120x120 ou maior)", unidade: "m²", cobranca: "m2", faixa: "R$ 100,00 a R$ 150,00", precoMedio: 125, obs: "Exige 2 profissionais para manuseio" },
+      { cat: "Pisos e Vinílicos", nome: "Corte em 45 Graus (Meia Esquadria) em Nichos/Quinas", unidade: "metro linear", cobranca: "ml", faixa: "R$ 60,00 a R$ 95,00", precoMedio: 77, obs: "Acabamento fino esmaltado" },
+      { cat: "Pisos e Vinílicos", nome: "Assentamento de Rodapé Cerâmico/Porcelanato", unidade: "metro linear", cobranca: "ml", faixa: "R$ 18,00 a R$ 26,00", precoMedio: 22, obs: "Corte, colagem e rejunte" },
+      { cat: "Pisos e Vinílicos", nome: "Pastilhas de Vidro / Mosaicos", unidade: "m²", cobranca: "m2", faixa: "R$ 90,00 a R$ 130,00", precoMedio: 110, obs: "Em cozinhas, piscinas e banheiros" },
+
+      // 3. Gesso, Drywall e Sancas
+      { cat: "Gesso e Drywall", nome: "Forro de Teto em Drywall (Gesso Acartonado FVS)", unidade: "m²", cobranca: "m2", faixa: "R$ 40,00 a R$ 60,00", precoMedio: 50, obs: "Estrutura metálica, placas e fita telada" },
+      { cat: "Gesso e Drywall", nome: "Forro em Placa de Gesso 60x60 (Plaquinha)", unidade: "m²", cobranca: "m2", faixa: "R$ 32,00 a R$ 48,00", precoMedio: 40, obs: "Chumbamento com arame e gesso cola" },
+      { cat: "Gesso e Drywall", nome: "Divisória / Parede de Drywall (Dupla Face)", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 70,00", precoMedio: 57, obs: "Sem isolamento acústico incluso" },
+      { cat: "Gesso e Drywall", nome: "Sanca Aberta / Fechada / Iluminada", unidade: "metro linear", cobranca: "ml", faixa: "R$ 45,00 a R$ 75,00", precoMedio: 60, obs: "Com cortineiro embutido" },
+      { cat: "Gesso e Drywall", nome: "Gesso Liso Desempenado em Parede/Teto", unidade: "m²", cobranca: "m2", faixa: "R$ 22,00 a R$ 32,00", precoMedio: 27, obs: "Aplicação direta sobre alvenaria" },
+
+      // 4. Hidráulica, Louças e Impermeabilização
+      { cat: "Hidráulica", nome: "Ponto de Água Fria / Esgoto Residencial", unidade: "por ponto", cobranca: "ponto", faixa: "R$ 70,00 a R$ 110,00", precoMedio: 90, obs: "Corte na parede, canos e conexões" },
+      { cat: "Hidráulica", nome: "Instalação de Vaso Sanitário com Caixa Acoplada", unidade: "unidade", cobranca: "ponto", faixa: "R$ 90,00 a R$ 140,00", precoMedio: 115, obs: "Com anel de vedação e parafusos" },
+      { cat: "Hidráulica", nome: "Instalação de Cuba / Torneira / Gabinete de Banheiro", unidade: "unidade", cobranca: "ponto", faixa: "R$ 80,00 a R$ 130,00", precoMedio: 105, obs: "Com sifão e engate flexível" },
+      { cat: "Hidráulica", nome: "Instalação / Troca de Caixa d'Água (até 1.000 L)", unidade: "unidade", cobranca: "ponto", faixa: "R$ 250,00 a R$ 400,00", precoMedio: 325, obs: "Tubulação, registro e bóia" },
+      { cat: "Hidráulica", nome: "Impermeabilização de Box / Áreas Molhadas (Cristalizante)", unidade: "m²", cobranca: "m2", faixa: "R$ 35,00 a R$ 55,00", precoMedio: 45, obs: "3 demãos cruzadas com tela de reforço" },
+      { cat: "Hidráulica", nome: "Impermeabilização de Lajes com Manta Asfáltica", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 75,00", precoMedio: 60, obs: "Com maçarico e primer de aderência" },
+
+      // 5. Pintura e Acabamento
+      { cat: "Pintura", nome: "Aplicação de Massa Corrida / Acrílica (2 demãos + lixa)", unidade: "m²", cobranca: "m2", faixa: "R$ 22,00 a R$ 32,00", precoMedio: 27, obs: "Preparo fino da parede" },
+      { cat: "Pintura", nome: "Pintura Látex / Acrílica sobre parede pronta (2 demãos)", unidade: "m²", cobranca: "m2", faixa: "R$ 16,00 a R$ 24,00", precoMedio: 20, obs: "Repintura ou sobre massa lixada" },
+      { cat: "Pintura", nome: "Aplicação de Textura / Grafiato", unidade: "m²", cobranca: "m2", faixa: "R$ 24,00 a R$ 35,00", precoMedio: 29, obs: "Com rolo ou desempenadeira" },
+      { cat: "Pintura", nome: "Efeito Cimento Queimado / Mármore", unidade: "m²", cobranca: "m2", faixa: "R$ 55,00 a R$ 85,00", precoMedio: 70, obs: "Aplicação técnica especializada" },
+      { cat: "Pintura", nome: "Pintura de Portas com Verniz ou Esmalte Sintético", unidade: "folha/lado", cobranca: "ponto", faixa: "R$ 90,00 a R$ 140,00", precoMedio: 115, obs: "Inclui lixamento e batente" },
+      { cat: "Pintura", nome: "Pintura de Grades e Portões de Ferro", unidade: "m²", cobranca: "m2", faixa: "R$ 35,00 a R$ 55,00", precoMedio: 45, obs: "Com remoção de ferrugem e zarcão" },
+
+      // 6. Elétrica e Iluminação
+      { cat: "Elétrica", nome: "Ponto Simples (Tomada ou Interruptor)", unidade: "por ponto", cobranca: "ponto", faixa: "R$ 45,00 a R$ 70,00", precoMedio: 55, obs: "Passagem de cabo + instalação de espelho" },
+      { cat: "Elétrica", nome: "Ponto de Chuveiro 220V ou Ar Condicionado", unidade: "por ponto", cobranca: "ponto", faixa: "R$ 90,00 a R$ 140,00", precoMedio: 115, obs: "Fiação dedicada direta do QDF" },
+      { cat: "Elétrica", nome: "Instalação de Luminária / Plafon / Painel LED", unidade: "unidade", cobranca: "ponto", faixa: "R$ 40,00 a R$ 65,00", precoMedio: 50, obs: "Em laje ou gesso" },
+      { cat: "Elétrica", nome: "Instalação de Lustre ou Pendente Pesado", unidade: "unidade", cobranca: "ponto", faixa: "R$ 90,00 a R$ 160,00", precoMedio: 125, obs: "Exige montagem e fixação especial" },
+      { cat: "Elétrica", nome: "Montagem de Quadro de Distribuição (QDF até 12 disj.)", unidade: "unidade", cobranca: "ponto", faixa: "R$ 280,00 a R$ 420,00", precoMedio: 350, obs: "Barramentos, disjuntores e DPS/DR" },
+      { cat: "Elétrica", nome: "Instalação de Ventilador de Teto", unidade: "unidade", cobranca: "ponto", faixa: "R$ 110,00 a R$ 160,00", precoMedio: 135, obs: "Balanceamento e passagem de fio" },
+
+      // 7. Diárias e Gestão de Equipe
+      { cat: "Diárias e Gestão", nome: "Diária: Mestre de Obras / Encarregado", unidade: "diária", cobranca: "diaria", faixa: "R$ 220,00 a R$ 320,00", precoMedio: 270, obs: "Gestão e fiscalização da obra (8 horas)" },
+      { cat: "Diárias e Gestão", nome: "Diária: Pedreiro Especialista / Azulejista Fino", unidade: "diária", cobranca: "diaria", faixa: "R$ 180,00 a R$ 250,00", precoMedio: 215, obs: "Acabamento e cortes técnicos (8 horas)" },
+      { cat: "Diárias e Gestão", nome: "Diária: Pedreiro Padrão / Eletricista / Pintor", unidade: "diária", cobranca: "diaria", faixa: "R$ 150,00 a R$ 200,00", precoMedio: 175, obs: "Produção diária (8 horas)" },
+      { cat: "Diárias e Gestão", nome: "Diária: Ajudante de Obra / Servente", unidade: "diária", cobranca: "diaria", faixa: "R$ 90,00 a R$ 130,00", precoMedio: 110, obs: "Carregamento, massas e limpeza (8 horas)" }
+    ];
+
+    let categoriaTabelaAtiva = 'Todos';
+
+    function verificarStatusBotaoTabelaPrecos() {
+      const viu = localStorage.getItem('orca_tabela_precos_vista');
+      const btn = document.getElementById('btn-tabela-precos-novo');
+      if (btn) {
+        if (!viu) {
+          btn.classList.add('animate-pulse', 'ring-2', 'ring-amber-300');
+        } else {
+          btn.classList.remove('animate-pulse', 'ring-2', 'ring-amber-300');
+        }
+      }
     }
+
+    function abrirModalTabelaPrecos() {
+      localStorage.setItem('orca_tabela_precos_vista', 'true');
+      verificarStatusBotaoTabelaPrecos();
+      history.pushState({ modal: true }, '', '#tabela-precos');
+      const modal = document.getElementById('modal-tabela-precos');
+      if (modal) {
+        modal.classList.remove('hidden');
+        const inputBusca = document.getElementById('busca-tabela-precos');
+        if (inputBusca) inputBusca.value = '';
+        categoriaTabelaAtiva = 'Todos';
+        atualizarBotoesCategoriaTabela();
+        renderizarItensTabelaPrecos();
+      }
+    }
+
+    function fecharModalTabelaPrecos(semHistorico = false) {
+      const modal = document.getElementById('modal-tabela-precos');
+      if (modal) modal.classList.add('hidden');
+      if (!semHistorico && location.hash === '#tabela-precos') history.back();
+    }
+
+    function selecionarCategoriaTabela(cat) {
+      categoriaTabelaAtiva = cat;
+      atualizarBotoesCategoriaTabela();
+      renderizarItensTabelaPrecos();
+    }
+
+    function atualizarBotoesCategoriaTabela() {
+      document.querySelectorAll('.btn-tab-cat').forEach(btn => {
+        const cat = btn.getAttribute('data-cat');
+        if (cat === categoriaTabelaAtiva) {
+          btn.className = 'btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 shadow-sm transition';
+        } else {
+          btn.className = 'btn-tab-cat whitespace-nowrap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+    }
+
+    function filtrarTabelaPrecos() {
+      renderizarItensTabelaPrecos();
+    }
+
+    function renderizarItensTabelaPrecos() {
+      const container = document.getElementById('lista-itens-tabela-precos');
+      if (!container) return;
+      const termo = (document.getElementById('busca-tabela-precos')?.value || '').toLowerCase().trim();
+
+      const itensFiltrados = TABELA_REFERENCIA_PRECOS.map((item, idx) => ({ ...item, idxOriginal: idx }))
+        .filter(item => {
+          const matchCat = (categoriaTabelaAtiva === 'Todos' || item.cat === categoriaTabelaAtiva);
+          if (!matchCat) return false;
+          if (!termo) return true;
+          return item.nome.toLowerCase().includes(termo) ||
+                 item.cat.toLowerCase().includes(termo) ||
+                 item.unidade.toLowerCase().includes(termo) ||
+                 (item.obs && item.obs.toLowerCase().includes(termo));
+        });
+
+      if (itensFiltrados.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-2xl mb-2"></i>
+            <p class="text-xs">Nenhum serviço encontrado com esse termo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = itensFiltrados.map(item => {
+        return `
+          <div class="bg-slate-50 hover:bg-slate-100/90 border border-slate-200 p-3 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 transition">
+            <div class="space-y-0.5 flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${item.nome}</h4>
+                <span class="text-[10px] font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">${item.cat}</span>
+              </div>
+              <p class="text-[11px] text-slate-500">${item.obs} • <span class="font-medium text-slate-700">Unidade: ${item.unidade}</span></p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0">
+              <div class="text-left sm:text-right">
+                <span class="text-xs font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 block">${item.faixa}</span>
+              </div>
+              <button type="button" id="btn-add-tabela-${item.idxOriginal}" onclick="adicionarServicoDaTabela(${item.idxOriginal})" class="bg-gradient-to-r from-blue-700 to-blue-800 hover:from-blue-800 hover:to-blue-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition whitespace-nowrap active:scale-95">
+                <i class="fa-solid fa-plus"></i> <span>Adicionar</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adicionarServicoDaTabela(index) {
+      const item = TABELA_REFERENCIA_PRECOS[index];
+      if (!item) return;
+
+      mudarAba('novo');
+      adicionarServico();
+      const id = servicosContador;
+
+      const cobrancaSel = document.getElementById(`serv-cobranca-${id}`);
+      if (cobrancaSel) {
+        cobrancaSel.value = item.cobranca;
+        alternarCamposCobranca(id);
+      }
+
+      const tipoSel = document.getElementById(`serv-tipo-${id}`);
+      let matched = false;
+      if (tipoSel) {
+        const mapCategorias = {
+          'Pintura': 'Pintura',
+          'Elétrica': 'Elétrica',
+          'Hidráulica': 'Hidráulica',
+          'Gesso e Drywall': 'Gesso / Drywall'
+        };
+
+        if (mapCategorias[item.cat]) {
+          tipoSel.value = mapCategorias[item.cat];
+          alternarCampoTipoServico(id);
+          matched = true;
+        }
+
+        if (!matched) {
+          tipoSel.value = 'Outros Serviços';
+          alternarCampoTipoServico(id);
+          const customInput = document.getElementById(`serv-tipo-custom-${id}`);
+          if (customInput) customInput.value = item.nome;
+        }
+      }
+
+      const inputVal = document.getElementById(`serv-val-unit-${id}`);
+      if (inputVal) inputVal.value = item.precoMedio;
+
+      const inputQtd = document.getElementById(`serv-qtd-${id}`);
+      if (inputQtd && (!inputQtd.value || inputQtd.value === '0')) inputQtd.value = 1;
+
+      const inputObs = document.getElementById(`serv-obs-${id}`);
+      if (inputObs) {
+        const detalhe = item.obs ? `${item.nome} (${item.obs})` : item.nome;
+        inputObs.value = detalhe;
+      }
+
+      calcularTotalGeral();
+
+      const btnAdicionado = document.getElementById(`btn-add-tabela-${index}`);
+      if (btnAdicionado) {
+        const originalText = btnAdicionado.innerHTML;
+        btnAdicionado.innerHTML = '<i class="fa-solid fa-check"></i> Inserido!';
+        btnAdicionado.classList.remove('from-blue-700', 'to-blue-800');
+        btnAdicionado.classList.add('bg-green-600', 'text-white');
+        setTimeout(() => {
+          btnAdicionado.innerHTML = originalText;
+          btnAdicionado.classList.remove('bg-green-600', 'text-white');
+          btnAdicionado.classList.add('from-blue-700', 'to-blue-800');
+        }, 1500);
+      }
+
+      exibirToastFeedback(`✅ "${item.nome}" inserido no orçamento!`);
+    }
+
+    function exibirToastFeedback(msg) {
+      let toast = document.getElementById('toast-feedback-bonus');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast-feedback-bonus';
+        toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] bg-slate-900 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xl transition-all duration-300 opacity-0 pointer-events-none transform translate-y-3';
+        document.body.appendChild(toast);
+      }
+      toast.innerText = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+      }, 2500);
+    }
+
+    // --- BÔNUS 6: CENTRAL DE MENSAGENS WHATSAPP ---
+    const MODELOS_WHATSAPP = {
+      '0': {
+        titulo: '👋 Saudação & Contato Rápido (Agenda)',
+        quandoUsar: 'Quando usar: Para iniciar contato rápido ou mandar uma mensagem amistosa para o cliente como uma agenda de contatos.',
+        texto: `Olá, [Nome do Cliente]! Tudo bem?
+
+Aqui é o [Seu Nome]. Estou entrando em contato para conversarmos sobre a sua obra / serviços.
+
+Como posso te ajudar hoje? Qualquer dúvida fico à disposição!`
+      },
+      '1': {
+        titulo: '📄 Envio da Proposta Executiva em PDF',
+        quandoUsar: 'Quando usar: Logo após a visita técnica, ao gerar o PDF no OrçaObra Pro. Envie este texto imediatamente junto com o arquivo PDF.',
+        texto: `Olá, [Nome do Cliente]! Tudo bem?
+
+Conforme alinhamos em nossa visita técnica, acabei de gerar a sua proposta detalhada com todas as especificações e garantias do serviço.
+
+Segue o documento em PDF anexo com:
+✅ Discriminação completa das etapas e métricas de execução
+✅ Cronograma estimado de entrega e condições de pagamento
+✅ Lista de materiais para compra (já separada para facilitar seu orçamento nas lojas)
+✅ Termo de garantia técnica de 90 dias
+
+Essa proposta tem validade de [Validade] devido à nossa escala de obras do mês. Qualquer dúvida estou à inteira disposição!`
+      },
+      '2': {
+        titulo: '⏳ Fechamento Rápido (Follow-up 24h a 48h depois)',
+        quandoUsar: 'Quando usar: 1 ou 2 dias após enviar o orçamento, se o cliente ainda não tiver respondido.',
+        texto: `Olá, [Nome do Cliente], bom dia! Tudo bem por aí?
+
+Passando apenas para saber se você conseguiu abrir o PDF da proposta que enviei ontem e se ficou alguma dúvida sobre as etapas da obra.
+
+Estou organizando a escala de equipe para iniciar os próximos serviços a partir de [segunda-feira / data] e gostaria de verificar se podemos reservar a sua data para garantir o início imediato.
+
+Podemos dar andamento no contrato de prestação de serviços?`
+      },
+      '3': {
+        titulo: '🛡️ Resposta Elegante para Pedido de Desconto',
+        quandoUsar: 'Quando usar: Quando o cliente disser: "Achei meio caro, não dá pra fazer mais barato?" ou "Fulano faz por menos".',
+        texto: `Entendo perfeitamente a sua preocupação com o orçamento, [Nome do Cliente]!
+
+O valor apresentado na nossa proposta foi calculado com precisão pelo sistema para garantir um acabamento de alto padrão, sem pressa, sem desperdício de material e com contrato de garantia técnica de 90 dias por escrito.
+
+Profissionais que cobram muito abaixo geralmente precisam correr para pegar outra obra ao mesmo tempo ou deixam etapas sem o devido acabamento, gerando retrabalho e prejuízo depois.
+
+O que eu consigo fazer por você para viabilizarmos o fechamento é ajustar o cronograma das parcelas de pagamento conforme a evolução das etapas. O que acha?`
+      },
+      '4': {
+        titulo: '🧱 Blindagem para Serviço Extra / Escopo Adicional',
+        quandoUsar: 'Quando usar: Quando o cliente pedir para fazer um serviço extra que não estava no orçamento original.',
+        texto: `Perfeito, [Nome do Cliente]! Podemos fazer essa alteração sem nenhum problema.
+
+Como esse item não constava no nosso contrato inicial de escopo, vou lançar esse acréscimo no aplicativo e já te envio uma ordem de serviço complementar com o valor exato e o prazo adicional necessário para a execução.
+
+Assim fica tudo registrado de forma transparente para nós dois e não atrapalha o cronograma do restante da obra. Já te mando aqui!`
+      },
+      '5': {
+        titulo: '📅 Lembrete Amigável de Vencimento de Parcela (D-1)',
+        quandoUsar: 'Quando usar: No dia anterior ou na manhã do dia de vencimento de uma etapa ou parcela da obra.',
+        texto: `Olá, [Nome do Cliente]! Tudo bem?
+
+Passando apenas para atualizar o cronograma da nossa obra: finalizamos a etapa de [etapa, ex: contrapiso e reboco] com sucesso hoje!
+
+Conforme previsto em nosso contrato, amanhã vence a [2ª parcela / parcela da etapa], no valor de [Valor].
+
+Seguem nossos dados para pagamento:
+🔑 Chave Pix: [Sua Chave Pix]
+Favorecido: [Titular Pix / Empresa]
+
+Assim que efetuar, por gentileza nos envie o comprovante para emitirmos o seu Recibo Formal de Quitação. Obrigado!`
+      },
+      '6': {
+        titulo: '🔔 Cobrança Neutra de Parcela em Atraso (Sem Climão)',
+        quandoUsar: 'Quando usar: 1 ou 2 dias após o vencimento não pago. Tom 100% impessoal e institucional que preserva a amizade.',
+        texto: `Olá, [Nome do Cliente], boa tarde! Tudo bem?
+
+Nosso sistema financeiro de controle de obras indicou uma pendência em aberto referente à [número da parcela] da sua obra, com vencimento em [data de vencimento], no valor de [Valor].
+
+Como realizamos o pagamento da equipe e o repasse dos ajudantes semanalmente com base nesse cronograma, gostaríamos de confirmar se houve alguma instabilidade bancária na transferência.
+
+Caso precise de uma nova chave Pix ou queira alinhar a data de liquidação, fico no seu aguardo para atualizarmos o sistema. Segue a chave Pix:
+🔑 [Sua Chave Pix] (Favorecido: [Titular Pix / Empresa])`
+      },
+      '7': {
+        titulo: '🧾 Envio do Recibo Formal com Extenso',
+        quandoUsar: 'Quando usar: Logo após o cliente pagar qualquer parcela ou entrada. Gere o recibo no app e envie este texto junto com o PDF.',
+        texto: `Confirmado, [Nome do Cliente]! Pagamento recebido com sucesso.
+
+Segue anexo o seu Recibo Oficial de Pagamento em PDF, com valor devidamente discriminado por extenso e quitação da respectiva etapa da obra.
+
+Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabalho!`
+      }
+    };
+
+    let centralMensagensDados = {
+      clienteNome: '',
+      clienteWhats: '',
+      totalGeral: 0,
+      prazo: '',
+      validade: '',
+      etapa: ''
+    };
+
+    function abrirCentralMensagens(params = {}) {
+      history.pushState({ modal: true }, '', '#central-mensagens');
+      const modal = document.getElementById('modal-central-mensagens');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      popularSelectOrigemMensagens(params);
+      aoTrocarOrigemMensagem();
+    }
+
+    function fecharModalCentralMensagens(semHistorico = false) {
+      const modal = document.getElementById('modal-central-mensagens');
+      if (modal) modal.classList.add('hidden');
+      if (!semHistorico && location.hash === '#central-mensagens') history.back();
+    }
+
+    function popularSelectOrigemMensagens(params = {}) {
+      const select = document.getElementById('msg-select-origem');
+      if (!select) return;
+
+      let optionsHtml = '';
+      let selectedValue = '';
+
+      // Agrupa orçamentos
+      if (orcamentos && orcamentos.length > 0) {
+        optionsHtml += `<optgroup label="Orçamentos Cadastrados">`;
+        orcamentos.forEach(o => {
+          const num = String(o.numero || 0).padStart(4, '0');
+          const val = o.totalGeral ? o.totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00';
+          const valOption = `orc_${o.id}`;
+          optionsHtml += `<option value="${valOption}">Orçamento #${num} - ${o.cliente.nome} (${val})</option>`;
+          if (params.orcamentoId && String(params.orcamentoId) === String(o.id)) {
+            selectedValue = valOption;
+          }
+        });
+        optionsHtml += `</optgroup>`;
+      }
+
+      // Agrupa clientes cadastrados
+      const mapaClientes = new Map();
+      if (clientesBD && clientesBD.length > 0) {
+        clientesBD.forEach(c => {
+          if (c.whats) mapaClientes.set(c.whats, c);
+        });
+      }
+      orcamentos.forEach(o => {
+        if (o.cliente && o.cliente.whats && !mapaClientes.has(o.cliente.whats)) {
+          mapaClientes.set(o.cliente.whats, { nome: o.cliente.nome, whats: o.cliente.whats });
+        }
+      });
+
+      if (mapaClientes.size > 0) {
+        optionsHtml += `<optgroup label="Clientes Cadastrados">`;
+        mapaClientes.forEach((c, whats) => {
+          const valOption = `cli_${whats}`;
+          optionsHtml += `<option value="${valOption}">Cliente: ${c.nome} (${whats})</option>`;
+          if (!selectedValue && params.whats && (params.whats === whats || params.whats.replace(/\D/g, '') === whats.replace(/\D/g, ''))) {
+            selectedValue = valOption;
+          }
+        });
+        optionsHtml += `</optgroup>`;
+      }
+
+      // Orçamento atual em tela (se preenchido e não salvo)
+      const nomeTela = document.getElementById('cli-nome')?.value?.trim();
+      const whatsTela = document.getElementById('cli-whats')?.value?.trim();
+      if (nomeTela || whatsTela) {
+        optionsHtml = `<option value="atual">Dados atuais do formulário: ${nomeTela || 'Cliente'} (${whatsTela || 'sem número'})</option>` + optionsHtml;
+        if (!selectedValue && !params.orcamentoId && !params.whats) {
+          selectedValue = 'atual';
+        }
+      }
+
+      if (!optionsHtml) {
+        optionsHtml = '<option value="">Nenhum cliente ou orçamento disponível</option>';
+      }
+
+      select.innerHTML = optionsHtml;
+      if (selectedValue) {
+        select.value = selectedValue;
+      }
+    }
+
+    function aoTrocarOrigemMensagem() {
+      const select = document.getElementById('msg-select-origem');
+      if (!select) return;
+      const valorSel = select.value;
+
+      centralMensagensDados = {
+        clienteNome: '',
+        clienteWhats: '',
+        totalGeral: 0,
+        prazo: '',
+        validade: '',
+        etapa: ''
+      };
+
+      if (valorSel.startsWith('orc_')) {
+        const id = parseInt(valorSel.replace('orc_', ''));
+        const orc = orcamentos.find(o => o.id === id);
+        if (orc) {
+          centralMensagensDados.clienteNome = orc.cliente.nome || '';
+          centralMensagensDados.clienteWhats = orc.cliente.whats || '';
+          centralMensagensDados.totalGeral = orc.totalGeral || 0;
+          centralMensagensDados.prazo = orc.condicoes?.prazo || 'a combinar';
+          centralMensagensDados.validade = orc.condicoes?.validade || '15 dias';
+          const nomesServ = orc.servicos?.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo) || [];
+          centralMensagensDados.etapa = nomesServ.slice(0, 2).join(' e ') || 'primeira etapa';
+        }
+      } else if (valorSel.startsWith('cli_')) {
+        const whats = valorSel.replace('cli_', '');
+        const cliBD = clientesBD.find(c => c.whats === whats);
+        const orcDoCli = orcamentos.find(o => o.cliente.whats === whats);
+        centralMensagensDados.clienteWhats = whats;
+        centralMensagensDados.clienteNome = cliBD?.nome || orcDoCli?.cliente?.nome || 'Cliente';
+        if (orcDoCli) {
+          centralMensagensDados.totalGeral = orcDoCli.totalGeral || 0;
+          centralMensagensDados.prazo = orcDoCli.condicoes?.prazo || 'a combinar';
+          centralMensagensDados.validade = orcDoCli.condicoes?.validade || '15 dias';
+          const nomesServ = orcDoCli.servicos?.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo) || [];
+          centralMensagensDados.etapa = nomesServ.slice(0, 2).join(' e ') || 'serviços contratados';
+        }
+      } else if (valorSel === 'atual') {
+        centralMensagensDados.clienteNome = document.getElementById('cli-nome')?.value?.trim() || 'Cliente';
+        centralMensagensDados.clienteWhats = document.getElementById('cli-whats')?.value?.trim() || '';
+        centralMensagensDados.prazo = document.getElementById('cond-prazo')?.value?.trim() || 'a combinar';
+        centralMensagensDados.validade = document.getElementById('cond-validade')?.value?.trim() || '15 dias';
+        centralMensagensDados.totalGeral = calcularSubtotalServicos();
+      }
+
+      // Atualiza badges visuais
+      const bNome = document.getElementById('msg-badge-nome');
+      const bWhats = document.getElementById('msg-badge-whats');
+      const bValor = document.getElementById('msg-badge-valor');
+      if (bNome) bNome.innerText = centralMensagensDados.clienteNome || 'Não informado';
+      if (bWhats) bWhats.innerText = centralMensagensDados.clienteWhats || 'Não informado';
+      if (bValor) bValor.innerText = centralMensagensDados.totalGeral ? centralMensagensDados.totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00';
+
+      aoTrocarModeloMensagem();
+    }
+
+    function aoTrocarModeloMensagem() {
+      const selectMod = document.getElementById('msg-select-modelo');
+      const textarea = document.getElementById('msg-preview-texto');
+      const dica = document.getElementById('msg-dica-quando-usar');
+      if (!selectMod || !textarea) return;
+
+      const modKey = selectMod.value;
+      const modelo = MODELOS_WHATSAPP[modKey] || MODELOS_WHATSAPP['0'];
+
+      if (dica) dica.innerText = modelo.quandoUsar;
+
+      const nomeCompleto = centralMensagensDados.clienteNome || 'Cliente';
+      const primeiroNome = nomeCompleto.trim().split(' ')[0] || 'Cliente';
+      const meuNome = perfil.nome || 'Nossa Empresa';
+      const titularPix = perfil.pixTitular || perfil.nome || 'Responsável';
+      const chavePix = perfil.pix || 'Chave Pix a confirmar';
+      const valorStr = centralMensagensDados.totalGeral ? centralMensagensDados.totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00';
+      const validadeStr = centralMensagensDados.validade || '15 dias';
+      const prazoStr = centralMensagensDados.prazo || 'próximos dias';
+      const etapaStr = centralMensagensDados.etapa || 'primeira etapa';
+
+      let textoFinal = modelo.texto;
+      textoFinal = textoFinal.replace(/\[Nome do Cliente\]/g, primeiroNome);
+      textoFinal = textoFinal.replace(/\[Seu Nome\]/g, meuNome);
+      textoFinal = textoFinal.replace(/\[Seu Nome \/ Nome da Empresa\]/g, titularPix);
+      textoFinal = textoFinal.replace(/\[Titular Pix \/ Empresa\]/g, titularPix);
+      textoFinal = textoFinal.replace(/\[Sua Chave Pix\]/g, chavePix);
+      textoFinal = textoFinal.replace(/\[Valor\]/g, valorStr);
+      textoFinal = textoFinal.replace(/\[Valor da Parcela \/ Obra\]/g, valorStr);
+      textoFinal = textoFinal.replace(/\[X\]/g, validadeStr);
+      textoFinal = textoFinal.replace(/\[Validade\]/g, validadeStr);
+      textoFinal = textoFinal.replace(/\[segunda-feira \/ data\]/g, prazoStr);
+      textoFinal = textoFinal.replace(/\[etapa, ex: contrapiso e reboco\]/g, etapaStr);
+      textoFinal = textoFinal.replace(/\[número da parcela\]/g, 'parcela programada');
+      textoFinal = textoFinal.replace(/\[2ª parcela \/ parcela da etapa\]/g, 'parcela da etapa');
+      textoFinal = textoFinal.replace(/\[data de vencimento\]/g, 'hoje');
+
+      textarea.value = textoFinal;
+    }
+
+    function dispararEnvioWhatsAppCentral() {
+      const tel = centralMensagensDados.clienteWhats;
+      const texto = document.getElementById('msg-preview-texto')?.value || '';
+      if (!texto.trim()) {
+        alert('A mensagem está vazia.');
+        return;
+      }
+      enviarMensagemWhatsApp(tel, texto);
+    }
+
+    function copiarTextoMensagemWhatsApp() {
+      const textarea = document.getElementById('msg-preview-texto');
+      const btn = document.getElementById('btn-copiar-msg');
+      const lbl = document.getElementById('lbl-copiar-msg');
+      if (!textarea) return;
+
+      navigator.clipboard.writeText(textarea.value).then(() => {
+        if (lbl) lbl.innerText = 'Copiado!';
+        if (btn) btn.classList.add('bg-blue-100', 'text-blue-800');
+        setTimeout(() => {
+          if (lbl) lbl.innerText = 'Copiar';
+          if (btn) btn.classList.remove('bg-blue-100', 'text-blue-800');
+        }, 2000);
+      }).catch(() => {
+        alert('Selecione e copie o texto manualmente.');
+      });
+    }
+
+    function enviarMensagemWhatsApp(telefone, mensagemTexto) {
+      let foneLimpo = (telefone || '').replace(/\D/g, '');
+      if (!foneLimpo) {
+        alert('Por favor, informe ou confirme o telefone do cliente.');
+        return;
+      }
+      if (!foneLimpo.startsWith('55')) {
+        foneLimpo = '55' + foneLimpo;
+      }
+      const msgEncoded = encodeURIComponent(mensagemTexto);
+      const url = `https://wa.me/${foneLimpo}?text=${msgEncoded}`;
+      window.open(url, '_blank');
+    }
+
+    // Mantém compatibilidade com chamadas antigas de enviarWhatsApp(id)
+    function enviarWhatsApp(id) {
+      abrirCentralMensagens({ orcamentoId: id });
+    }
+    // ===== BÔNUS 5 & 6: TABELA DE PREÇOS & CENTRAL WHATSAPP (fim) =====
 
     let clausulaDinamicaCount = 0;
     function adicionarClausulaDinamica() {
@@ -942,14 +1669,15 @@ function larguraJanelaPDF() {
     window.atualizarTransacoesNuvem = function(dados) { transacoes = dados; if(!document.getElementById('aba-financeiro').classList.contains('hidden')) atualizarDashboardFinanceiro(); };
 
     history.replaceState({ aba: 'novo' }, '', '#novo');
-    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
+    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
 
     let servicosContador = 0; let orcamentoEditandoId = null;
 
     function inicializarAppGeral() {
       atualizarCabecalhoEmpresa(); carregarPerfilForm();
       if(document.querySelectorAll('[id^="card-servico-"]').length === 0) adicionarServico();
-     mudarTempoFin('total'); 
+      mudarTempoFin('total'); 
+      verificarStatusBotaoTabelaPrecos();
     }
 
     function toggleModalPerfil(forceClose = false) { 
@@ -1673,7 +2401,7 @@ function gerarPDF(id) {
                 <p class="text-xs font-bold text-green-700 mt-1">Valor Fechado: ${valorFechado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
               </div>
               <div class="flex items-center gap-2">
-                ${numZap ? `<a href="https://wa.me/55${numZap}" target="_blank" onclick="event.stopPropagation()" class="bg-green-100 hover:bg-green-200 text-green-700 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-brands fa-whatsapp text-lg"></i></a>` : ''}
+                ${numZap ? `<button type="button" onclick="event.stopPropagation(); abrirCentralMensagens({ whats: '${cli.whats}', nome: '${nomeSafe}' })" title="Abrir Central de Mensagens WhatsApp" class="bg-green-100 hover:bg-green-200 text-green-700 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-brands fa-whatsapp text-lg"></i></button>` : ''}
                 <button onclick="abrirModalEditarCliente('${cli.idBD}', '${nomeSafe}', '${cli.whats}', '${endSafe}', event)" class="bg-blue-50 hover:bg-blue-100 text-blue-500 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-solid fa-pen"></i></button>
                 <button onclick="excluirCliente('${cli.idBD}', event)" class="bg-red-50 hover:bg-red-100 text-red-500 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-solid fa-trash"></i></button>
               </div>
@@ -1745,7 +2473,12 @@ window.abrirHistoricoCliente = function(whatsPesquisa) {
             </div>
             <p class="text-[10px] text-slate-500 mt-0.5 truncate">${o.servicos.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo).join(', ')}</p>
           </div>
-          <p class="text-xs font-bold text-blue-800 shrink-0">${o.totalGeral.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</p>
+          <div class="flex items-center gap-2 shrink-0">
+            <p class="text-xs font-bold text-blue-800">${o.totalGeral.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</p>
+            <button type="button" onclick="event.stopPropagation(); abrirCentralMensagens({ orcamentoId: ${o.id} })" title="Enviar WhatsApp deste Orçamento" class="bg-green-100 hover:bg-green-200 text-green-700 w-7 h-7 rounded-full flex items-center justify-center transition shadow-sm">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+            </button>
+          </div>
         </div>
       `;
     }).join('');
