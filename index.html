@@ -644,44 +644,8 @@
       <div class="grid grid-cols-2 gap-2 avoid-break"><div class="bg-slate-50 p-2 rounded-lg border border-slate-200 text-[10px] space-y-0.5"><p><strong>Prazo Estimado:</strong> <span id="pdf-cond-prazo"></span></p><p><strong>Forma de Pagamento:</strong> <span id="pdf-cond-pagto"></span></p><p><strong>Validade do Orçamento:</strong> <span id="pdf-cond-validade"></span></p><p><strong>Chave Pix:</strong> <span id="pdf-prof-pix"></span> (<span id="pdf-prof-pix-titular"></span>)</p></div><div class="bg-blue-50 p-2 rounded-lg border border-blue-200 flex flex-col justify-center text-right"><span class="text-[9px] text-blue-800 font-bold uppercase">VALOR TOTAL DO ORÇAMENTO</span><span id="pdf-valor-final" class="text-xl font-black text-blue-900">R$ 0,00</span></div></div>
       <div id="pdf-footer-garantia" class="border-t pt-2 mt-2 text-center text-[9px] text-slate-500 avoid-break">Garantia.</div>
 
-      <!-- PÁGINA 2: ANEXO - GUIA DE COMPRAS DE MATERIAIS PARA O CLIENTE -->
-      <div id="pdf-pagina-materiais" class="pt-6 space-y-4 hidden">
-        <!-- Cabeçalho do Anexo -->
-        <div class="border-b-2 border-emerald-800 pb-2 flex justify-between items-start avoid-break">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">🛒</span>
-              <div>
-                <h2 class="text-base font-black text-emerald-950 uppercase tracking-wide leading-tight">Guia de Compras de Materiais</h2>
-                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Anexo da Proposta • Lista Estimada de Insumos para o Cliente</p>
-              </div>
-            </div>
-          </div>
-          <div class="text-right">
-            <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full text-[9px] uppercase border border-emerald-300">Anexo - Pág. 2</span>
-            <p id="pdf-mat-ref-orc" class="text-[10px] text-slate-500 mt-1 font-semibold"></p>
-          </div>
-        </div>
-
-        <!-- Orientações ao Cliente -->
-        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[10px] text-emerald-950 leading-relaxed avoid-break space-y-1">
-          <div class="font-extrabold flex items-center gap-1.5 text-emerald-900 text-[10px]">
-            <i class="fa-solid fa-circle-info text-emerald-600"></i> Orientações para Compra na Loja de Materiais:
-          </div>
-          <p class="text-slate-700 leading-snug">
-            Prezado(a) cliente, esta lista reúne a <strong>estimativa quantitativa recomendada</strong> para a perfeita execução dos serviços contratados. 
-            Apresente este anexo ao vendedor da loja de sua confiança para cotação e escolha das marcas/padrões de sua preferência.
-          </p>
-        </div>
-
-        <!-- Cards dos serviços com as listas de materiais em formato checklist -->
-        <div id="pdf-mat-container-servicos" class="space-y-3"></div>
-
-        <!-- Rodapé do Guia de Compras -->
-        <div class="border-t pt-2 mt-4 text-[9px] text-slate-500 text-center avoid-break">
-          * Quantitativos calculados com base nas metragens e normas técnicas de consumo médio. Variações podem ocorrer conforme marcas, paginação das peças e estado da base.
-        </div>
-      </div>
+      <!-- PÁGINA 2: ANEXO - GUIA DE COMPRAS DE MATERIAIS PARA O CLIENTE (RENDERIZADO DINAMICAMENTE SE HOUVER ITENS) -->
+      <div id="pdf-pagina-materiais"></div>
     </div>
   </div>
 
@@ -829,14 +793,6 @@
 
   <!-- LÓGICA DO APLICATIVO -->
   <script>
-
-// Largura da janela de captura para html2canvas: 750px cobre perfeitamente
-// a largura útil do formato A4 (736px com margens), eliminando qualquer corte
-// na lateral direita em computadores, notebooks ou celulares de qualquer resolução
-function larguraJanelaPDF() {
-  return 750;
-}
-
      // ===== FUNÇÕES NOVAS (início) =====
     // ===== BÔNUS 5 & 6: TABELA DE PREÇOS & CENTRAL WHATSAPP (início) =====
     const TABELA_REFERENCIA_PRECOS = [
@@ -1530,9 +1486,9 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           margin: [0.3, 0.3, 0.3, 0.3],
           filename: nomeArquivo,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: larguraJanelaPDF() },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
           jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'], avoid: ['.avoid-break', 'tr'] }
+          pagebreak: { mode: ['css', 'legacy'] }
         };
         blob = await html2pdf().set(opt).from(element).outputPdf('blob');
         const file = new File([blob], nomeArquivo, { type: 'application/pdf' });
@@ -1621,9 +1577,9 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           margin: [0.5, 0.4, 0.5, 0.4],
           filename: nomeArquivo,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: larguraJanelaPDF() },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
           jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'], avoid: ['.avoid-break', 'tr'] }
+          pagebreak: { mode: ['css', 'legacy'] }
         };
         blob = await html2pdf().set(opt).from(element).outputPdf('blob');
         const file = new File([blob], nomeArquivo, { type: 'application/pdf' });
@@ -2491,14 +2447,12 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         return `<tr class="border-b avoid-break"><td class="p-1"><strong class="text-blue-900">${nomeServico}</strong><div class="text-[9px] text-slate-500 font-medium">${matTipoAtualizado}</div>${htmlMateriais}${s.obs ? `<div class="text-[10px] text-slate-700 mt-1">Obs: ${s.obs}</div>` : ''}</td><td class="p-1 text-[10px]">${textoMetrica}</td><td class="p-1 text-right font-bold text-[10px]">${orcamento.ocultarValores ? '-' : s.subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
       }).join('');
 
-      // Página 2: Anexo Guia de Compras de Materiais
+      // Página 2: Anexo Guia de Compras de Materiais (injetado dinamicamente somente quando houver itens)
       const pagMateriais = document.getElementById('pdf-pagina-materiais');
-      const containerMat = document.getElementById('pdf-mat-container-servicos');
-      if (pagMateriais && containerMat) {
+      if (pagMateriais) {
         if (servicosComListaCliente.length > 0) {
-          const elRef = document.getElementById('pdf-mat-ref-orc');
-          if (elRef) elRef.innerText = `Nº ${String(orcamento.numero || 0).padStart(4, '0')} • Cliente: ${orcamento.cliente.nome}`;
-          containerMat.innerHTML = servicosComListaCliente.map(s => {
+          const refTexto = `Nº ${String(orcamento.numero || 0).padStart(4, '0')} • Cliente: ${orcamento.cliente.nome}`;
+          const cardsHtml = servicosComListaCliente.map(s => {
             const itens = s.materialLista.split(/\n/).map(i => i.trim().replace(/^[•\-\*]\s*/, '')).filter(i => i.length > 0);
             const linhas = itens.map(item => `
               <tr class="border-b border-slate-200/80 avoid-break">
@@ -2531,16 +2485,47 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
               </div>
             `;
           }).join('');
-          pagMateriais.classList.remove('hidden');
-          pagMateriais.classList.add('html2pdf__page-break');
-          pagMateriais.style.pageBreakBefore = 'always';
-          pagMateriais.style.breakBefore = 'page';
+
+          pagMateriais.innerHTML = `
+            <div class="html2pdf__page-break" style="height:0; margin:0; padding:0;"></div>
+            <div class="pt-4 space-y-3">
+              <div class="border-b-2 border-emerald-800 pb-2 flex justify-between items-start avoid-break">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xl">🛒</span>
+                    <div>
+                      <h2 class="text-base font-black text-emerald-950 uppercase tracking-wide leading-tight">Guia de Compras de Materiais</h2>
+                      <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Anexo da Proposta • Lista Estimada de Insumos para o Cliente</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full text-[9px] uppercase border border-emerald-300">Anexo - Pág. 2</span>
+                  <p class="text-[10px] text-slate-500 mt-1 font-semibold">${refTexto}</p>
+                </div>
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-[10px] text-emerald-950 leading-relaxed avoid-break space-y-1">
+                <div class="font-extrabold flex items-center gap-1.5 text-emerald-900 text-[10px]">
+                  <i class="fa-solid fa-circle-info text-emerald-600"></i> Orientações para Compra na Loja de Materiais:
+                </div>
+                <p class="text-slate-700 leading-snug">
+                  Prezado(a) cliente, esta lista reúne a <strong>estimativa quantitativa recomendada</strong> para a perfeita execução dos serviços contratados. 
+                  Apresente este anexo ao vendedor da loja de sua confiança para cotação e escolha das marcas/padrões de sua preferência.
+                </p>
+              </div>
+
+              <div class="space-y-2.5">${cardsHtml}</div>
+
+              <div class="border-t pt-2 mt-2 text-[9px] text-slate-500 text-center avoid-break">
+                * Quantitativos calculados com base nas metragens e normas técnicas de consumo médio. Variações podem ocorrer conforme marcas, paginação das peças e estado da base.
+              </div>
+            </div>
+          `;
+          pagMateriais.style.display = 'block';
         } else {
-          containerMat.innerHTML = '';
-          pagMateriais.classList.add('hidden');
-          pagMateriais.classList.remove('html2pdf__page-break');
-          pagMateriais.style.pageBreakBefore = '';
-          pagMateriais.style.breakBefore = '';
+          pagMateriais.innerHTML = '';
+          pagMateriais.style.display = 'none';
         }
       }
       // Bloco de acréscimo de Nota Fiscal após os serviços
@@ -2594,7 +2579,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         boxObs.classList.add('hidden');
       }
 
-      document.getElementById('pdf-cond-prazo').innerText = orcamento.condicoes.prazo || 'A combinar'; document.getElementById('pdf-cond-pagto').innerText = orcamento.condicoes.pagto || 'A combinar'; document.getElementById('pdf-cond-validade').innerText = orcamento.condicoes.validade || '15 dias'; document.getElementById('pdf-valor-final').innerText = orcamento.totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const totalFinalCalculado = (typeof orcamento.totalGeral !== 'undefined') ? orcamento.totalGeral : (orcamento.servicos || []).reduce((acc, s) => acc + (s.subtotal || 0), 0);
+      document.getElementById('pdf-cond-prazo').innerText = orcamento.condicoes.prazo || 'A combinar'; document.getElementById('pdf-cond-pagto').innerText = orcamento.condicoes.pagto || 'A combinar'; document.getElementById('pdf-cond-validade').innerText = orcamento.condicoes.validade || '15 dias'; document.getElementById('pdf-valor-final').innerText = totalFinalCalculado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       const tempoGarantia = orcamento.condicoes.garantia || '90 dias';
 const responsavel = (orcamento.responsavel || '').trim();
 const textoRodape = `Garantia de ${tempoGarantia} para os serviços executados. Este documento é uma estimativa formal de custos.`;
@@ -2663,9 +2649,9 @@ const opt = {
   margin: [0.5, 0.4, 0.5, 0.4],
   filename: `Contrato_${orcamento.cliente.nome.replace(/\s+/g, '_')}#${String(orcamento.numero || 0).padStart(4, '0')}.pdf`,
   image: { type: 'jpeg', quality: 0.98 },
-  html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: larguraJanelaPDF() },
+  html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
   jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-  pagebreak: { mode: ['avoid-all', 'css', 'legacy'], avoid: ['.avoid-break', 'tr'] }
+  pagebreak: { mode: ['css', 'legacy'] }
 };
 gerarPDFSeguro(element, opt);
     }
@@ -2678,9 +2664,9 @@ function gerarPDF(id) {
     margin: [0.3, 0.3, 0.3, 0.3],
     filename: `Cliente_${orcamento.cliente.nome.replace(/\s+/g, '_')}#${String(orcamento.numero || 0).padStart(4, '0')}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: larguraJanelaPDF() },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
     jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['avoid-all', 'css', 'legacy'], avoid: ['.avoid-break', 'tr'] }
+    pagebreak: { mode: ['css', 'legacy'] }
   };
   gerarPDFSeguro(element, opt);
 }
@@ -3394,9 +3380,9 @@ function mudarTempoFin(tempo) {
         margin: [0.4, 0.4, 0.4, 0.4],
         filename: `Recibo_${nomeCliente.replace(/\s+/g, '_')}_${numRecibo}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: larguraJanelaPDF() },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'], avoid: ['.avoid-break', 'tr'] }
+        pagebreak: { mode: ['css', 'legacy'] }
       };
       gerarPDFSeguro(element, opt);
     }
@@ -3435,9 +3421,9 @@ function mudarTempoFin(tempo) {
           margin: [0.4, 0.4, 0.4, 0.4],
           filename: nomeArquivo,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: larguraJanelaPDF() },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
           jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'], avoid: ['.avoid-break', 'tr'] }
+          pagebreak: { mode: ['css', 'legacy'] }
         };
 
         blob = await html2pdf().set(opt).from(element).outputPdf('blob');
