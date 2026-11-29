@@ -1784,16 +1784,23 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     <div id="box-mat-detalhes-${id}" class="hidden space-y-1.5">
       <div class="flex flex-wrap items-center justify-between gap-1">
         <label id="lbl-mat-detalhes-${id}" class="block text-xs font-bold text-slate-700">Quais materiais serão fornecidos pelo cliente?</label>
-        <button type="button" id="btn-sugerir-mat-${id}" onclick="calcularESugerirMateriais(${id})" class="hidden text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg px-2.5 py-1 transition flex items-center gap-1.5 shadow-2xs">
-          <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> Sugerir materiais com base na metragem
+        <button type="button" id="btn-sugerir-mat-${id}" onclick="calcularESugerirMateriais(${id})" class="hidden text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg px-2.5 py-1 transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> <span>Sugerir materiais com base na metragem</span>
         </button>
       </div>
-      <textarea id="serv-mat-lista-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none font-sans leading-relaxed" placeholder="A lista de materiais aparecerá aqui e no anexo do PDF para o cliente comprar..."></textarea>
+      <div id="aviso-recalcular-mat-${id}" class="hidden text-[11px] bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold p-2.5 rounded-xl border border-amber-600 flex items-center justify-between gap-2 shadow-md animate-pulse cursor-pointer" onclick="calcularESugerirMateriais(${id})">
+        <div class="flex items-center gap-2">
+          <span class="text-base">⚠️</span>
+          <span id="texto-aviso-recalcular-${id}">Metragem alterada! Clique para recalcular os materiais.</span>
+        </div>
+        <span class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-lg text-[10px] uppercase font-black shrink-0 border border-white/30">Recalcular agora</span>
+      </div>
+      <textarea id="serv-mat-lista-${id}" oninput="atualizarAparenciaBotaoSugerirMateriais(${id})" rows="3" class="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none font-sans leading-relaxed" placeholder="A lista de materiais aparecerá aqui e no anexo do PDF para o cliente comprar..."></textarea>
       <p id="dica-mat-lista-${id}" class="text-[10px] text-slate-500 italic hidden">💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF, esta lista será organizada no Guia de Compras na Página 2.</p>
     </div>
    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Observações deste Serviço</label><textarea id="serv-obs-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Ex: Assentamento com nivelador de piso, junta de 2mm. Serviço inclui recorte de rodapé.">${DESCRICOES_TECNICAS_SERVICOS['Alvenaria / Bloco'] || ''}</textarea></div>
   `;
-  container.prepend(card); alternarCamposCobranca(id); calcularTotalGeral();
+  container.prepend(card); alternarCamposCobranca(id); calcularTotalGeral(); atualizarAparenciaBotaoSugerirMateriais(id);
 }
     function removerServico(id) { const card = document.getElementById(`card-servico-${id}`); if(card) { card.remove(); calcularTotalGeral(); } }
     function alternarCamposCobranca(id) {
@@ -1806,6 +1813,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       else if(tipo==='diaria') { lQ.innerText="Qtd. de Diárias"; lV.innerText="Valor Diária (R$)"; inputVal.value=perfil.diaria||''; }
       else if(tipo==='empreita') { lQ.innerText="Qtd (Geralmente 1)"; lV.innerText="Valor Empreita (R$)"; if(!document.getElementById(`serv-qtd-${id}`).value) document.getElementById(`serv-qtd-${id}`).value = 1; inputVal.value=''; }
       calcularTotalGeral();
+      atualizarAparenciaBotaoSugerirMateriais(id);
     }
     function alternarCampoTipoServico(id, focar = true) {
       const tipo = document.getElementById(`serv-tipo-${id}`).value;
@@ -1837,24 +1845,22 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           calcularESugerirMateriais(id, false);
         }
       }
+      atualizarAparenciaBotaoSugerirMateriais(id);
     }
     function alternarCaixaMaterial(id) {
       const tM = document.getElementById(`serv-mat-tipo-${id}`).value;
       const bM = document.getElementById(`box-mat-detalhes-${id}`);
       const lM = document.getElementById(`lbl-mat-detalhes-${id}`);
-      const btnSug = document.getElementById(`btn-sugerir-mat-${id}`);
       const dica = document.getElementById(`dica-mat-lista-${id}`);
       const ta = document.getElementById(`serv-mat-lista-${id}`);
 
       if (tM === 'Somente Mão de Obra') {
         bM.classList.remove('hidden');
         lM.innerText = "Quais materiais fornecidos pelo cliente?";
-        if (btnSug) btnSug.classList.add('hidden');
         if (dica) dica.classList.add('hidden');
       } else if (tM === 'Mão de Obra + Material') {
         bM.classList.remove('hidden');
         lM.innerText = "Lista de materiais inclusos (fornecidos pelo prestador):";
-        if (btnSug) btnSug.classList.remove('hidden');
         if (dica) {
           dica.innerText = "💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF e contrato, estes materiais constarão como fornecidos por você (prestador).";
           dica.classList.remove('hidden');
@@ -1870,7 +1876,6 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       } else if (tM === 'Mão de Obra + Lista para o cliente') {
         bM.classList.remove('hidden');
         lM.innerText = "Lista de materiais para o cliente comprar:";
-        if (btnSug) btnSug.classList.remove('hidden');
         if (dica) {
           dica.innerText = "💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF, esta lista será organizada no Guia de Compras na Página 2.";
           dica.classList.remove('hidden');
@@ -1886,16 +1891,63 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       } else {
         bM.classList.add('hidden');
       }
+      atualizarAparenciaBotaoSugerirMateriais(id);
     }
 
     function aoDigitarQtdServico(id) {
       const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
       const ta = document.getElementById(`serv-mat-lista-${id}`);
+      const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
       if ((tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') && ta && ta.value.trim() === '') {
-        const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
         if (q > 0) {
           calcularESugerirMateriais(id, false);
         }
+      }
+      atualizarAparenciaBotaoSugerirMateriais(id);
+    }
+
+    function atualizarAparenciaBotaoSugerirMateriais(id) {
+      const btn = document.getElementById(`btn-sugerir-mat-${id}`);
+      const aviso = document.getElementById(`aviso-recalcular-mat-${id}`);
+      const textoAviso = document.getElementById(`texto-aviso-recalcular-${id}`);
+      const inputQtd = document.getElementById(`serv-qtd-${id}`);
+      const ta = document.getElementById(`serv-mat-lista-${id}`);
+      const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
+      if (!btn || !inputQtd) return;
+
+      const temLista = (tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material');
+      if (!temLista) {
+        btn.classList.add('hidden');
+        if (aviso) aviso.classList.add('hidden');
+        return;
+      }
+
+      btn.classList.remove('hidden');
+      const qtdAtual = parseFloat(inputQtd.value) || 0;
+      const attrCalc = inputQtd.getAttribute('data-qtd-calculada');
+      const qtdCalculada = attrCalc !== null ? parseFloat(attrCalc) : null;
+      const cobranca = document.getElementById(`serv-cobranca-${id}`)?.value || 'm2';
+      const unidade = (cobranca === 'm2') ? 'm²' : (cobranca === 'm3' ? 'm³' : (cobranca === 'ml' ? 'm' : ''));
+      const temTexto = ta && ta.value.trim().length > 0;
+
+      // Se o textarea já tem itens e a metragem foi alterada (diferente da calculada anteriormente)
+      if (temTexto && qtdAtual > 0 && qtdCalculada !== null && Math.abs(qtdAtual - qtdCalculada) > 0.001) {
+        btn.className = "text-[11px] font-black text-white bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 border border-amber-400 rounded-lg px-3 py-1.5 transition flex items-center gap-1.5 shadow-md animate-pulse ring-2 ring-amber-300 cursor-pointer";
+        btn.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin text-white"></i> <span>Recalcular materiais para ${qtdAtual} ${unidade}</span>`;
+        if (aviso) {
+          aviso.classList.remove('hidden');
+          if (textoAviso) {
+            textoAviso.innerHTML = `<strong>Atenção:</strong> Metragem alterada de ${qtdCalculada} para ${qtdAtual} ${unidade}. Clique para atualizar a lista de materiais.`;
+          }
+        }
+      } else if (!temTexto) {
+        btn.className = "text-[11px] font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 rounded-lg px-2.5 py-1.5 transition flex items-center gap-1.5 shadow-xs cursor-pointer";
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-emerald-700"></i> <span>${qtdAtual > 0 ? `Calcular materiais para ${qtdAtual} ${unidade}` : 'Sugerir materiais com base na metragem'}</span>`;
+        if (aviso) aviso.classList.add('hidden');
+      } else {
+        btn.className = "text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg px-2.5 py-1 transition flex items-center gap-1.5 shadow-2xs cursor-pointer";
+        btn.innerHTML = `<i class="fa-solid fa-arrows-rotate text-emerald-600"></i> <span>Recalcular materiais</span>`;
+        if (aviso) aviso.classList.add('hidden');
       }
     }
 
@@ -2110,6 +2162,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       const lista = calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs);
       if (lista) {
         ta.value = lista;
+        qtdInput.setAttribute('data-qtd-calculada', qtd);
+        atualizarAparenciaBotaoSugerirMateriais(id);
       } else if (manual) {
         alert('Não encontramos uma fórmula automática para este serviço específico. Você pode digitar os materiais necessários manualmente.');
       }
@@ -2624,8 +2678,12 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         document.getElementById(`serv-cobranca-${sid}`).value = s.cobranca; alternarCamposCobranca(sid);
         document.getElementById(`serv-mat-tipo-${sid}`).value = s.materialTipo; alternarCaixaMaterial(sid);
         document.getElementById(`serv-qtd-${sid}`).value = s.qtd; document.getElementById(`serv-val-unit-${sid}`).value = s.valUnit;
-        if (s.materialLista) document.getElementById(`serv-mat-lista-${sid}`).value = s.materialLista;
+        if (s.materialLista) {
+          document.getElementById(`serv-mat-lista-${sid}`).value = s.materialLista;
+          document.getElementById(`serv-qtd-${sid}`).setAttribute('data-qtd-calculada', s.qtd);
+        }
         if (s.obs) document.getElementById(`serv-obs-${sid}`).value = s.obs;
+        atualizarAparenciaBotaoSugerirMateriais(sid);
       });
       calcularTotalGeral(); document.getElementById('btn-salvar-orc').innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Atualizar Orçamento';
       mudarAba('novo'); window.scrollTo(0, 0);
