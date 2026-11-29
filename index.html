@@ -187,6 +187,14 @@
         <label class="text-xs font-bold text-blue-900 cursor-pointer">Ocultar preços detalhados no PDF (Mostra a lista de serviços, mas oculta o valor individual. Apenas o Valor Total será exibido).</label>
       </div>
 
+      <div class="flex items-center gap-3 bg-emerald-50 p-4 rounded-xl border border-emerald-200 shadow-sm cursor-pointer" onclick="document.getElementById('ocultar-valor-materiais').click()">
+        <input type="checkbox" id="ocultar-valor-materiais" class="w-5 h-5 text-emerald-700 rounded border-emerald-300 focus:ring-emerald-500 cursor-pointer" onclick="event.stopPropagation()">
+        <div>
+          <label class="text-xs font-bold text-emerald-950 cursor-pointer block">Não mostrar estimativa de valor em reais no Guia de Compras do cliente</label>
+          <p class="text-[11px] text-emerald-800 leading-snug">Se marcado, o PDF trará apenas a lista dos itens e quantitativos para o cliente comprar, sem exibir a faixa estimada de custo em reais.</p>
+        </div>
+      </div>
+
       <!-- BOX: ACRÉSCIMO DE NOTA FISCAL -->
       <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between cursor-pointer" onclick="document.getElementById('aplicar-nf').click()">
@@ -1724,6 +1732,31 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if (registrarHistorico) history.pushState({ aba: aba }, '', '#' + aba);
     }
 
+    const DESCRICOES_TECNICAS_SERVICOS = {
+      'Alvenaria / Bloco': 'Levantamento de alvenaria em prumo e nível, com amarração correta das fiadas, assentamento com argamassa e vãos de portas e janelas devidamente esquadrejados.',
+      'Chapisco': 'Aplicação de chapisco tradicional com traço forte para aderência mecânica ideal da base antes do reboco ou emboço.',
+      'Embolso / Reboco': 'Execução de reboco paulista desempenado, com mestramento prévio para prumo perfeito e superfície pronta para acabamento ou pintura.',
+      'Gesso / Drywall': 'Montagem e estruturação em gesso/drywall com alinhamento a laser, fixação reforçada e tratamento de juntas com fita e massa para acabamento liso.',
+      'Elétrica': 'Execução de infraestrutura elétrica conforme normas NBR 5410, passagem de condutores, identificação de circuitos e fechamento seguro de pontos.',
+      'Hidráulica': 'Instalação de tubulações e conexões de água fria/esgoto com teste de estanqueidade contra vazamentos, conexões devidamente vedadas.',
+      'Cerâmica / Porcelanato': 'Assentamento de revestimento com conferência de esquadro/prumo, aplicação com dupla colagem (se aplicável), niveladores de piso e rejuntamento final.',
+      'Piso Quente (Vinílico)': 'Preparo e regularização da base com massa autonivelante, aplicação de adesivo específico e assentamento das réguas com juntas alinhadas.',
+      'Piso Quente (Laminado)': 'Instalação de manta acústica/antiumidade, assentamento do piso laminado com folgas perimetrais de dilatação e instalação de rodapés.',
+      'Pintura': 'Preparo de superfície com lixamento, selador e aplicação de demãos necessárias de tinta de qualidade, com recortes precisos e proteção de rodapés.',
+      'Acabamento Geral': 'Serviços de acabamento fino, ajustes de esquadrias, rejuntamentos, arremates e limpeza pós-obra para entrega do ambiente pronto.',
+      'Gabarito / Locação': 'Montagem de gabarito de obra e locação de eixos de paredes e fundações com conferência rigorosa de esquadro e medidas conforme projeto.',
+      'Escavação': 'Abertura manual/mecanizada de valas e brocas para fundação até a cota de projeto, com descarte ou reaproveitamento de terra.',
+      'Fundação': 'Execução de elementos de fundação (sapatas, estacas ou vigas baldrame) com impermeabilização prévia para evitar umidade ascendente.',
+      'Busto (Bloco / Tubulão)': 'Execução de blocos de coroamento e tubulões estruturais com armadura de aço e concreto fck compatível com as cargas da estrutura.',
+      'Caixaria / Forma': 'Montagem de formas de madeira travadas e aprumadas, estanques contra fuga de nata de concreto e preparadas para desforma limpa.',
+      'Ferragem / Armação': 'Corte, dobra e amarração de armaduras de aço CA-50/CA-60 com espaçadores normatizados para garantir cobrimento adequado do concreto.',
+      'Concretagem': 'Lançamento e adensamento com vibrador mecânico de concreto usinado ou preparado em obra, com nivelamento e cura úmida para evitar fissuras.',
+      'Laje': 'Montagem de laje pré-moldada (trilhos e lajotas/EPS), escoramento dimensionado, colocação de tela soldada e concretagem de capa estrutural.',
+      'Estrutura metálica': 'Montagem e fixação de perfis metálicos estruturais com solda/parafusos de alta resistência e aplicação de primer antiferrugem.',
+      'Telhado / Cobertura': 'Estruturação do madeiramento/metal com caimento correto, ripamento, assentamento de telhas e vedação de cumeeiras e rufos contra goteiras.',
+      'Outros Serviços': ''
+    };
+
     function adicionarServico() {
   servicosContador++; const id = servicosContador; const container = document.getElementById('container-servicos');
   const card = document.createElement('div'); card.id = `card-servico-${id}`; card.className = "bg-slate-50 p-4 rounded-xl border border-slate-300 relative space-y-3 shadow-sm";
@@ -1758,7 +1791,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       <textarea id="serv-mat-lista-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none font-sans leading-relaxed" placeholder="A lista de materiais aparecerá aqui e no anexo do PDF para o cliente comprar..."></textarea>
       <p id="dica-mat-lista-${id}" class="text-[10px] text-slate-500 italic hidden">💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF, esta lista será organizada no Guia de Compras na Página 2.</p>
     </div>
-   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Observações deste Serviço</label><textarea id="serv-obs-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Ex: Assentamento com nivelador de piso, junta de 2mm. Serviço inclui recorte de rodapé."></textarea></div>
+   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Observações deste Serviço</label><textarea id="serv-obs-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Ex: Assentamento com nivelador de piso, junta de 2mm. Serviço inclui recorte de rodapé.">${DESCRICOES_TECNICAS_SERVICOS['Alvenaria / Bloco'] || ''}</textarea></div>
   `;
   container.prepend(card); alternarCamposCobranca(id); calcularTotalGeral();
 }
@@ -1785,6 +1818,17 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         box.classList.add('hidden');
         input.value = '';
       }
+
+      // Preenchimento automático da descrição técnica se estiver vazio ou com texto padrão anterior
+      const obsInput = document.getElementById(`serv-obs-${id}`);
+      if (obsInput) {
+        const descAtual = obsInput.value.trim();
+        const ehPadrao = Object.values(DESCRICOES_TECNICAS_SERVICOS).some(d => d.trim() !== '' && d.trim() === descAtual);
+        if (descAtual === '' || ehPadrao) {
+          obsInput.value = DESCRICOES_TECNICAS_SERVICOS[tipo] || '';
+        }
+      }
+
       const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
       const ta = document.getElementById(`serv-mat-lista-${id}`);
       if ((tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') && ta && ta.value.trim() === '') {
@@ -2070,6 +2114,348 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         alert('Não encontramos uma fórmula automática para este serviço específico. Você pode digitar os materiais necessários manualmente.');
       }
     }
+
+    function calcularEstimativaPrecoMateriais(textoLista) {
+      if (!textoLista || typeof textoLista !== 'string') return { min: 0, max: 0 };
+      let minTotal = 0;
+      let maxTotal = 0;
+      const linhas = textoLista.split(/\n/);
+
+      for (const rawLinha of linhas) {
+        const linha = rawLinha.toLowerCase().trim().replace(/^[•\-\*]\s*/, '');
+        if (!linha) continue;
+
+        // 1. Porcelanato / Cerâmica / Piso Vinílico / Piso Laminado (m²)
+        if (linha.includes('porcelanato') || linha.includes('cerâmica') || linha.includes('ceramica') || linha.includes('revestimento')) {
+          const match = linha.match(/(?:~|:)?\s*(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 45;
+            maxTotal += m2 * 110;
+            continue;
+          }
+        }
+        if (linha.includes('piso laminado')) {
+          const match = linha.match(/(?:~|:)?\s*(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 50;
+            maxTotal += m2 * 95;
+            continue;
+          }
+        }
+        if (linha.includes('piso vinílico') || linha.includes('piso vinilico')) {
+          const match = linha.match(/(?:~|:)?\s*(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 65;
+            maxTotal += m2 * 130;
+            continue;
+          }
+        }
+
+        // 2. Argamassa (sacos 20kg)
+        if (linha.includes('argamassa')) {
+          const match = linha.match(/(\d+)\s*saco/);
+          if (match) {
+            const sacos = parseInt(match[1]);
+            if (linha.includes('ac-iii') || linha.includes('ac3')) {
+              minTotal += sacos * 32;
+              maxTotal += sacos * 48;
+            } else if (linha.includes('ac-ii') || linha.includes('ac2')) {
+              minTotal += sacos * 24;
+              maxTotal += sacos * 35;
+            } else {
+              minTotal += sacos * 18;
+              maxTotal += sacos * 28;
+            }
+            continue;
+          }
+        }
+
+        // 3. Rejunte (kg)
+        if (linha.includes('rejunte')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*kg/);
+          if (match) {
+            const kg = parseFloat(match[1].replace(',', '.'));
+            if (linha.includes('epóxi') || linha.includes('epoxi')) {
+              minTotal += kg * 45;
+              maxTotal += kg * 75;
+            } else {
+              minTotal += kg * 6;
+              maxTotal += kg * 14;
+            }
+            continue;
+          }
+        }
+
+        // 4. Clipes e cunhas niveladoras
+        if (linha.includes('clipes') || linha.includes('clipe')) {
+          const match = linha.match(/(\d+)\s*un/);
+          if (match) {
+            const un = parseInt(match[1]);
+            minTotal += Math.ceil(un / 100) * 18;
+            maxTotal += Math.ceil(un / 100) * 30;
+            continue;
+          }
+        }
+        if (linha.includes('cunhas') || linha.includes('cunha')) {
+          const match = linha.match(/(\d+)\s*un/);
+          if (match) {
+            const un = parseInt(match[1]);
+            minTotal += Math.ceil(un / 50) * 20;
+            maxTotal += Math.ceil(un / 50) * 35;
+            continue;
+          }
+        }
+
+        // 5. Cimento CP II (sacos de 50kg)
+        if (linha.includes('cimento')) {
+          const match = linha.match(/(\d+)\s*saco/);
+          if (match) {
+            const sacos = parseInt(match[1]);
+            minTotal += sacos * 32;
+            maxTotal += sacos * 42;
+            continue;
+          }
+        }
+
+        // 6. Cal hidratada (sacos 20kg)
+        if (linha.includes('cal')) {
+          const match = linha.match(/(\d+)\s*saco/);
+          if (match) {
+            const sacos = parseInt(match[1]);
+            minTotal += sacos * 12;
+            maxTotal += sacos * 19;
+            continue;
+          }
+        }
+
+        // 7. Areia (m³)
+        if (linha.includes('areia')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m³/);
+          if (match) {
+            const m3 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m3 * 90;
+            maxTotal += m3 * 160;
+            continue;
+          }
+        }
+
+        // 8. Tinta e acabamento pintura
+        if (linha.includes('tinta acrílica') || linha.includes('tinta') || linha.includes('acabamento 2 a 3 demãos')) {
+          const matchLata = linha.match(/(\d+)\s*lata/);
+          const matchGalao = linha.match(/(\d+)\s*gal[aã]o/);
+          let found = false;
+          if (matchLata) {
+            const latas = parseInt(matchLata[1]);
+            minTotal += latas * 280;
+            maxTotal += latas * 520;
+            found = true;
+          }
+          if (matchGalao) {
+            const galoes = parseInt(matchGalao[1]);
+            minTotal += galoes * 75;
+            maxTotal += galoes * 140;
+            found = true;
+          }
+          if (found) continue;
+        }
+        if (linha.includes('selador') || linha.includes('fundo preparador')) {
+          const matchGalao = linha.match(/(\d+)\s*gal[aã]o/);
+          if (matchGalao) {
+            const g = parseInt(matchGalao[1]);
+            minTotal += g * 45;
+            maxTotal += g * 85;
+            continue;
+          }
+        }
+        if (linha.includes('massa corrida') || linha.includes('massa acrílica') || linha.includes('barrica')) {
+          const match = linha.match(/(\d+)\s*(?:barrica|lata)/);
+          if (match) {
+            const b = parseInt(match[1]);
+            minTotal += b * 55;
+            maxTotal += b * 110;
+            continue;
+          }
+        }
+        if (linha.includes('lixas')) {
+          const match = linha.match(/(\d+)\s*folha/);
+          if (match) {
+            const f = parseInt(match[1]);
+            minTotal += f * 2.5;
+            maxTotal += f * 4.5;
+            continue;
+          }
+        }
+        if (linha.includes('fita crepe')) {
+          const match = linha.match(/(\d+)\s*rolo/);
+          if (match) {
+            const r = parseInt(match[1]);
+            minTotal += r * 8;
+            maxTotal += r * 16;
+            continue;
+          }
+        }
+        if (linha.includes('lona plástica') || linha.includes('lona plastica')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 1.5;
+            maxTotal += m2 * 3.5;
+            continue;
+          }
+        }
+
+        // 9. Drywall / Gesso
+        if (linha.includes('chapas de drywall') || (linha.includes('drywall') && linha.includes('chapa'))) {
+          const match = linha.match(/(\d+)\s*chapa/);
+          if (match) {
+            const c = parseInt(match[1]);
+            minTotal += c * 38;
+            maxTotal += c * 58;
+            continue;
+          }
+        }
+        if (linha.includes('placas de gesso 60x60') || (linha.includes('gesso') && linha.includes('placa'))) {
+          const match = linha.match(/(\d+)\s*placa/);
+          if (match) {
+            const p = parseInt(match[1]);
+            minTotal += p * 5.5;
+            maxTotal += p * 9.5;
+            continue;
+          }
+        }
+        if (linha.includes('perfis') || linha.includes('canaleta') || linha.includes('montante')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*metro/);
+          if (match) {
+            const m = parseFloat(match[1].replace(',', '.'));
+            minTotal += m * 7;
+            maxTotal += m * 14;
+            continue;
+          }
+        }
+        if (linha.includes('gesso em pó') || (linha.includes('gesso') && linha.includes('saco'))) {
+          const match = linha.match(/(\d+)\s*saco/);
+          if (match) {
+            const s = parseInt(match[1]);
+            minTotal += s * 22;
+            maxTotal += s * 38;
+            continue;
+          }
+        }
+        if (linha.includes('gesso cola')) {
+          const match = linha.match(/(\d+)\s*pacote/);
+          if (match) {
+            const pac = parseInt(match[1]);
+            minTotal += pac * 14;
+            maxTotal += pac * 24;
+            continue;
+          }
+        }
+        if (linha.includes('massa pronta para junta') || linha.includes('massa drywall')) {
+          const match = linha.match(/(\d+)\s*kg/);
+          if (match) {
+            const kg = parseInt(match[1]);
+            minTotal += kg * 4.5;
+            maxTotal += kg * 8.5;
+            continue;
+          }
+        }
+        if (linha.includes('fita microperfurada')) {
+          const match = linha.match(/(\d+)\s*metro/);
+          if (match) {
+            const m = parseInt(match[1]);
+            minTotal += Math.ceil(m / 50) * 18;
+            maxTotal += Math.ceil(m / 50) * 32;
+            continue;
+          }
+        }
+        if (linha.includes('parafusos fosfatizados') || linha.includes('gn 25')) {
+          const match = linha.match(/(\d+)\s*un/);
+          if (match) {
+            const un = parseInt(match[1]);
+            minTotal += Math.ceil(un / 100) * 9;
+            maxTotal += Math.ceil(un / 100) * 16;
+            continue;
+          }
+        }
+
+        // 10. Blocos / Tijolos cerâmicos
+        if (linha.includes('bloco') || linha.includes('tijolo')) {
+          const match = linha.match(/(\d+)\s*unidade/);
+          if (match) {
+            const un = parseInt(match[1]);
+            minTotal += un * 1.30;
+            maxTotal += un * 2.40;
+            continue;
+          }
+        }
+
+        // 11. Barras de aço CA-50
+        if (linha.includes('barras de aço') || linha.includes('barra(s) de 12m') || linha.includes('ca-50')) {
+          const match = linha.match(/(\d+)\s*barra/);
+          if (match) {
+            const b = parseInt(match[1]);
+            minTotal += b * 38;
+            maxTotal += b * 65;
+            continue;
+          }
+        }
+
+        // 12. Rodapés e colas
+        if (linha.includes('rodapé') || linha.includes('rodape')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*metro/);
+          if (match) {
+            const m = parseFloat(match[1].replace(',', '.'));
+            minTotal += m * 14;
+            maxTotal += m * 30;
+            continue;
+          }
+        }
+        if (linha.includes('cola de fixação') || linha.includes('tubo(s)')) {
+          const match = linha.match(/(\d+)\s*tubo/);
+          if (match) {
+            const t = parseInt(match[1]);
+            minTotal += t * 24;
+            maxTotal += t * 45;
+            continue;
+          }
+        }
+        if (linha.includes('adesivo acrílico') || linha.includes('adesivo acrilico')) {
+          const match = linha.match(/(\d+)\s*gal[aã]o/);
+          if (match) {
+            const g = parseInt(match[1]);
+            minTotal += g * 70;
+            maxTotal += g * 125;
+            continue;
+          }
+        }
+        if (linha.includes('massa autonivelante') || linha.includes('massa autonivel')) {
+          const match = linha.match(/(\d+)\s*saco/);
+          if (match) {
+            const s = parseInt(match[1]);
+            minTotal += s * 65;
+            maxTotal += s * 115;
+            continue;
+          }
+        }
+        if (linha.includes('primer')) {
+          const match = linha.match(/(\d+)\s*litro/);
+          if (match) {
+            const l = parseInt(match[1]);
+            minTotal += l * 35;
+            maxTotal += l * 65;
+            continue;
+          }
+        }
+      }
+
+      return {
+        min: Math.round(minTotal),
+        max: Math.round(maxTotal)
+      };
+    }
     function calcularSubtotalServicos() {
       let sub = 0;
       document.querySelectorAll('[id^="card-servico-"]').forEach(c => {
@@ -2155,7 +2541,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
     function limparFormulario() {
       document.getElementById('cli-nome').value = ''; document.getElementById('cli-whats').value = ''; document.getElementById('cli-endereco').value = '';
-      document.getElementById('cond-garantia').value = '90 dias'; document.getElementById('ocultar-valores').checked = false; document.getElementById('container-servicos').innerHTML = '';
+      document.getElementById('cond-garantia').value = '90 dias'; document.getElementById('ocultar-valores').checked = false; document.getElementById('ocultar-valor-materiais').checked = false; document.getElementById('container-servicos').innerHTML = '';
       document.getElementById('box-responsavel').classList.add('hidden');
       document.getElementById('lbl-btn-responsavel').innerText = 'Adicionar Responsável pelo Orçamento';
       document.getElementById('cond-responsavel').value = '';
@@ -2195,6 +2581,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       document.getElementById('cond-prazo').value = orc.condicoes.prazo || ''; document.getElementById('cond-pagto').value = orc.condicoes.pagto || '';
       document.getElementById('cond-validade').value = orc.condicoes.validade || ''; document.getElementById('cond-garantia').value = orc.condicoes.garantia || '90 dias';
       document.getElementById('ocultar-valores').checked = !!orc.ocultarValores;
+      document.getElementById('ocultar-valor-materiais').checked = !!orc.ocultarValorMateriais;
       document.getElementById('container-servicos').innerHTML = ''; servicosContador = 0;
       if (orc.responsavel && orc.responsavel.trim() !== '') {
         document.getElementById('box-responsavel').classList.remove('hidden');
@@ -2313,6 +2700,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         totalGeral: totalFinal,
         status: orcExistente?.status || 'Pendente',
         ocultarValores: document.getElementById('ocultar-valores')?.checked || false,
+        ocultarValorMateriais: document.getElementById('ocultar-valor-materiais')?.checked || false,
         uid: uidUsuario
       };
 
@@ -2512,6 +2900,43 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           pagMateriais.style.breakBefore = 'page';
           pagMateriais.style.display = 'block';
           pagMateriais.className = 'pt-4 space-y-3';
+
+          let htmlEstimativaPreco = '';
+          if (!orcamento.ocultarValorMateriais) {
+            const textoCompletoMateriais = servicosComListaCliente.map(s => s.materialLista || '').join('\n');
+            const estimativa = calcularEstimativaPrecoMateriais(textoCompletoMateriais);
+            if (estimativa.min > 0 && estimativa.max > 0) {
+              const minFmt = estimativa.min.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+              const maxFmt = estimativa.max.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+              htmlEstimativaPreco = `
+                <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-3 avoid-break shadow-xs space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 pb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-base">💰</span>
+                      <div>
+                        <span class="text-[11px] font-black text-amber-950 uppercase tracking-wide">Estimativa de Investimento em Materiais</span>
+                        <p class="text-[9px] text-amber-800 font-medium">Previsão orçamentária média para aquisição dos insumos listados</p>
+                      </div>
+                    </div>
+                    <div class="bg-white px-3 py-1 rounded-lg border border-amber-300 text-right shadow-2xs">
+                      <div class="text-[9px] text-amber-800 font-bold uppercase tracking-wider">Faixa Estimada de Custo</div>
+                      <div class="text-sm font-black text-amber-950 tracking-tight">${minFmt} a ${maxFmt}</div>
+                    </div>
+                  </div>
+                  <div class="text-[9px] text-amber-900 leading-snug space-y-1 pt-0.5">
+                    <p><strong>Por que os valores podem variar?</strong> Esta estimativa é calculada com base em médias de mercado. O valor final a ser pago dependerá de:</p>
+                    <ul class="list-disc pl-4 space-y-0.5 text-amber-950">
+                      <li><strong>Região geográfica e frete:</strong> Variação natural de preços entre estados, cidades e depósitos locais.</li>
+                      <li><strong>Padrão e marcas escolhidas:</strong> Diferença entre marcas econômicas, intermediárias ou premium (tintas, porcelanatos, pisos, louças).</li>
+                      <li><strong>Condições comerciais:</strong> Descontos à vista, forma de pagamento ou negociações diretas com o vendedor.</li>
+                    </ul>
+                    <p class="italic text-[8.5px] text-amber-800 pt-0.5">* O prestador de serviço não se responsabiliza por variações de preços praticados pelo comércio ou escolha de marcas por parte do cliente.</p>
+                  </div>
+                </div>
+              `;
+            }
+          }
+
           pagMateriais.innerHTML = `
             <div class="border-b-2 border-emerald-800 pb-2 flex justify-between items-start avoid-break">
               <div class="space-y-0.5">
@@ -2538,6 +2963,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
                 Apresente este anexo ao vendedor da loja de sua confiança para cotação e escolha das marcas/padrões de sua preferência.
               </p>
             </div>
+
+            ${htmlEstimativaPreco}
 
             <div class="space-y-2.5">${cardsHtml}</div>
 
