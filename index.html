@@ -120,7 +120,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nome do Cliente *</label><input type="text" id="cli-nome" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: Carlos Eduardo"></div>
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp do Cliente *</label><input type="tel" id="cli-whats" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: 51999999999"></div>
-          <div class="md:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Endereço da Obra</label><input type="text" id="cli-endereco" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: Av. Principal, 450 - Bairro Centro"></div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600">CPF, RG ou CNPJ <span class="font-normal text-slate-400">(Opcional • apenas no contrato)</span></label>
+              <span id="badge-cli-doc" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+            </div>
+            <input type="text" id="cli-doc" oninput="atualizarBadgeDocumento('cli-doc', 'badge-cli-doc', false)" onblur="atualizarBadgeDocumento('cli-doc', 'badge-cli-doc', true)" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: 000.000.000-00, RG ou CNPJ">
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Endereço da Obra</label><input type="text" id="cli-endereco" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: Av. Principal, 450 - Bairro Centro"></div>
         </div>
       </div>
       <div class="space-y-4">
@@ -413,7 +420,14 @@
       </div>
       <form id="form-novo-cliente" onsubmit="salvarClienteManual(event)" class="space-y-3">
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label><input type="text" id="add-cli-nome" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp *</label><input type="tel" id="add-cli-whats" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp / Telefone *</label><input type="tel" id="add-cli-whats" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600">CPF, RG ou CNPJ (Opcional)</label>
+            <span id="badge-add-cli-doc" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+          </div>
+          <input type="text" id="add-cli-doc" oninput="atualizarBadgeDocumento('add-cli-doc', 'badge-add-cli-doc', false)" onblur="atualizarBadgeDocumento('add-cli-doc', 'badge-add-cli-doc', true)" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none" placeholder="Ex: 000.000.000-00, RG ou CNPJ">
+        </div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Endereço (Opcional)</label><input type="text" id="add-cli-endereco" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
         <button type="submit" id="btn-add-cli" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition text-sm mt-2">Salvar Cliente</button>
       </form>
@@ -431,13 +445,21 @@
         <input type="hidden" id="edit-cli-id">
         <input type="hidden" id="edit-cli-nome-antigo">
         <input type="hidden" id="edit-cli-whats-antigo">
+        <input type="hidden" id="edit-cli-origem-ficha" value="0">
         
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label><input type="text" id="edit-cli-nome" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp *</label><input type="tel" id="edit-cli-whats" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp / Telefone *</label><input type="tel" id="edit-cli-whats" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600">CPF, RG ou CNPJ (Opcional)</label>
+            <span id="badge-edit-cli-doc" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+          </div>
+          <input type="text" id="edit-cli-doc" oninput="atualizarBadgeDocumento('edit-cli-doc', 'badge-edit-cli-doc', false)" onblur="atualizarBadgeDocumento('edit-cli-doc', 'badge-edit-cli-doc', true)" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none" placeholder="Ex: 000.000.000-00, RG ou CNPJ">
+        </div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Endereço (Opcional)</label><input type="text" id="edit-cli-endereco" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none"></div>
         
         <div class="bg-blue-50 p-2 rounded-lg border border-blue-200 mt-2">
-          <p class="text-[10px] text-blue-800 font-semibold"><i class="fa-solid fa-circle-info"></i> Atualizar os dados aqui também altera o nome deste cliente em todos os orçamentos e lançamentos vinculados.</p>
+          <p class="text-[10px] text-blue-800 font-semibold"><i class="fa-solid fa-circle-info"></i> Atualizar os dados aqui também atualiza este cliente (incluindo documento p/ contrato) em todos os orçamentos e lançamentos vinculados.</p>
         </div>
 
         <button type="submit" id="btn-salvar-edit-cli" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition text-sm mt-2">Salvar Alterações</button>
@@ -451,10 +473,16 @@
       <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2"><i class="fa-solid fa-address-book text-blue-700"></i> Ficha do Cliente</h3>
       <button onclick="fecharModaisFinanceiro()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
     </div>
-    <div>
-      <h4 id="view-cli-nome" class="font-bold text-xl text-blue-900">Nome</h4>
-      <p class="text-sm text-slate-500" id="view-cli-whats"></p>
-      <p class="text-xs text-slate-500 mt-1" id="view-cli-endereco"></p>
+    <div class="flex items-start justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <h4 id="view-cli-nome" class="font-bold text-lg text-blue-900 leading-tight">Nome</h4>
+        <p class="text-xs sm:text-sm text-slate-600" id="view-cli-whats"></p>
+        <p class="text-xs text-slate-600 hidden" id="view-cli-doc"></p>
+        <p class="text-xs text-slate-500" id="view-cli-endereco"></p>
+      </div>
+      <button type="button" id="btn-editar-cli-da-ficha" onclick="abrirEditarClienteDaFicha(event)" class="shrink-0 bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs transition">
+        <i class="fa-solid fa-user-pen"></i> <span>Editar</span>
+      </button>
     </div>
     <button id="btn-novo-orc-do-cliente" onclick="criarOrcamentoParaClienteAtual()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
       <i class="fa-solid fa-plus-circle"></i> Criar Novo Orçamento para Este Cliente
@@ -660,7 +688,7 @@
   <div class="hidden">
     <div id="contrato-template" class="pdf-page-container p-8 text-slate-900 space-y-5 text-[12px] leading-relaxed">
       <div class="text-center border-b-2 border-slate-800 pb-3 avoid-break"><div id="contrato-logo-container" class="hidden mb-2"><img id="contrato-logo-img" src="" alt="Logo" class="max-h-16 mx-auto object-contain"></div><h1 class="text-sm font-black uppercase text-slate-900 tracking-wide">CONTRATO DE EXECUÇÃO DE PRESTAÇÃO DE SERVIÇOS </h1></div>
-      <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-300 avoid-break"><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[11px] mb-2">CONTRATADA (Prestador)</h2><p><strong>Empresa/Nome:</strong> <span id="ctr-prof-nome"></span></p><p><strong>CPF/CNPJ:</strong> <span id="ctr-prof-doc"></span> | <strong>Whats:</strong> <span id="ctr-prof-whats"></span></p></div><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[11px] mb-2">CONTRATANTE (Cliente)</h2><p><strong>Cliente:</strong> <span id="ctr-cli-nome"></span> | <strong>Whats:</strong> <span id="ctr-cli-whats"></span></p><p><strong>Endereço:</strong> <span id="ctr-cli-endereco"></span></p></div></div>
+      <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-300 avoid-break"><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[11px] mb-2">CONTRATADA (Prestador)</h2><p><strong>Empresa/Nome:</strong> <span id="ctr-prof-nome"></span></p><p><strong>CPF/CNPJ:</strong> <span id="ctr-prof-doc"></span> | <strong>Whats:</strong> <span id="ctr-prof-whats"></span></p></div><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[11px] mb-2">CONTRATANTE (Cliente)</h2><p><strong>Cliente:</strong> <span id="ctr-cli-nome"></span> | <strong>Whats:</strong> <span id="ctr-cli-whats"></span></p><p id="ctr-cli-doc-linha" class="hidden"><strong id="ctr-cli-doc-label">CPF:</strong> <span id="ctr-cli-doc"></span></p><p><strong>Endereço:</strong> <span id="ctr-cli-endereco"></span></p></div></div>
       <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 1 – DO OBJETO E SERVIÇOS PRESTADOS</h3><p id="out-ctr-c1" class="whitespace-pre-line text-justify"></p></div>
       <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 2 – DA RESPONSABILIDADE DOS MATERIAIS</h3><p id="out-ctr-c2" class="whitespace-pre-line text-justify"></p></div>
       <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 3 – DOS PRAZOS</h3><p id="out-ctr-c3" class="whitespace-pre-line text-justify"></p></div>
@@ -2593,8 +2621,72 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       textarea.focus();
     }
 
+    function identificarDocumentoCliente(valorRaw) {
+      let texto = (valorRaw || '').trim();
+      if (!texto) return { tipo: '', valorFormatado: '', textoCompleto: '' };
+
+      // Se o usuário digitou prefixo explícito (ex: "RG 12.345.678-9" ou "CPF: 123...")
+      let tipoExplicito = '';
+      const matchPrefixo = texto.match(/^(cpf|cnpj|rg)\s*[:\-]?\s*(.+)$/i);
+      if (matchPrefixo) {
+        tipoExplicito = matchPrefixo[1].toUpperCase();
+        texto = matchPrefixo[2].trim();
+      }
+      if (!texto) return { tipo: '', valorFormatado: '', textoCompleto: '' };
+
+      const temLetras = /[a-zA-Z]/.test(texto);
+      const apenasDigitos = texto.replace(/\D/g, '');
+
+      if (tipoExplicito === 'RG') {
+        return { tipo: 'RG', valorFormatado: texto, textoCompleto: `RG: ${texto}` };
+      }
+
+      if (!temLetras && apenasDigitos.length === 14) {
+        const fmt = apenasDigitos.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+        return { tipo: 'CNPJ', valorFormatado: fmt, textoCompleto: `CNPJ: ${fmt}` };
+      }
+
+      if (!temLetras && apenasDigitos.length === 11) {
+        const fmt = apenasDigitos.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+        return { tipo: 'CPF', valorFormatado: fmt, textoCompleto: `CPF: ${fmt}` };
+      }
+
+      // Qualquer outro formato (ex: 7 a 10 dígitos ou com letras/sigla estadual) -> RG
+      return { tipo: 'RG', valorFormatado: texto, textoCompleto: `RG: ${texto}` };
+    }
+
+    function atualizarBadgeDocumento(inputId, badgeId, formatarInput = false) {
+      const input = document.getElementById(inputId);
+      const badge = document.getElementById(badgeId);
+      if (!input) return;
+      const info = identificarDocumentoCliente(input.value);
+      if (formatarInput && info.valorFormatado && (info.tipo === 'CPF' || info.tipo === 'CNPJ')) {
+        input.value = info.valorFormatado;
+      }
+      if (!badge) return;
+      if (!info.tipo) {
+        badge.classList.add('hidden');
+        badge.innerText = '';
+      } else {
+        badge.classList.remove('hidden');
+        if (info.tipo === 'CPF') {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800';
+          badge.innerText = 'CPF detectado';
+        } else if (info.tipo === 'CNPJ') {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800';
+          badge.innerText = 'CNPJ detectado';
+        } else {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          badge.innerText = 'RG detectado';
+        }
+      }
+    }
+
     function limparFormulario() {
       document.getElementById('cli-nome').value = ''; document.getElementById('cli-whats').value = ''; document.getElementById('cli-endereco').value = '';
+      const cliDocInput = document.getElementById('cli-doc');
+      if (cliDocInput) cliDocInput.value = '';
+      atualizarBadgeDocumento('cli-doc', 'badge-cli-doc', false);
       document.getElementById('cond-garantia').value = '90 dias'; document.getElementById('ocultar-valores').checked = false; document.getElementById('ocultar-valor-materiais').checked = false; document.getElementById('container-servicos').innerHTML = '';
       document.getElementById('box-responsavel').classList.add('hidden');
       document.getElementById('lbl-btn-responsavel').innerText = 'Adicionar Responsável pelo Orçamento';
@@ -2632,6 +2724,17 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if(!orc) return;
       orcamentoEditandoId = id; 
       document.getElementById('cli-nome').value = orc.cliente.nome || ''; document.getElementById('cli-whats').value = orc.cliente.whats || ''; document.getElementById('cli-endereco').value = orc.cliente.endereco || '';
+      const cliDocEl = document.getElementById('cli-doc');
+      if (cliDocEl) {
+        let docVal = orc.cliente.documento || '';
+        if (!docVal) {
+          const wOrc = (orc.cliente.whats || '').replace(/\D/g, '');
+          const cliCadastrado = clientesBD.find(c => (wOrc && (c.whats || '').replace(/\D/g, '') === wOrc) || (c.nome && c.nome === orc.cliente.nome));
+          if (cliCadastrado && cliCadastrado.documento) docVal = cliCadastrado.documento;
+        }
+        cliDocEl.value = docVal;
+        atualizarBadgeDocumento('cli-doc', 'badge-cli-doc', false);
+      }
       document.getElementById('cond-prazo').value = orc.condicoes.prazo || ''; document.getElementById('cond-pagto').value = orc.condicoes.pagto || '';
       document.getElementById('cond-validade').value = orc.condicoes.validade || ''; document.getElementById('cond-garantia').value = orc.condicoes.garantia || '90 dias';
       document.getElementById('ocultar-valores').checked = !!orc.ocultarValores;
@@ -2733,6 +2836,10 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
       const uidUsuario = window.usuarioAtualId || (window.auth?.currentUser?.uid) || '';
 
+      const docRawOrc = document.getElementById('cli-doc')?.value?.trim() || '';
+      const docInfoOrc = identificarDocumentoCliente(docRawOrc);
+      const docFormatadoOrc = docInfoOrc.valorFormatado || '';
+
       const novoOrcamento = {
         id: orcamentoEditandoId ? orcamentoEditandoId : Date.now(),
         numero: numeroAtribuido,
@@ -2740,7 +2847,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         cliente: {
           nome: cliNome,
           whats: document.getElementById('cli-whats')?.value?.trim() || '',
-          endereco: document.getElementById('cli-endereco')?.value?.trim() || ''
+          endereco: document.getElementById('cli-endereco')?.value?.trim() || '',
+          documento: docFormatadoOrc
         },
         responsavel: document.getElementById('cond-responsavel')?.value?.trim() || '',
         obsGerais: document.getElementById('cond-obs-gerais')?.value?.trim() || '',
@@ -2773,23 +2881,31 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           await window.updateDoc(window.doc(window.db, "orcamentos", String(orcamentoEditandoId)), novoOrcamento);
         } else {
           await window.setDoc(window.doc(window.db, "orcamentos", String(novoOrcamento.id)), novoOrcamento);
+        }
 
-          // Cadastro rápido do cliente em segundo plano (sem travar a tela)
-          try {
-            const whatsCli = (novoOrcamento.cliente.whats || '').replace(/\D/g, '');
-            const clienteExiste = whatsCli ? clientesBD.some(c => (c.whats || '').replace(/\D/g, '') === whatsCli) : false;
-            if (!clienteExiste && novoOrcamento.cliente.nome && window.addDoc && window.collection) {
-              window.addDoc(window.collection(window.db, "clientes"), {
-                uid: uidUsuario,
-                nome: novoOrcamento.cliente.nome,
-                whats: novoOrcamento.cliente.whats,
-                endereco: novoOrcamento.cliente.endereco || '',
-                dataCadastro: new Date().toISOString()
-              }).catch(e => console.warn("Aviso menor ao cadastrar cliente automático:", e));
-            }
-          } catch (erroCli) {
-            console.warn("Aviso menor ao gerir cliente na nuvem:", erroCli);
+        // Cadastro ou atualização do documento do cliente em segundo plano (sem travar a tela)
+        try {
+          const whatsCli = (novoOrcamento.cliente.whats || '').replace(/\D/g, '');
+          const cliExistenteBD = whatsCli
+            ? clientesBD.find(c => (c.whats || '').replace(/\D/g, '') === whatsCli)
+            : clientesBD.find(c => c.nome && c.nome.toLowerCase() === novoOrcamento.cliente.nome.toLowerCase());
+
+          if (!cliExistenteBD && !orcamentoEditandoId && novoOrcamento.cliente.nome && window.addDoc && window.collection) {
+            window.addDoc(window.collection(window.db, "clientes"), {
+              uid: uidUsuario,
+              nome: novoOrcamento.cliente.nome,
+              whats: novoOrcamento.cliente.whats,
+              endereco: novoOrcamento.cliente.endereco || '',
+              documento: novoOrcamento.cliente.documento || '',
+              dataCadastro: new Date().toISOString()
+            }).catch(e => console.warn("Aviso menor ao cadastrar cliente automático:", e));
+          } else if (cliExistenteBD && novoOrcamento.cliente.documento && !cliExistenteBD.documento && window.updateDoc) {
+            window.updateDoc(window.doc(window.db, "clientes", String(cliExistenteBD.id)), {
+              documento: novoOrcamento.cliente.documento
+            }).catch(e => console.warn("Aviso menor ao atualizar documento do cliente:", e));
           }
+        } catch (erroCli) {
+          console.warn("Aviso menor ao gerir cliente na nuvem:", erroCli);
         }
 
         // Limpa e muda imediatamente para a lista de orçamentos
@@ -3148,7 +3264,32 @@ document.getElementById('pdf-footer-garantia').innerHTML = textoRodape + (respon
     function confirmarEGerarPDFContrato() {
       const id = parseInt(document.getElementById('edit-ctr-id').value); const orcamento = orcamentos.find(item => item.id === id); if(!orcamento) return;
       const logoBox = document.getElementById('contrato-logo-container'); const logoImg = document.getElementById('contrato-logo-img'); if(perfil.logo) { logoImg.src = perfil.logo; logoBox.classList.remove('hidden'); } else { logoBox.classList.add('hidden'); }
-      document.getElementById('ctr-prof-nome').innerText = perfil.nome || 'Prestador de Serviço'; document.getElementById('ctr-prof-doc').innerText = perfil.doc || 'Não informado'; document.getElementById('ctr-prof-whats').innerText = perfil.whats || 'Não informado'; document.getElementById('ctr-cli-nome').innerText = orcamento.cliente.nome; document.getElementById('ctr-cli-whats').innerText = orcamento.cliente.whats; document.getElementById('ctr-cli-endereco').innerText = orcamento.cliente.endereco || 'Não informado'; document.getElementById('out-ctr-c1').innerText = document.getElementById('edit-ctr-c1').value; document.getElementById('out-ctr-c2').innerText = document.getElementById('edit-ctr-c2').value; document.getElementById('out-ctr-c3').innerText = document.getElementById('edit-ctr-c3').value; document.getElementById('out-ctr-c4').innerText = document.getElementById('edit-ctr-c4').value;
+      document.getElementById('ctr-prof-nome').innerText = perfil.nome || 'Prestador de Serviço'; document.getElementById('ctr-prof-doc').innerText = perfil.doc || 'Não informado'; document.getElementById('ctr-prof-whats').innerText = perfil.whats || 'Não informado'; document.getElementById('ctr-cli-nome').innerText = orcamento.cliente.nome; document.getElementById('ctr-cli-whats').innerText = orcamento.cliente.whats; document.getElementById('ctr-cli-endereco').innerText = orcamento.cliente.endereco || 'Não informado';
+
+      // Documento opcional do cliente (CPF, RG ou CNPJ com detecção automática) - exibido apenas no contrato
+      let docClienteRaw = orcamento.cliente.documento || '';
+      if (!docClienteRaw) {
+        const wOrc = (orcamento.cliente.whats || '').replace(/\D/g, '');
+        const cliBD = clientesBD.find(c => (wOrc && (c.whats || '').replace(/\D/g, '') === wOrc) || (c.nome && c.nome === orcamento.cliente.nome));
+        if (cliBD && cliBD.documento) docClienteRaw = cliBD.documento;
+      }
+      const infoDocCli = identificarDocumentoCliente(docClienteRaw);
+      const docLinha = document.getElementById('ctr-cli-doc-linha');
+      const docLabel = document.getElementById('ctr-cli-doc-label');
+      const docSpan = document.getElementById('ctr-cli-doc');
+      if (docLinha && docLabel && docSpan) {
+        if (infoDocCli.tipo && infoDocCli.valorFormatado) {
+          docLabel.innerText = infoDocCli.tipo + ':';
+          docSpan.innerText = infoDocCli.valorFormatado;
+          docLinha.classList.remove('hidden');
+        } else {
+          docLabel.innerText = '';
+          docSpan.innerText = '';
+          docLinha.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('out-ctr-c1').innerText = document.getElementById('edit-ctr-c1').value; document.getElementById('out-ctr-c2').innerText = document.getElementById('edit-ctr-c2').value; document.getElementById('out-ctr-c3').innerText = document.getElementById('edit-ctr-c3').value; document.getElementById('out-ctr-c4').innerText = document.getElementById('edit-ctr-c4').value;
       const extras = document.getElementById('edit-ctr-extras').value; const boxExtras = document.getElementById('ctr-box-extras'); if(extras && extras.trim() !== '') { document.getElementById('out-ctr-extras').innerText = extras; boxExtras.classList.remove('hidden'); } else { boxExtras.classList.add('hidden'); }
       const dynContainer = document.getElementById('ctr-dynamic-clauses'); dynContainer.innerHTML = ''; let numClausulaAtual = 6; 
       document.querySelectorAll('[id^="edit-ctr-dinamica-"]').forEach(ta => { const text = ta.value.trim(); if(text) { dynContainer.innerHTML += `<div class="mt-2 avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA ${numClausulaAtual} – DISPOSIÇÃO ADICIONAL</h3><p class="whitespace-pre-line text-justify">${text}</p></div>`; numClausulaAtual++; } });
@@ -3192,6 +3333,10 @@ function gerarPDF(id) {
       document.getElementById('form-novo-cliente').reset();
       document.getElementById('form-editar-cliente').reset();
       document.getElementById('form-transacao').reset();
+      atualizarBadgeDocumento('add-cli-doc', 'badge-add-cli-doc', false);
+      atualizarBadgeDocumento('edit-cli-doc', 'badge-edit-cli-doc', false);
+      const origemFicha = document.getElementById('edit-cli-origem-ficha');
+      if (origemFicha) origemFicha.value = '0';
       const orcSelect = document.getElementById('trans-orcamento');
       if (orcSelect) orcSelect.innerHTML = '<option value="">Nenhum</option>';
       const orcBox = document.getElementById('box-trans-orcamento');
@@ -3202,32 +3347,54 @@ function gerarPDF(id) {
     // --- CLIENTES ---
     function abrirModalNovoCliente() { 
       history.pushState({ modal: true }, '', '#modal-addcli');
+      atualizarBadgeDocumento('add-cli-doc', 'badge-add-cli-doc', false);
       document.getElementById('modal-novo-cliente').classList.remove('hidden'); 
     }
 
     async function salvarClienteManual(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-add-cli'); btn.innerText = "Salvando...";
+      const docInfo = identificarDocumentoCliente(document.getElementById('add-cli-doc')?.value || '');
       try {
         await window.addDoc(window.collection(window.db, "clientes"), {
-          uid: window.usuarioAtualId, nome: document.getElementById('add-cli-nome').value, whats: document.getElementById('add-cli-whats').value, endereco: document.getElementById('add-cli-endereco').value, dataCadastro: new Date().toISOString()
+          uid: window.usuarioAtualId,
+          nome: document.getElementById('add-cli-nome').value.trim(),
+          whats: document.getElementById('add-cli-whats').value.trim(),
+          endereco: document.getElementById('add-cli-endereco').value.trim(),
+          documento: docInfo.valorFormatado || '',
+          dataCadastro: new Date().toISOString()
         });
         fecharModaisFinanceiro(); alert("Cliente salvo com sucesso!");
       } catch (err) { alert("Erro ao salvar cliente."); } finally { btn.innerText = "Salvar Cliente"; }
     }
 
     // EDITA O CLIENTE DE FORMA INTELIGENTE (ATUALIZANDO ORÇAMENTOS E TRANSAÇÕES)
-    window.abrirModalEditarCliente = function(idBD, nome, whats, endereco, event) {
-      event.stopPropagation();
-      history.pushState({ modal: true }, '', '#modal-editcli');
+    window.abrirModalEditarCliente = function(idBD, nome, whats, endereco, documento, event, veioDaFicha = false) {
+      if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+      if (veioDaFicha) {
+        document.getElementById('modal-historico-cliente').classList.add('hidden');
+      } else {
+        history.pushState({ modal: true }, '', '#modal-editcli');
+      }
       document.getElementById('modal-editar-cliente').classList.remove('hidden');
       
-      document.getElementById('edit-cli-id').value = idBD;
-      document.getElementById('edit-cli-nome-antigo').value = nome;
-      document.getElementById('edit-cli-nome').value = nome;
-      document.getElementById('edit-cli-whats-antigo').value = whats;
-      document.getElementById('edit-cli-whats').value = whats;
-      document.getElementById('edit-cli-endereco').value = endereco !== 'undefined' ? endereco : '';
+      document.getElementById('edit-cli-id').value = (idBD && idBD !== 'null' && idBD !== 'undefined') ? idBD : '';
+      document.getElementById('edit-cli-nome-antigo').value = nome || '';
+      document.getElementById('edit-cli-nome').value = nome || '';
+      document.getElementById('edit-cli-whats-antigo').value = (whats && whats !== 'undefined') ? whats : '';
+      document.getElementById('edit-cli-whats').value = (whats && whats !== 'undefined') ? whats : '';
+      document.getElementById('edit-cli-endereco').value = (endereco && endereco !== 'undefined') ? endereco : '';
+      const docVal = (documento && documento !== 'undefined' && documento !== 'null') ? documento : '';
+      document.getElementById('edit-cli-doc').value = docVal;
+      atualizarBadgeDocumento('edit-cli-doc', 'badge-edit-cli-doc', false);
+      const origemFicha = document.getElementById('edit-cli-origem-ficha');
+      if (origemFicha) origemFicha.value = veioDaFicha ? '1' : '0';
+    }
+
+    window.abrirEditarClienteDaFicha = function(event) {
+      const cli = window.clienteAtualParaOrcamento;
+      if (!cli) return;
+      abrirModalEditarCliente(cli.idBD || '', cli.nome || '', cli.whats || '', cli.endereco || '', cli.documento || '', event, true);
     }
 
     window.salvarEdicaoCliente = async function(e) {
@@ -3237,34 +3404,68 @@ function gerarPDF(id) {
       const idBD = document.getElementById('edit-cli-id').value;
       const nomeAntigo = document.getElementById('edit-cli-nome-antigo').value;
       const whatsAntigo = document.getElementById('edit-cli-whats-antigo').value;
+      const veioDaFicha = document.getElementById('edit-cli-origem-ficha')?.value === '1';
       
-      const novoNome = document.getElementById('edit-cli-nome').value;
-      const novoWhats = document.getElementById('edit-cli-whats').value;
-      const novoEndereco = document.getElementById('edit-cli-endereco').value;
+      const novoNome = document.getElementById('edit-cli-nome').value.trim();
+      const novoWhats = document.getElementById('edit-cli-whats').value.trim();
+      const novoEndereco = document.getElementById('edit-cli-endereco').value.trim();
+      const docInfo = identificarDocumentoCliente(document.getElementById('edit-cli-doc')?.value || '');
+      const novoDoc = docInfo.valorFormatado || '';
 
       try {
         // 1. Atualiza ou Cria na coleção de clientes
+        let idSalvo = idBD;
         if (idBD && idBD !== 'null' && idBD !== 'undefined') {
-          await window.updateDoc(window.doc(window.db, "clientes", String(idBD)), { nome: novoNome, whats: novoWhats, endereco: novoEndereco });
+          await window.updateDoc(window.doc(window.db, "clientes", String(idBD)), {
+            nome: novoNome, whats: novoWhats, endereco: novoEndereco, documento: novoDoc
+          });
+          const idxLocal = clientesBD.findIndex(c => String(c.id) === String(idBD));
+          if (idxLocal !== -1) {
+            clientesBD[idxLocal] = { ...clientesBD[idxLocal], nome: novoNome, whats: novoWhats, endereco: novoEndereco, documento: novoDoc };
+          }
         } else {
-          await window.addDoc(window.collection(window.db, "clientes"), { uid: window.usuarioAtualId, nome: novoNome, whats: novoWhats, endereco: novoEndereco, dataCadastro: new Date().toISOString() });
+          const docRefNovo = await window.addDoc(window.collection(window.db, "clientes"), {
+            uid: window.usuarioAtualId, nome: novoNome, whats: novoWhats, endereco: novoEndereco, documento: novoDoc, dataCadastro: new Date().toISOString()
+          });
+          idSalvo = docRefNovo?.id || '';
+          if (idSalvo && !clientesBD.some(c => String(c.id) === String(idSalvo))) {
+            clientesBD.push({ id: idSalvo, uid: window.usuarioAtualId, nome: novoNome, whats: novoWhats, endereco: novoEndereco, documento: novoDoc });
+          }
         }
 
-        // 2. Atualiza Orçamentos vinculados
-        const orcsParaAtualizar = orcamentos.filter(o => o.cliente.whats === whatsAntigo);
+        // 2. Atualiza Orçamentos vinculados (por WhatsApp antigo ou por nome se estava sem telefone)
+        const orcsParaAtualizar = orcamentos.filter(o => {
+          if (whatsAntigo && o.cliente.whats === whatsAntigo) return true;
+          if (!whatsAntigo && o.cliente.nome === nomeAntigo) return true;
+          return false;
+        });
         for (let o of orcsParaAtualizar) {
-          const dadosAtt = { cliente: { nome: novoNome, whats: novoWhats, endereco: novoEndereco } };
-          await window.updateDoc(window.doc(window.db, "orcamentos", String(o.id)), dadosAtt);
+          const clienteAtualizado = { ...o.cliente, nome: novoNome, whats: novoWhats, endereco: novoEndereco, documento: novoDoc };
+          o.cliente = clienteAtualizado;
+          await window.updateDoc(window.doc(window.db, "orcamentos", String(o.id)), { cliente: clienteAtualizado });
         }
 
         // 3. Atualiza Transações vinculadas
         const transParaAtualizar = transacoes.filter(t => t.cliente === nomeAntigo);
         for (let t of transParaAtualizar) {
+          t.cliente = novoNome;
           await window.updateDoc(window.doc(window.db, "transacoes", String(t.id)), { cliente: novoNome });
         }
 
-        fecharModaisFinanceiro();
-        alert("Cliente e histórico atualizados com sucesso!");
+        renderizarListaClientes();
+        if (typeof renderizarListaOrcamentos === 'function') renderizarListaOrcamentos();
+
+        if (veioDaFicha) {
+          document.getElementById('modal-editar-cliente').classList.add('hidden');
+          document.getElementById('form-editar-cliente').reset();
+          atualizarBadgeDocumento('edit-cli-doc', 'badge-edit-cli-doc', false);
+          document.getElementById('edit-cli-origem-ficha').value = '0';
+          abrirHistoricoCliente(novoWhats, novoNome, true);
+          exibirToastFeedback('✅ Ficha do cliente atualizada com sucesso!');
+        } else {
+          fecharModaisFinanceiro();
+          exibirToastFeedback('✅ Cliente e histórico atualizados com sucesso!');
+        }
       } catch (err) {
         console.error(err); alert("Erro ao atualizar cliente.");
       } finally { btn.innerText = "Salvar Alterações"; }
@@ -3289,22 +3490,29 @@ function gerarPDF(id) {
       
       clientesBD.forEach(cli => {
         const w = cli.whats || 'sem-numero-' + cli.id;
-        mapaClientes.set(w, { idBD: cli.id, nome: cli.nome, whats: cli.whats, endereco: cli.endereco, orcamentosVinculados: [] });
+        mapaClientes.set(w, { idBD: cli.id, nome: cli.nome, whats: cli.whats, endereco: cli.endereco, documento: cli.documento || '', orcamentosVinculados: [] });
       });
 
       orcamentos.forEach(orc => {
         if (orc.status === 'Aprovado' || orc.status === 'Concluído') {
           const w = orc.cliente.whats || 'sem-numero-' + orc.id;
           if (!mapaClientes.has(w)) {
-            mapaClientes.set(w, { idBD: null, nome: orc.cliente.nome, whats: orc.cliente.whats, endereco: orc.cliente.endereco, orcamentosVinculados: [] });
+            mapaClientes.set(w, { idBD: null, nome: orc.cliente.nome, whats: orc.cliente.whats, endereco: orc.cliente.endereco, documento: orc.cliente.documento || '', orcamentosVinculados: [] });
           }
           const cli = mapaClientes.get(w);
+          if (!cli.documento && orc.cliente.documento) cli.documento = orc.cliente.documento;
           cli.orcamentosVinculados.push(orc);
         }
       });
 
       let clientesArray = Array.from(mapaClientes.values());
-      if (termoBusca) { clientesArray = clientesArray.filter(c => c.nome.toLowerCase().includes(termoBusca) || (c.whats && c.whats.includes(termoBusca))); }
+      if (termoBusca) {
+        clientesArray = clientesArray.filter(c =>
+          c.nome.toLowerCase().includes(termoBusca) ||
+          (c.whats && c.whats.includes(termoBusca)) ||
+          (c.documento && c.documento.toLowerCase().includes(termoBusca))
+        );
+      }
       clientesArray.sort((a, b) => a.nome.localeCompare(b.nome));
 
       const spanQtd = document.getElementById('qtd-clientes');
@@ -3334,21 +3542,23 @@ function gerarPDF(id) {
           const numZap = cli.whats ? cli.whats.replace(/\D/g, '') : '';
           const valorFechado = cli.orcamentosVinculados.reduce((acc, o) => acc + o.totalGeral, 0);
           
-          // Trata aspas nos nomes para não quebrar a função do onclick do botão editar
-          const nomeSafe = cli.nome.replace(/'/g, "\\'");
-          const endSafe = (cli.endereco || '').replace(/'/g, "\\'");
+          // Trata aspas nos textos para não quebrar o onclick
+          const nomeSafe = (cli.nome || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const whatsSafe = (cli.whats || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const endSafe = (cli.endereco || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const docSafe = (cli.documento || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
           return `
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex justify-between items-center gap-3 cursor-pointer hover:bg-slate-100 transition" onclick="abrirHistoricoCliente('${cli.whats}')">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex justify-between items-center gap-3 cursor-pointer hover:bg-slate-100 transition" onclick="abrirHistoricoCliente('${whatsSafe}', '${nomeSafe}')">
               <div>
                 <h3 class="font-bold text-slate-800 text-sm">${cli.nome}</h3>
                 <p class="text-xs text-slate-500"><i class="fa-solid fa-phone mr-1"></i> ${cli.whats || 'Sem número'} | <i class="fa-solid fa-file-invoice mr-1"></i> ${cli.orcamentosVinculados.length} Orçamentos</p>
                 <p class="text-xs font-bold text-green-700 mt-1">Valor Fechado: ${valorFechado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
               </div>
               <div class="flex items-center gap-2">
-                ${numZap ? `<button type="button" onclick="event.stopPropagation(); abrirCentralMensagens({ whats: '${cli.whats}', nome: '${nomeSafe}' })" title="Abrir Central de Mensagens WhatsApp" class="bg-green-100 hover:bg-green-200 text-green-700 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-brands fa-whatsapp text-lg"></i></button>` : ''}
-                <button onclick="abrirModalEditarCliente('${cli.idBD}', '${nomeSafe}', '${cli.whats}', '${endSafe}', event)" class="bg-blue-50 hover:bg-blue-100 text-blue-500 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-solid fa-pen"></i></button>
-                <button onclick="excluirCliente('${cli.idBD}', event)" class="bg-red-50 hover:bg-red-100 text-red-500 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-solid fa-trash"></i></button>
+                ${numZap ? `<button type="button" onclick="event.stopPropagation(); abrirCentralMensagens({ whats: '${whatsSafe}', nome: '${nomeSafe}' })" title="Abrir Central de Mensagens WhatsApp" class="bg-green-100 hover:bg-green-200 text-green-700 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-brands fa-whatsapp text-lg"></i></button>` : ''}
+                <button onclick="abrirModalEditarCliente('${cli.idBD}', '${nomeSafe}', '${whatsSafe}', '${endSafe}', '${docSafe}', event)" title="Editar Dados do Cliente" class="bg-blue-50 hover:bg-blue-100 text-blue-500 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="excluirCliente('${cli.idBD}', event)" title="Excluir Cliente" class="bg-red-50 hover:bg-red-100 text-red-500 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition shrink-0"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
           `;
@@ -3367,14 +3577,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if(filtroStatus) filtroStatus.addEventListener('change', renderizarListaOrcamentos);
 });
 
-window.abrirHistoricoCliente = function(whatsPesquisa) {
-  if(!whatsPesquisa) return;
-  history.pushState({ modal: true }, '', '#modal-histcli');
+window.abrirHistoricoCliente = function(whatsPesquisa, nomeFallback = '', semPushState = false) {
+  if(!whatsPesquisa && !nomeFallback) return;
+  if (!semPushState) history.pushState({ modal: true }, '', '#modal-histcli');
   document.getElementById('modal-historico-cliente').classList.remove('hidden');
   
   // 🆕 Mostra TODOS os orçamentos (não só aprovados), ordenados do mais recente
   const orcsDoCliente = orcamentos
-    .filter(o => o.cliente.whats === whatsPesquisa)
+    .filter(o => (whatsPesquisa && o.cliente.whats === whatsPesquisa) || (!whatsPesquisa && nomeFallback && o.cliente.nome === nomeFallback))
     .sort((a, b) => {
       const nA = parseInt(a.numero) || 0;
       const nB = parseInt(b.numero) || 0;
@@ -3382,15 +3592,29 @@ window.abrirHistoricoCliente = function(whatsPesquisa) {
       return (b.id || 0) - (a.id || 0);
     });
   
-  const clienteBD = clientesBD.find(c => c.whats === whatsPesquisa);
-  const nomeC = clienteBD?.nome || (orcsDoCliente.length > 0 ? orcsDoCliente[0].cliente.nome : 'Cliente Cadastrado');
+  const clienteBD = clientesBD.find(c => (whatsPesquisa && c.whats === whatsPesquisa) || (!whatsPesquisa && nomeFallback && c.nome === nomeFallback));
+  const nomeC = clienteBD?.nome || (orcsDoCliente.length > 0 ? orcsDoCliente[0].cliente.nome : (nomeFallback || 'Cliente Cadastrado'));
+  const whatsC = clienteBD?.whats || whatsPesquisa || '';
   const enderecoC = clienteBD?.endereco || (orcsDoCliente.length > 0 ? orcsDoCliente[0].cliente.endereco : '');
+  const docC = clienteBD?.documento || (orcsDoCliente.find(o => o.cliente && o.cliente.documento)?.cliente.documento) || '';
   
   document.getElementById('view-cli-nome').innerText = nomeC;
-  document.getElementById('view-cli-whats').innerText = "Whats: " + whatsPesquisa;
+  document.getElementById('view-cli-whats').innerText = whatsC ? ("Whats: " + whatsC) : "Telefone não informado";
   document.getElementById('view-cli-endereco').innerText = enderecoC ? "Endereço: " + enderecoC : '';
 
-  window.clienteAtualParaOrcamento = { nome: nomeC, whats: whatsPesquisa, endereco: enderecoC };
+  const elDoc = document.getElementById('view-cli-doc');
+  if (elDoc) {
+    const infoDoc = identificarDocumentoCliente(docC);
+    if (infoDoc.textoCompleto) {
+      elDoc.innerText = infoDoc.textoCompleto;
+      elDoc.classList.remove('hidden');
+    } else {
+      elDoc.innerText = '';
+      elDoc.classList.add('hidden');
+    }
+  }
+
+  window.clienteAtualParaOrcamento = { idBD: clienteBD?.id || null, nome: nomeC, whats: whatsC, endereco: enderecoC, documento: docC };
   
   // ============================================
   // ORÇAMENTOS COM ETIQUETA DE STATUS
@@ -3529,6 +3753,11 @@ window.criarOrcamentoParaClienteAtual = function() {
   document.getElementById('cli-nome').value = cli.nome || '';
   document.getElementById('cli-whats').value = cli.whats || '';
   document.getElementById('cli-endereco').value = cli.endereco || '';
+  const cliDocEl = document.getElementById('cli-doc');
+  if (cliDocEl) {
+    cliDocEl.value = cli.documento || '';
+    atualizarBadgeDocumento('cli-doc', 'badge-cli-doc', false);
+  }
 
   // Substitui o hash SEM adicionar entrada no histórico
   history.replaceState({ aba: 'novo' }, '', '#novo');
