@@ -202,6 +202,64 @@
         </div>
       </div>
 
+      <!-- BOX: DESCONTO PARA O CLIENTE -->
+      <div class="bg-green-50/70 p-4 rounded-xl border border-green-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between cursor-pointer" onclick="document.getElementById('aplicar-desconto').click()">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" id="aplicar-desconto" onchange="toggleDescontoCampos()" class="w-5 h-5 text-green-600 rounded border-green-300 focus:ring-green-500 cursor-pointer" onclick="event.stopPropagation()">
+            <div>
+              <label class="text-xs font-bold text-green-950 cursor-pointer block">Aplicar desconto para o cliente</label>
+              <p class="text-[11px] text-green-800">Concede desconto em porcentagem (%) ou valor fixo (R$) e destaca a economia no PDF.</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-green-800 bg-green-100 border border-green-300 px-2 py-0.5 rounded-full hidden sm:inline-block">Desconto</span>
+        </div>
+
+        <div id="box-desconto-config" class="hidden pt-2 border-t border-green-200/80 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-bold text-green-950">Tipo:</label>
+              <select id="tipo-desconto" onchange="alterarTipoDesconto()" class="border border-green-300 rounded-lg p-1.5 text-xs font-bold bg-white text-slate-800 focus:ring-2 focus:ring-green-500 outline-none">
+                <option value="percentual">Porcentagem (%)</option>
+                <option value="fixo">Valor Fixo (R$)</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label id="lbl-valor-desconto" class="text-xs font-bold text-green-950">Desconto:</label>
+              <div class="relative w-28">
+                <span id="prefixo-desconto" class="hidden absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold text-green-700">R$</span>
+                <input type="number" id="valor-desconto-input" min="0" step="0.5" value="5" oninput="calcularTotalGeral()" inputmode="decimal" class="w-full border border-green-300 rounded-lg p-1.5 pr-6 text-sm font-bold bg-white text-slate-800 focus:ring-2 focus:ring-green-500 outline-none text-right">
+                <span id="sufixo-desconto" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-green-700">%</span>
+              </div>
+            </div>
+            <!-- Atalhos de 1 clique (visível no modo %) -->
+            <div id="atalhos-desconto-pct" class="flex items-center gap-1.5">
+              <span class="text-[10px] font-semibold text-green-900">Atalhos:</span>
+              <button type="button" onclick="definirValorDesconto(5)" class="text-xs font-bold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-1 rounded-md transition">5%</button>
+              <button type="button" onclick="definirValorDesconto(10)" class="text-xs font-bold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-1 rounded-md transition">10%</button>
+              <button type="button" onclick="definirValorDesconto(15)" class="text-xs font-bold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-1 rounded-md transition">15%</button>
+              <button type="button" onclick="definirValorDesconto(20)" class="text-xs font-bold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-1 rounded-md transition">20%</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <input type="text" id="motivo-desconto" class="w-full border border-green-300 rounded-lg p-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-green-500 outline-none" placeholder="Motivo do desconto (opcional) — Ex: Pagamento à vista / Pix">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="definirMotivoDesconto('Pagamento à vista / Pix')" class="text-[10px] font-semibold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-0.5 rounded-full transition">+ À vista / Pix</button>
+              <button type="button" onclick="definirMotivoDesconto('Desconto comercial')" class="text-[10px] font-semibold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-0.5 rounded-full transition">+ Desconto comercial</button>
+              <button type="button" onclick="definirMotivoDesconto('Cliente recorrente')" class="text-[10px] font-semibold bg-white border border-green-300 hover:bg-green-100 text-green-900 px-2 py-0.5 rounded-full transition">+ Cliente recorrente</button>
+            </div>
+          </div>
+
+          <!-- Resumo em tempo real -->
+          <div class="bg-white/80 p-2.5 rounded-lg border border-green-200 text-xs flex flex-wrap justify-between items-center gap-2 text-slate-700">
+            <span>Subtotal Serviços: <strong id="resumo-desc-subtotal" class="text-slate-900">R$ 0,00</strong></span>
+            <span class="text-green-700 font-semibold">- Desconto (<span id="resumo-desc-info">5%</span>): <strong id="resumo-valor-desconto" class="text-green-800">R$ 0,00</strong></span>
+            <span>Com desconto: <strong id="resumo-apos-desconto" class="text-slate-900">R$ 0,00</strong></span>
+          </div>
+        </div>
+      </div>
+
       <!-- BOX: ACRÉSCIMO DE NOTA FISCAL -->
       <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between cursor-pointer" onclick="document.getElementById('aplicar-nf').click()">
@@ -235,7 +293,7 @@
           </div>
           <!-- Resumo em tempo real -->
           <div class="bg-white/80 p-2.5 rounded-lg border border-amber-200 text-xs flex flex-wrap justify-between items-center gap-2 text-slate-700">
-            <span>Subtotal Mão de Obra/Serviços: <strong id="resumo-subtotal-servicos" class="text-slate-900">R$ 0,00</strong></span>
+            <span><span id="lbl-resumo-base-nf">Subtotal Mão de Obra/Serviços:</span> <strong id="resumo-subtotal-servicos" class="text-slate-900">R$ 0,00</strong></span>
             <span class="text-amber-800">+ <span id="resumo-pct-nf">10</span>% NF: <strong id="resumo-valor-nf" class="text-amber-900">R$ 0,00</strong></span>
           </div>
         </div>
@@ -2551,28 +2609,141 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       return sub;
     }
 
-    function calcularTotalGeral() {
+    function calcularResumoFinanceiroFormulario() {
       const subtotalServicos = calcularSubtotalServicos();
+      const aplicarDesconto = document.getElementById('aplicar-desconto')?.checked || false;
+      const tipoDesconto = document.getElementById('tipo-desconto')?.value || 'percentual';
+      let valorDescontoInput = Math.max(0, parseFloat(document.getElementById('valor-desconto-input')?.value) || 0);
+      const motivoDesconto = document.getElementById('motivo-desconto')?.value?.trim() || '';
+
+      let valorDesconto = 0;
+      if (aplicarDesconto && valorDescontoInput > 0 && subtotalServicos > 0) {
+        if (tipoDesconto === 'percentual') {
+          valorDescontoInput = Math.min(100, valorDescontoInput);
+          valorDesconto = subtotalServicos * (valorDescontoInput / 100);
+        } else {
+          valorDesconto = Math.min(subtotalServicos, valorDescontoInput);
+        }
+      }
+
+      const baseAposDesconto = Math.max(0, subtotalServicos - valorDesconto);
       const aplicarNf = document.getElementById('aplicar-nf')?.checked || false;
       const pctNf = Math.max(0, parseFloat(document.getElementById('porcentagem-nf')?.value) || 0);
 
       let valorNf = 0;
-      if (aplicarNf && pctNf > 0) {
-        valorNf = subtotalServicos * (pctNf / 100);
+      if (aplicarNf && pctNf > 0 && baseAposDesconto > 0) {
+        valorNf = baseAposDesconto * (pctNf / 100);
       }
 
-      const totalFinal = subtotalServicos + valorNf;
+      const totalFinal = baseAposDesconto + valorNf;
+      return {
+        subtotalServicos,
+        aplicarDesconto,
+        tipoDesconto,
+        valorDescontoInput,
+        valorDesconto,
+        motivoDesconto,
+        baseAposDesconto,
+        aplicarNf,
+        pctNf,
+        valorNf,
+        totalFinal
+      };
+    }
 
-      // Atualiza feedbacks na interface
+    function calcularTotalGeral() {
+      const r = calcularResumoFinanceiroFormulario();
+      const fmtBRL = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      // Atualiza feedbacks do Desconto
+      const elDescSub = document.getElementById('resumo-desc-subtotal');
+      const elDescInfo = document.getElementById('resumo-desc-info');
+      const elDescVal = document.getElementById('resumo-valor-desconto');
+      const elAposDesc = document.getElementById('resumo-apos-desconto');
+      if (elDescSub) elDescSub.innerText = fmtBRL(r.subtotalServicos);
+      if (elDescInfo) elDescInfo.innerText = r.tipoDesconto === 'percentual' ? `${r.valorDescontoInput}%` : 'Fixo';
+      if (elDescVal) elDescVal.innerText = fmtBRL(r.valorDesconto);
+      if (elAposDesc) elAposDesc.innerText = fmtBRL(r.baseAposDesconto);
+
+      // Atualiza feedbacks da Nota Fiscal (NF incide sobre valor já com desconto)
+      const elLblBaseNf = document.getElementById('lbl-resumo-base-nf');
       const elResumoSub = document.getElementById('resumo-subtotal-servicos');
       const elResumoPct = document.getElementById('resumo-pct-nf');
       const elResumoVal = document.getElementById('resumo-valor-nf');
-      if (elResumoSub) elResumoSub.innerText = subtotalServicos.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-      if (elResumoPct) elResumoPct.innerText = pctNf;
-      if (elResumoVal) elResumoVal.innerText = valorNf.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+      if (elLblBaseNf) {
+        elLblBaseNf.innerText = (r.aplicarDesconto && r.valorDesconto > 0)
+          ? 'Base p/ NF (c/ desconto):'
+          : 'Subtotal Mão de Obra/Serviços:';
+      }
+      if (elResumoSub) elResumoSub.innerText = fmtBRL(r.baseAposDesconto);
+      if (elResumoPct) elResumoPct.innerText = r.pctNf;
+      if (elResumoVal) elResumoVal.innerText = fmtBRL(r.valorNf);
 
-      document.getElementById('valor-total-geral').innerText = totalFinal.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-      return totalFinal;
+      document.getElementById('valor-total-geral').innerText = fmtBRL(r.totalFinal);
+      return r.totalFinal;
+    }
+
+    function toggleDescontoCampos() {
+      const chk = document.getElementById('aplicar-desconto');
+      const box = document.getElementById('box-desconto-config');
+      if (chk && box) {
+        if (chk.checked) {
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+      calcularTotalGeral();
+    }
+
+    function alterarTipoDesconto() {
+      const tipo = document.getElementById('tipo-desconto')?.value || 'percentual';
+      const input = document.getElementById('valor-desconto-input');
+      const prefixo = document.getElementById('prefixo-desconto');
+      const sufixo = document.getElementById('sufixo-desconto');
+      const atalhos = document.getElementById('atalhos-desconto-pct');
+      if (!input) return;
+
+      if (tipo === 'fixo') {
+        if (prefixo) prefixo.classList.remove('hidden');
+        if (sufixo) sufixo.classList.add('hidden');
+        if (atalhos) atalhos.classList.add('hidden');
+        input.classList.remove('pr-6');
+        input.classList.add('pl-7', 'pr-2');
+        input.removeAttribute('max');
+        input.step = '1';
+      } else {
+        if (prefixo) prefixo.classList.add('hidden');
+        if (sufixo) sufixo.classList.remove('hidden');
+        if (atalhos) atalhos.classList.remove('hidden');
+        input.classList.remove('pl-7', 'pr-2');
+        input.classList.add('pr-6');
+        input.max = '100';
+        input.step = '0.5';
+        if (parseFloat(input.value) > 100) input.value = '10';
+      }
+      calcularTotalGeral();
+    }
+
+    function definirValorDesconto(val) {
+      const tipoSel = document.getElementById('tipo-desconto');
+      if (tipoSel && tipoSel.value !== 'percentual') {
+        tipoSel.value = 'percentual';
+        alterarTipoDesconto();
+      }
+      const input = document.getElementById('valor-desconto-input');
+      if (input) {
+        input.value = val;
+        calcularTotalGeral();
+      }
+    }
+
+    function definirMotivoDesconto(texto) {
+      const input = document.getElementById('motivo-desconto');
+      if (input) {
+        input.value = texto;
+        input.focus();
+      }
     }
 
     function toggleNfCampos() {
@@ -2697,6 +2868,19 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       document.getElementById('lbl-btn-obs-gerais').innerText = 'Observações Gerais / Não Incluso';
       document.getElementById('cond-obs-gerais').value = '';
 
+      // Resetar Desconto
+      const chkDesc = document.getElementById('aplicar-desconto');
+      if (chkDesc) chkDesc.checked = false;
+      const boxDesc = document.getElementById('box-desconto-config');
+      if (boxDesc) boxDesc.classList.add('hidden');
+      const tipoDescEl = document.getElementById('tipo-desconto');
+      if (tipoDescEl) tipoDescEl.value = 'percentual';
+      const valDescEl = document.getElementById('valor-desconto-input');
+      if (valDescEl) valDescEl.value = '5';
+      const motivoDescEl = document.getElementById('motivo-desconto');
+      if (motivoDescEl) motivoDescEl.value = '';
+      alterarTipoDesconto();
+
       // Resetar Acréscimo NF
       document.getElementById('aplicar-nf').checked = false;
       document.getElementById('box-nf-config').classList.add('hidden');
@@ -2760,6 +2944,27 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         document.getElementById('lbl-btn-obs-gerais').innerText = 'Observações Gerais / Não Incluso';
         document.getElementById('cond-obs-gerais').value = '';
       }
+
+      // Carregar Desconto
+      const chkDescEdit = document.getElementById('aplicar-desconto');
+      const boxDescEdit = document.getElementById('box-desconto-config');
+      const tipoDescEdit = document.getElementById('tipo-desconto');
+      const valDescEdit = document.getElementById('valor-desconto-input');
+      const motDescEdit = document.getElementById('motivo-desconto');
+      if (orc.aplicarDesconto) {
+        if (chkDescEdit) chkDescEdit.checked = true;
+        if (boxDescEdit) boxDescEdit.classList.remove('hidden');
+        if (tipoDescEdit) tipoDescEdit.value = orc.tipoDesconto || 'percentual';
+        if (valDescEdit) valDescEdit.value = (typeof orc.valorDescontoInput !== 'undefined') ? orc.valorDescontoInput : (orc.valorDesconto || 5);
+        if (motDescEdit) motDescEdit.value = orc.motivoDesconto || '';
+      } else {
+        if (chkDescEdit) chkDescEdit.checked = false;
+        if (boxDescEdit) boxDescEdit.classList.add('hidden');
+        if (tipoDescEdit) tipoDescEdit.value = 'percentual';
+        if (valDescEdit) valDescEdit.value = '5';
+        if (motDescEdit) motDescEdit.value = '';
+      }
+      alterarTipoDesconto();
 
       // Carregar Acréscimo de NF
       if (orc.aplicarNf) {
@@ -2828,11 +3033,17 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           : 1;
       }
 
-      const subtotalCalc = calcularSubtotalServicos();
-      const aplicarNf = document.getElementById('aplicar-nf')?.checked || false;
-      const pctNf = Math.max(0, parseFloat(document.getElementById('porcentagem-nf')?.value) || 0);
-      const valorNf = (aplicarNf && pctNf > 0) ? (subtotalCalc * (pctNf / 100)) : 0;
-      const totalFinal = subtotalCalc + valorNf;
+      const resumoFin = calcularResumoFinanceiroFormulario();
+      const subtotalCalc = resumoFin.subtotalServicos;
+      const aplicarDesconto = resumoFin.aplicarDesconto;
+      const tipoDesconto = resumoFin.tipoDesconto;
+      const valorDescontoInput = resumoFin.valorDescontoInput;
+      const valorDesconto = resumoFin.valorDesconto;
+      const motivoDesconto = resumoFin.motivoDesconto;
+      const aplicarNf = resumoFin.aplicarNf;
+      const pctNf = resumoFin.pctNf;
+      const valorNf = resumoFin.valorNf;
+      const totalFinal = resumoFin.totalFinal;
 
       const uidUsuario = window.usuarioAtualId || (window.auth?.currentUser?.uid) || '';
 
@@ -2852,6 +3063,11 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         },
         responsavel: document.getElementById('cond-responsavel')?.value?.trim() || '',
         obsGerais: document.getElementById('cond-obs-gerais')?.value?.trim() || '',
+        aplicarDesconto: aplicarDesconto,
+        tipoDesconto: tipoDesconto,
+        valorDescontoInput: valorDescontoInput,
+        valorDesconto: valorDesconto,
+        motivoDesconto: motivoDesconto,
         aplicarNf: aplicarNf,
         porcentagemNf: pctNf,
         valorNf: valorNf,
@@ -3154,41 +3370,100 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           pagMateriais.innerHTML = '';
         }
       }
-      // Bloco de acréscimo de Nota Fiscal após os serviços
+      // Bloco de Desconto e/ou Acréscimo de Nota Fiscal após os serviços
       const tfootNf = document.getElementById('pdf-tfoot-nf');
-      if (orcamento.aplicarNf && (parseFloat(orcamento.porcentagemNf) > 0 || parseFloat(orcamento.valorNf) > 0)) {
-        const pct = orcamento.porcentagemNf || 0;
-        const subtotalServ = (typeof orcamento.subtotalServicos !== 'undefined')
-          ? orcamento.subtotalServicos
-          : (orcamento.servicos.reduce((acc, s) => acc + (s.subtotal || 0), 0));
-        const valNf = (typeof orcamento.valorNf !== 'undefined')
-          ? orcamento.valorNf
-          : (subtotalServ * (pct / 100));
+      const subtotalServ = (typeof orcamento.subtotalServicos !== 'undefined')
+        ? orcamento.subtotalServicos
+        : ((orcamento.servicos || []).reduce((acc, s) => acc + (s.subtotal || 0), 0));
 
-        tfootNf.classList.remove('hidden');
-        if (orcamento.ocultarValores) {
-          tfootNf.innerHTML = `
-            <tr class="bg-amber-50/60 border-t border-b border-amber-200 avoid-break">
-              <td colspan="2" class="p-1.5 text-[10px] text-amber-950 font-semibold">
-                <i class="fa-solid fa-receipt text-amber-600 mr-1"></i> Acréscimo para Emissão de Nota Fiscal (${pct}% incluso no valor total)
-              </td>
-              <td class="p-1.5 text-right font-bold text-[10px] text-amber-950">-</td>
-            </tr>
-          `;
+      const temDesconto = !!(orcamento.aplicarDesconto && (parseFloat(orcamento.valorDesconto) > 0 || parseFloat(orcamento.valorDescontoInput) > 0));
+      let valDesc = 0;
+      if (temDesconto) {
+        if (typeof orcamento.valorDesconto !== 'undefined') {
+          valDesc = parseFloat(orcamento.valorDesconto) || 0;
+        } else if (orcamento.tipoDesconto === 'fixo') {
+          valDesc = Math.min(subtotalServ, parseFloat(orcamento.valorDescontoInput) || 0);
         } else {
-          tfootNf.innerHTML = `
+          valDesc = subtotalServ * ((parseFloat(orcamento.valorDescontoInput) || 0) / 100);
+        }
+      }
+      const temDescontoValido = temDesconto && valDesc > 0;
+      const baseAposDesc = Math.max(0, subtotalServ - valDesc);
+
+      const temNf = !!(orcamento.aplicarNf && (parseFloat(orcamento.porcentagemNf) > 0 || parseFloat(orcamento.valorNf) > 0));
+      const pctNfPdf = parseFloat(orcamento.porcentagemNf) || 0;
+      const valNf = temNf
+        ? ((typeof orcamento.valorNf !== 'undefined') ? (parseFloat(orcamento.valorNf) || 0) : (baseAposDesc * (pctNfPdf / 100)))
+        : 0;
+      const temNfValida = temNf && (pctNfPdf > 0 || valNf > 0);
+
+      if (temDescontoValido || temNfValida) {
+        let rowsHtml = '';
+        const fmtBRLPdf = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        if (!orcamento.ocultarValores) {
+          rowsHtml += `
             <tr class="bg-slate-50 border-t border-slate-200 avoid-break text-[10px]">
               <td colspan="2" class="p-1 text-right text-slate-600 font-medium">Subtotal dos Serviços:</td>
-              <td class="p-1 text-right font-bold text-slate-800">${subtotalServ.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-            </tr>
-            <tr class="bg-amber-50/70 border-b border-amber-200 avoid-break text-[10px]">
-              <td colspan="2" class="p-1.5 text-amber-950 font-semibold">
-                <i class="fa-solid fa-receipt text-amber-600 mr-1"></i> Acréscimo para Emissão de Nota Fiscal (+${pct}%):
-              </td>
-              <td class="p-1.5 text-right font-bold text-amber-900">+ ${valNf.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+              <td class="p-1 text-right font-bold text-slate-800">${fmtBRLPdf(subtotalServ)}</td>
             </tr>
           `;
         }
+
+        if (temDescontoValido) {
+          const motivoLimpo = (orcamento.motivoDesconto || '').trim().replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const ehPct = (orcamento.tipoDesconto || 'percentual') === 'percentual';
+          const pctDescVal = parseFloat(orcamento.valorDescontoInput) || 0;
+          const detalhesPartes = [];
+          if (ehPct && pctDescVal > 0) detalhesPartes.push(`${pctDescVal}%`);
+          if (motivoLimpo) detalhesPartes.push(motivoLimpo);
+          const textoDetalhe = detalhesPartes.length > 0 ? ` (${detalhesPartes.join(' • ')})` : '';
+
+          if (orcamento.ocultarValores) {
+            rowsHtml += `
+              <tr class="bg-green-50/70 border-t border-b border-green-200 avoid-break text-[10px]">
+                <td colspan="2" class="p-1.5 text-green-950 font-semibold">
+                  <i class="fa-solid fa-tag text-green-600 mr-1"></i> Desconto Aplicado${textoDetalhe} (já abatido no valor total)
+                </td>
+                <td class="p-1.5 text-right font-bold text-green-900">-</td>
+              </tr>
+            `;
+          } else {
+            rowsHtml += `
+              <tr class="bg-green-50/70 border-b border-green-200 avoid-break text-[10px]">
+                <td colspan="2" class="p-1.5 text-green-950 font-semibold">
+                  <i class="fa-solid fa-tag text-green-600 mr-1"></i> Desconto${textoDetalhe}:
+                </td>
+                <td class="p-1.5 text-right font-bold text-green-800">- ${fmtBRLPdf(valDesc)}</td>
+              </tr>
+            `;
+          }
+        }
+
+        if (temNfValida) {
+          if (orcamento.ocultarValores) {
+            rowsHtml += `
+              <tr class="bg-amber-50/60 border-t border-b border-amber-200 avoid-break text-[10px]">
+                <td colspan="2" class="p-1.5 text-amber-950 font-semibold">
+                  <i class="fa-solid fa-receipt text-amber-600 mr-1"></i> Acréscimo para Emissão de Nota Fiscal (${pctNfPdf}% incluso no valor total)
+                </td>
+                <td class="p-1.5 text-right font-bold text-amber-950">-</td>
+              </tr>
+            `;
+          } else {
+            rowsHtml += `
+              <tr class="bg-amber-50/70 border-b border-amber-200 avoid-break text-[10px]">
+                <td colspan="2" class="p-1.5 text-amber-950 font-semibold">
+                  <i class="fa-solid fa-receipt text-amber-600 mr-1"></i> Acréscimo para Emissão de Nota Fiscal (+${pctNfPdf}%):
+                </td>
+                <td class="p-1.5 text-right font-bold text-amber-900">+ ${fmtBRLPdf(valNf)}</td>
+              </tr>
+            `;
+          }
+        }
+
+        tfootNf.classList.remove('hidden');
+        tfootNf.innerHTML = rowsHtml;
       } else {
         tfootNf.classList.add('hidden');
         tfootNf.innerHTML = '';
