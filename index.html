@@ -704,16 +704,19 @@
         </div>
       </div>
 
-      <!-- Pílulas de Categorias com Rolagem Livre -->
+      <!-- Pílulas de Categorias Macro com Rolagem Livre -->
       <div class="shrink-0">
         <div class="flex items-center gap-1.5 overflow-x-auto py-1.5 px-0.5 text-xs" style="-webkit-overflow-scrolling: touch; scrollbar-width: thin;" id="filtros-categoria-tabela">
           <button type="button" onclick="selecionarCategoriaTabela('Todos')" data-cat="Todos" class="btn-tab-cat active shrink-0 px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition">Todos</button>
-          <button type="button" onclick="selecionarCategoriaTabela('Alvenaria e Base')" data-cat="Alvenaria e Base" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Alvenaria & Base</button>
-          <button type="button" onclick="selecionarCategoriaTabela('Pisos e Vinílicos')" data-cat="Pisos e Vinílicos" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pisos & Vinílicos</button>
-          <button type="button" onclick="selecionarCategoriaTabela('Gesso e Drywall')" data-cat="Gesso e Drywall" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Gesso & Drywall</button>
-          <button type="button" onclick="selecionarCategoriaTabela('Hidráulica')" data-cat="Hidráulica" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Hidráulica</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Alvenaria, Reboco e Contrapiso')" data-cat="Alvenaria, Reboco e Contrapiso" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Alvenaria & Reboco</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Estrutura, Fundação e Concreto')" data-cat="Estrutura, Fundação e Concreto" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Estrutura & Concreto</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Pisos e Revestimentos (Azulejista)')" data-cat="Pisos e Revestimentos (Azulejista)" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pisos & Azulejista</button>
           <button type="button" onclick="selecionarCategoriaTabela('Pintura')" data-cat="Pintura" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pintura</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Gesso / Drywall')" data-cat="Gesso / Drywall" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Gesso / Drywall</button>
           <button type="button" onclick="selecionarCategoriaTabela('Elétrica')" data-cat="Elétrica" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Elétrica</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Hidráulica e Impermeabilização')" data-cat="Hidráulica e Impermeabilização" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Hidráulica & Impermeab.</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Telhado e Estrutura Metálica')" data-cat="Telhado e Estrutura Metálica" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Telhado & Metálica</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Acabamento Geral e Reformas')" data-cat="Acabamento Geral e Reformas" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Acabamento & Reformas</button>
           <button type="button" onclick="selecionarCategoriaTabela('Diárias e Gestão')" data-cat="Diárias e Gestão" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Diárias & Gestão</button>
         </div>
       </div>
@@ -1201,64 +1204,180 @@
   <script>
      // ===== FUNÇÕES NOVAS (início) =====
     // ===== BÔNUS 5 & 6: TABELA DE PREÇOS & CENTRAL WHATSAPP (início) =====
+    // ==============================================================
+    // CATÁLOGO UNIFICADO: 9 GRANDES ESPECIALIDADES (MACRO) + SUB-SERVIÇOS
+    // Alimenta o Seletor de Serviços, Descrições Técnicas, Materiais e Tabela de Preços
+    // ==============================================================
+    const CATALOGO_SERVICOS_MACRO = {
+      'Alvenaria, Reboco e Contrapiso': [
+        { nome: 'Alvenaria / Levantamento de Parede (Tijolo / Bloco)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 65,00', precoMedio: 55, matKey: 'alvenaria', desc: 'Levantamento de alvenaria em prumo e nível, com amarração correta das fiadas, assentamento com argamassa e vãos de portas e janelas devidamente esquadrejados.' },
+        { nome: 'Bloco de Concreto Estrutural', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 55,00 a R$ 80,00', precoMedio: 67, matKey: 'alvenaria', desc: 'Assentamento de blocos de concreto estrutural alinhados e aprumados, com grauteamento dos pontos estruturais e juntas padronizadas.' },
+        { nome: 'Chapisco Tradicional / Rolado', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 14,00 a R$ 22,00', precoMedio: 18, matKey: 'chapisco', desc: 'Aplicação de chapisco tradicional ou rolado com traço forte e aditivo adesivo para aderência mecânica ideal da base antes do reboco.' },
+        { nome: 'Emboço / Reboco Paulista (Massa Única)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 38,00 a R$ 52,00', precoMedio: 45, matKey: 'reboco', desc: 'Execução de reboco paulista desempenado, com mestramento prévio para prumo perfeito e superfície pronta para acabamento ou pintura.' },
+        { nome: 'Contrapiso / Regularização e Nivelamento', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 30,00 a R$ 45,00', precoMedio: 37, matKey: 'contrapiso', desc: 'Execução de contrapiso farofa sarrafeado e nivelado com mestras a laser, respeitando caimentos técnicos para ralos e áreas molhadas.' },
+        { nome: 'Demolição / Quebra e Remoção de Paredes ou Pisos', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 28,00 a R$ 40,00', precoMedio: 34, matKey: 'demolicao', desc: 'Demolição controlada de alvenaria ou remoção de revestimentos antigos com limpeza grossa e ensacamento do entulho (sem caçamba inclusa).' },
+        { nome: 'Vergas, Contravergas e Fechamento de Vãos', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 40,00 a R$ 65,00', precoMedio: 52, matKey: 'concreto', desc: 'Execução de vergas e contravergas armadas em concreto sobre vãos de portas e janelas para prevenção de trincas diagonais.' },
+        { nome: 'Muro de Alvenaria / Fechamento de Terreno', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 50,00 a R$ 75,00', precoMedio: 62, matKey: 'alvenaria', desc: 'Levantamento de muro perimetral aprumado e travado com pilares e cinta superior para garantir estabilidade e resistência.' }
+      ],
+      'Estrutura, Fundação e Concreto': [
+        { nome: 'Gabarito / Locação de Obra', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 15,00 a R$ 28,00', precoMedio: 22, matKey: 'caixaria', desc: 'Montagem de gabarito de obra e locação de eixos de paredes e fundações com conferência rigorosa de esquadro e medidas conforme projeto.' },
+        { nome: 'Escavação (Valas, Brocas e Sapatas)', unidade: 'm³', cobranca: 'm3', faixa: 'R$ 60,00 a R$ 110,00', precoMedio: 85, matKey: 'generico', desc: 'Abertura manual/mecanizada de valas, sapatas e brocas para fundação até a cota de projeto, com regularização de fundo.' },
+        { nome: 'Fundação (Sapatas, Estacas e Viga Baldrame)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 70,00 a R$ 120,00', precoMedio: 95, matKey: 'concreto', desc: 'Execução de elementos de fundação (sapatas, estacas e vigas baldrame) com preparo de base e impermeabilização contra umidade ascendente.' },
+        { nome: 'Blocos de Coroamento / Tubulões', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 180,00 a R$ 320,00', precoMedio: 250, matKey: 'concreto', desc: 'Execução de blocos de coroamento e tubulões estruturais com armadura de aço e concreto compatível com as cargas da estrutura.' },
+        { nome: 'Vigas e Colunas (Armação, Forma e Concretagem)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 55,00 a R$ 90,00', precoMedio: 72, matKey: 'concreto', desc: 'Corte e dobra de ferragem, montagem de formas travadas/aprumadas, lançamento e vibração do concreto estrutural.' },
+        { nome: 'Caixaria / Montagem de Formas', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 35,00 a R$ 58,00', precoMedio: 46, matKey: 'caixaria', desc: 'Montagem de formas de madeira travadas e aprumadas, estanques contra fuga de nata de concreto e preparadas para desforma limpa.' },
+        { nome: 'Ferragem / Armação de Aço (CA-50 / CA-60)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 22,00 a R$ 38,00', precoMedio: 30, matKey: 'ferragem_estrutura', desc: 'Corte, dobra e amarração de armaduras de aço CA-50/CA-60 com espaçadores normatizados para garantir cobrimento adequado do concreto.' },
+        { nome: 'Concretagem (Lançamento, Vibração e Cura)', unidade: 'm³', cobranca: 'm3', faixa: 'R$ 90,00 a R$ 150,00', precoMedio: 120, matKey: 'concreto', desc: 'Lançamento e adensamento com vibrador mecânico de concreto usinado ou preparado em obra, com nivelamento e cura úmida para evitar fissuras.' },
+        { nome: 'Montagem e Concretagem de Laje', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 55,00 a R$ 85,00', precoMedio: 70, matKey: 'laje', desc: 'Montagem de laje pré-moldada (trilhos e lajotas/EPS), escoramento dimensionado, colocação de tela soldada e concretagem da capa estrutural.' }
+      ],
+      'Pisos e Revestimentos (Azulejista)': [
+        { nome: 'Assentamento de Cerâmica Comum (até 60x60)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 60,00', precoMedio: 52, matKey: 'ceramica', desc: 'Assentamento de piso cerâmico com conferência de esquadro, alinhamento de juntas com espaçadores, recortes precisos e rejuntamento final.' },
+        { nome: 'Assentamento de Porcelanato Padrão (80x80 a 90x90)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 65,00 a R$ 90,00', precoMedio: 77, matKey: 'porcelanato', desc: 'Assentamento de porcelanato com dupla colagem (AC-III), sistema de clipes e cunhas niveladoras, esquadro conferido e rejuntamento final.' },
+        { nome: 'Porcelanato Grandes Formatos (120x120 ou maior)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 100,00 a R$ 150,00', precoMedio: 125, matKey: 'porcelanato_grande', desc: 'Assentamento técnico de porcelanato de grande formato com ventosas, dupla colagem em 100% da peça, niveladores de precisão e junta mínima.' },
+        { nome: 'Revestimento de Parede / Azulejo (Banheiro e Cozinha)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 55,00 a R$ 80,00', precoMedio: 67, matKey: 'ceramica', desc: 'Assentamento de revestimento cerâmico ou porcelanato em paredes com prumo a laser, recortes de registros/tomadas e rejuntamento impermeável.' },
+        { nome: 'Corte em 45° (Meia Esquadria) em Nichos e Quinas', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 60,00 a R$ 95,00', precoMedio: 77, matKey: 'corte45', desc: 'Execução de cortes em meia esquadria (45 graus) com acabamento refinado e colagem com massa plástica para quinas e nichos sem filetes aparentes.' },
+        { nome: 'Instalação de Rodapé (Porcelanato / Cerâmica / Poliestireno)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 16,00 a R$ 26,00', precoMedio: 21, matKey: 'rodape', desc: 'Corte, alinhamento, colagem/assentamento de rodapés embutidos ou sobrepostos com arremate superior calafetado e rejuntamento.' },
+        { nome: 'Assentamento de Pastilhas / Mosaicos', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 90,00 a R$ 130,00', precoMedio: 110, matKey: 'pastilha', desc: 'Assentamento de pastilhas de vidro ou porcelana com argamassa específica branca, alinhamento das telas e rejunte fino.' },
+        { nome: 'Piso Vinílico Colado (LVT) ou Sistema Click', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 28,00 a R$ 45,00', precoMedio: 36, matKey: 'vinilico', desc: 'Preparo e limpeza da base, aplicação de adesivo específico (quando colado) e instalação das réguas vinílicas com juntas alinhadas e recortes finos.' },
+        { nome: 'Massa Autonivelante / Preparação de Base para Vinílico', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 22,00 a R$ 34,00', precoMedio: 28, matKey: 'autonivelante', desc: 'Aplicação de primer promotor de aderência e camada de massa autonivelante para regularização fina sobre contrapiso ou cerâmica existente.' },
+        { nome: 'Piso Laminado (Sistema Click com Manta)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 25,00 a R$ 38,00', precoMedio: 31, matKey: 'laminado', desc: 'Instalação de manta acústica/antiumidade, assentamento do piso laminado com folgas perimetrais de dilatação e perfis de acabamento.' },
+        { nome: 'Rejuntamento / Troca de Rejunte (Acrílico ou Epóxi)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 14,00 a R$ 28,00', precoMedio: 20, matKey: 'rejunte', desc: 'Remoção de rejunte antigo/danificado (quando necessário), limpeza das juntas e aplicação de rejunte flexível acrílico ou epóxi impermeável.' }
+      ],
+      'Pintura': [
+        { nome: 'Pintura Geral (Paredes / Tetos — Padrão)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 16,00 a R$ 26,00', precoMedio: 21, matKey: 'pintura_geral', desc: 'Preparo da superfície com lixamento leve, proteção de pisos/rodapés e aplicação de 2 a 3 demãos de tinta látex/acrílica com recortes precisos.' },
+        { nome: 'Preparação e Aplicação de Massa Corrida (PVA — Interna)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 22,00 a R$ 32,00', precoMedio: 27, matKey: 'massa_corrida', desc: 'Aplicação de fundo/selador, 2 a 3 demãos cruzadas de massa corrida PVA em áreas internas e lixamento fino com conferência na luz para superfície perfeitamente lisa.' },
+        { nome: 'Preparação e Aplicação de Massa Acrílica (Externa / Áreas Úmidas)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 26,00 a R$ 38,00', precoMedio: 32, matKey: 'massa_acrilica', desc: 'Aplicação de massa acrílica resistente à umidade e intempéries em áreas externas ou banheiros/cozinhas, com lixamento técnico para nivelamento fino.' },
+        { nome: 'Aplicação de Selador / Fundo Preparador', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 8,00 a R$ 15,00', precoMedio: 11, matKey: 'selador', desc: 'Limpeza da base, lixamento para eliminação de pó e aplicação uniforme de selador acrílico ou fundo preparador para uniformizar absorção e aumentar aderência.' },
+        { nome: 'Textura Projetada / Rolada', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 24,00 a R$ 35,00', precoMedio: 29, matKey: 'textura', desc: 'Preparo da superfície com fundo pigmentado, proteção de esquadrias com fita crepe e aplicação de textura acrílica rolada ou projetada com acabamento uniforme.' },
+        { nome: 'Aplicação de Grafiato', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 26,00 a R$ 40,00', precoMedio: 33, matKey: 'grafiato', desc: 'Aplicação de selador na cor base e revestimento grafiato com desempenadeira de aço e riscamento uniforme com desempenadeira plástica.' },
+        { nome: 'Restauração / Tratamento de Parede (Trincas, Bolhas e Umidade)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 30,00 a R$ 55,00', precoMedio: 42, matKey: 'restauracao_parede', desc: 'Raspagem completa de partes soltas/bolhas, abertura e tratamento de trincas com tela/selante, fundo preparador/impermeabilizante e regularização com massa.' },
+        { nome: 'Restauração e Pintura de Ferragem / Grades / Portões', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 35,00 a R$ 55,00', precoMedio: 45, matKey: 'restauracao_ferragem', desc: 'Lixamento e remoção de ferrugem e tintas soltas com escova de aço, desengorduramento, fundo primer antiferrugem (zarcão) e 2 demãos de esmalte sintético.' },
+        { nome: 'Pintura de Portas, Janelas e Madeiras (Verniz ou Esmalte)', unidade: 'folha/lado', cobranca: 'ponto', faixa: 'R$ 90,00 a R$ 140,00', precoMedio: 115, matKey: 'pintura_madeira', desc: 'Lixamento da madeira, correção de imperfeições com massa para madeira, fundo nivelador/seladora e acabamento em verniz ou esmalte sintético (inclui batente).' },
+        { nome: 'Pintura de Fachada / Área Externa', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 25,00 a R$ 45,00', precoMedio: 35, matKey: 'pintura_fachada', desc: 'Lavagem/preparo de fachada externa, selagem de fissuras e aplicação de tinta acrílica emborrachada/premium resistente a sol e chuva.' },
+        { nome: 'Efeito Decorativo (Cimento Queimado / Marmorato)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 55,00 a R$ 85,00', precoMedio: 70, matKey: 'efeito_decorativo', desc: 'Preparo liso da superfície e aplicação artesanal em camadas de efeito cimento queimado ou marmorato com polimento e proteção final.' },
+        { nome: 'Pintura Epóxi (Pisos / Azulejos / Áreas Molhadas)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 40,00 a R$ 68,00', precoMedio: 54, matKey: 'pintura_epoxi', desc: 'Limpeza técnica/desengorduramento da superfície, aplicação de primer de aderência e 2 demãos de tinta epóxi de alta resistência mecânica e química.' }
+      ],
+      'Gesso / Drywall': [
+        { nome: 'Gesso / Drywall Geral (Padrão)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 40,00 a R$ 60,00', precoMedio: 50, matKey: 'drywall_st', desc: 'Montagem e estruturação em gesso/drywall com alinhamento a laser, fixação reforçada e tratamento de juntas com fita e massa para acabamento liso.' },
+        { nome: 'Forro de Drywall Estruturado (Chapa ST — Área Seca)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 40,00 a R$ 60,00', precoMedio: 50, matKey: 'drywall_st', desc: 'Instalação de forro de teto em drywall (chapa branca ST) com estrutura metálica F530, tirantes nivelados a laser, parafusamento e tratamento de juntas.' },
+        { nome: 'Forro de Drywall Resistente à Umidade (Chapa RU — Verde)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 48,00 a R$ 68,00', precoMedio: 58, matKey: 'drywall_ru', desc: 'Instalação de forro em chapa drywall RU (verde, resistente à umidade) para banheiros, cozinhas e lavanderias, com nivelamento a laser e tratamento de juntas.' },
+        { nome: 'Forro de Gesso em Plaquinha 60x60cm', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 32,00 a R$ 48,00', precoMedio: 40, matKey: 'gesso_plaquinha', desc: 'Montagem de forro de gesso tradicional com placas 60x60cm, chumbamento com arame galvanizado e sisal, nivelamento e acabamento liso das juntas.' },
+        { nome: 'Parede / Divisória em Drywall (Dupla Face)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 70,00', precoMedio: 57, matKey: 'drywall_parede', desc: 'Execução de parede divisória em drywall dupla face com guias e montantes metálicos, fechamento nos dois lados e tratamento de juntas com fita e massa.' },
+        { nome: 'Parede em Drywall com Isolamento Acústico (Lã de Vidro / Rocha)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 60,00 a R$ 90,00', precoMedio: 75, matKey: 'drywall_acustico', desc: 'Montagem de divisória drywall dupla face com banda acústica nas guias, preenchimento interno com lã de vidro/rocha e acabamento liso nas juntas.' },
+        { nome: 'Sanca Aberta / Fechada / Iluminada (LED)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 45,00 a R$ 75,00', precoMedio: 60, matKey: 'sanca', desc: 'Execução de sanca em drywall/gesso (aberta, fechada ou invertida) estruturada com cantoneiras metálicas e preparo de rasgo para fita de LED.' },
+        { nome: 'Cortineiro Embutido / Tabica / Negativo', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 30,00 a R$ 55,00', precoMedio: 42, matKey: 'cortineiro', desc: 'Execução de cortineiro embutido ou acabamento perimetral com tabica metálica/negativo em todo o contorno do forro, garantindo dilatação sem trincas.' },
+        { nome: 'Gesso Liso Desempenado em Parede ou Teto', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 22,00 a R$ 32,00', precoMedio: 27, matKey: 'gesso_liso', desc: 'Aplicação direta de gesso liso desempenado sobre alvenaria ou laje, proporcionando acabamento liso e nivelado pronto para selador e pintura.' },
+        { nome: 'Molduras / Rodateto em Gesso', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 18,00 a R$ 32,00', precoMedio: 25, matKey: 'moldura_gesso', desc: 'Fixação de molduras e rodatetos em gesso com alinhamento nos cantos em meia esquadria (45°) e acabamento fino com gesso cola.' },
+        { nome: 'Nichos, Estantes ou Painel / Rack em Drywall', unidade: 'empreita / un', cobranca: 'empreita', faixa: 'R$ 350,00 a R$ 950,00', precoMedio: 580, matKey: 'drywall_st', desc: 'Estruturação sob medida de nichos, estantes ou painéis em drywall reforçado, com cantoneiras de proteção e acabamento liso pronto para pintura.' },
+        { nome: 'Reparo e Restauração de Gesso ou Drywall', unidade: 'm² / serviço', cobranca: 'empreita', faixa: 'R$ 150,00 a R$ 380,00', precoMedio: 240, matKey: 'reparo_drywall', desc: 'Recorte da área danificada (infiltração, furos ou trincas), reposição de chapa/estrutura, tratamento de juntas com fita telada e nivelamento com massa.' }
+      ],
+      'Elétrica': [
+        { nome: 'Instalação Elétrica Geral (Padrão)', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 45,00 a R$ 75,00', precoMedio: 60, matKey: 'eletrica', desc: 'Execução de infraestrutura elétrica conforme normas NBR 5410, passagem de condutores, identificação de circuitos e fechamento seguro de pontos.' },
+        { nome: 'Ponto Simples (Tomada ou Interruptor)', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 45,00 a R$ 70,00', precoMedio: 55, matKey: 'eletrica_ponto', desc: 'Passagem de cabos flexíveis (fase, neutro e terra), montagem do módulo de tomada 10A/20A ou interruptor, instalação do espelho e teste de funcionamento.' },
+        { nome: 'Ponto Dedicado 220V (Chuveiro, Ar-Condicionado ou Forno)', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 90,00 a R$ 140,00', precoMedio: 115, matKey: 'eletrica_220', desc: 'Passagem de circuito exclusivo direto do quadro de distribuição (QDF) com bitola dimensionada, disjuntor dedicado e conectores de alta corrente.' },
+        { nome: 'Montagem / Troca de Quadro de Distribuição (QDF)', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 280,00 a R$ 450,00', precoMedio: 350, matKey: 'eletrica_qdf', desc: 'Montagem organizada de quadro de distribuição com barramentos, disjuntores DIN, DR, DPS, balanceamento de fases e identificação de todos os circuitos.' },
+        { nome: 'Passagem de Fiação / Troca de Cabos e Infraestrutura', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 25,00 a R$ 45,00', precoMedio: 35, matKey: 'eletrica', desc: 'Retirada de fiação antiga/ressecada, passagem de novos cabos antichama conforme NBR 5410 e revisão geral de conexões e emendas.' },
+        { nome: 'Instalação de Luminária, Plafon, Spot ou Painel LED', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 40,00 a R$ 65,00', precoMedio: 50, matKey: 'eletrica_iluminacao', desc: 'Recorte em gesso (quando aplicável), ligação segura dos drivers/fios, fixação alinhada da luminária/spot e teste de acionamento.' },
+        { nome: 'Instalação de Lustre, Pendente ou Perfil de LED', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 90,00 a R$ 160,00', precoMedio: 125, matKey: 'eletrica_iluminacao', desc: 'Montagem, fixação reforçada em laje ou forro, instalação de fonte/driver (para perfis de LED), nivelamento da altura e teste final.' },
+        { nome: 'Instalação de Ventilador de Teto', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 110,00 a R$ 160,00', precoMedio: 135, matKey: 'eletrica_ponto', desc: 'Montagem completa do ventilador de teto, fixação segura na caixa de laje, ligação do controle de parede/remoto e balanceamento das pás.' },
+        { nome: 'Aterramento / Padrão de Entrada / Manutenção Elétrica', unidade: 'empreita', cobranca: 'empreita', faixa: 'R$ 250,00 a R$ 650,00', precoMedio: 420, matKey: 'eletrica', desc: 'Execução de sistema de aterramento com hastes cobreadas, revisão de padrão de entrada ou diagnóstico e correção de curtos e sobrecargas.' }
+      ],
+      'Hidráulica e Impermeabilização': [
+        { nome: 'Instalação Hidráulica Geral (Água Fria / Esgoto)', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 70,00 a R$ 110,00', precoMedio: 90, matKey: 'hidraulica', desc: 'Instalação de tubulações e conexões de água fria/esgoto com caimento técnico, conexões vedadas e teste de estanqueidade contra vazamentos.' },
+        { nome: 'Ponto de Água Fria, Água Quente ou Esgoto', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 70,00 a R$ 115,00', precoMedio: 92, matKey: 'hidraulica', desc: 'Corte de alvenaria, instalação de tubulação PVC/PPR, joelhos, registros e teste de pressão para entrega do ponto pronto para receber louças/metais.' },
+        { nome: 'Instalação de Vaso Sanitário / Caixa Acoplada', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 90,00 a R$ 140,00', precoMedio: 115, matKey: 'loucas', desc: 'Instalação de bacia sanitária com anel de vedação, parafusos de fixação, engate flexível, regulagem da caixa acoplada e vedação perimetral com silicone.' },
+        { nome: 'Instalação de Cuba, Torneira, Sifão e Gabinete', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 80,00 a R$ 130,00', precoMedio: 105, matKey: 'loucas', desc: 'Fixação de gabinete/cuba, instalação de torneira/misturador, válvula, sifão, engate flexível, vedação com PU/silicone e teste de vazamento.' },
+        { nome: 'Instalação de Chuveiro, Ducha ou Registro / Misturador', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 65,00 a R$ 110,00', precoMedio: 85, matKey: 'loucas', desc: 'Instalação hidráulica (e elétrica quando chuveiro elétrico) com fita veda-rosca, acabamento de registro e teste de vazão e estanqueidade.' },
+        { nome: 'Instalação ou Troca de Caixa d\'Água', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 250,00 a R$ 400,00', precoMedio: 325, matKey: 'hidraulica', desc: 'Posicionamento sobre base nivelada, instalação de flanges, torneira de boia, registros de manutenção, extravasor (ladrão) e limpeza final.' },
+        { nome: 'Impermeabilização de Box / Áreas Molhadas (Argamassa Polimérica)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 35,00 a R$ 55,00', precoMedio: 45, matKey: 'impermeab_box', desc: 'Limpeza da base, aplicação de 3 demãos cruzadas de argamassa polimérica impermeabilizante com tela de poliéster em ralos e rodapés, e teste de lâmina d\'água.' },
+        { nome: 'Impermeabilização de Laje (Manta Asfáltica ou Líquida)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 75,00', precoMedio: 60, matKey: 'impermeab_laje', desc: 'Preparo da laje, aplicação de primer asfáltico/promotor de aderência, instalação de manta asfáltica ou manta líquida elastomérica com sobreposição vedada.' },
+        { nome: 'Caça-Vazamento e Reparo Hidráulico', unidade: 'empreita', cobranca: 'empreita', faixa: 'R$ 180,00 a R$ 380,00', precoMedio: 260, matKey: 'hidraulica', desc: 'Identificação do ponto de vazamento, abertura localizada, substituição do trecho/conexão danificada e teste de estanqueidade antes do fechamento.' }
+      ],
+      'Telhado e Estrutura Metálica': [
+        { nome: 'Telhado / Cobertura Completa (Madeiramento + Telhas)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 65,00 a R$ 110,00', precoMedio: 85, matKey: 'telhado', desc: 'Estruturação completa do madeiramento com caimento técnico, ripamento, assentamento de telhas e vedação de cumeeiras e rufos contra goteiras.' },
+        { nome: 'Estrutura Metálica / Cobertura / Pergolado', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 80,00 a R$ 145,00', precoMedio: 110, matKey: 'estrutura_metalica', desc: 'Corte, solda e montagem de perfis metálicos estruturais com tratamento antiferrugem (zarcão/primer) e fixação de cobertura ou telhas termoacústicas.' },
+        { nome: 'Reforma / Troca de Telhado e Ripamento', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 75,00', precoMedio: 60, matKey: 'telhado', desc: 'Retirada de telhas antigas, substituição de ripas/caibros danificados, alinhamento do madeiramento e reassentamento ou troca das telhas.' },
+        { nome: 'Instalação de Manta Térmica / Subcobertura', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 18,00 a R$ 32,00', precoMedio: 25, matKey: 'manta_termica', desc: 'Aplicação de manta térmica aluminizada sob as telhas com sobreposição vedada com fita aluminizada para redução de calor e proteção contra infiltrações.' },
+        { nome: 'Instalação de Calhas, Rufos e Cumeeiras', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 32,00 a R$ 55,00', precoMedio: 42, matKey: 'calhas', desc: 'Fixação de calhas, rufos e pingadeiras com caimento para condutores, rebitagem e vedação completa com selante PU contra infiltrações.' },
+        { nome: 'Manutenção e Vedação de Goteiras', unidade: 'empreita', cobranca: 'empreita', faixa: 'R$ 180,00 a R$ 380,00', precoMedio: 260, matKey: 'calhas', desc: 'Vistoria do telhado, troca de telhas trincadas, reaperto de parafusos com arruela de vedação e aplicação de fita asfáltica/PU nos pontos críticos.' }
+      ],
+      'Acabamento Geral e Reformas': [
+        { nome: 'Acabamento Geral / Arremates Finais', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 25,00 a R$ 45,00', precoMedio: 35, matKey: 'generico', desc: 'Serviços de acabamento fino, ajustes de esquadrias, arremates de pintura/rejunte e conferência geral para entrega do ambiente pronto.' },
+        { nome: 'Instalação de Portas, Batentes e Fechaduras', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 140,00 a R$ 240,00', precoMedio: 185, matKey: 'portas', desc: 'Chumbamento/fixação de batentes em prumo com espuma expansiva, instalação de dobradiças, ajuste da folha da porta, fechadura e guarnições.' },
+        { nome: 'Instalação de Janelas / Esquadrias', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 150,00 a R$ 260,00', precoMedio: 195, matKey: 'esquadrias', desc: 'Instalação nivelada e aprumada de janelas/esquadrias com vedação perimetral em silicone/PU contra infiltrações de chuva e teste de abertura.' },
+        { nome: 'Instalação de Bancadas, Soleiras e Peitoris', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 70,00 a R$ 130,00', precoMedio: 95, matKey: 'bancadas', desc: 'Nivelamento, fixação com chumbadores/argamassa adequada, acabamento de silicone/massa plástica e conferência de esquadro em pedras e soleiras.' },
+        { nome: 'Limpeza Pós-Obra / Entrega do Ambiente', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 12,00 a R$ 24,00', precoMedio: 18, matKey: 'limpeza', desc: 'Remoção de respingos de tinta, gesso e argamassa com produtos adequados sem riscar pisos/vidros, deixando o imóvel limpo para entrega.' }
+      ]
+    };
+
+    const LISTA_MACROS_SERVICOS = Object.keys(CATALOGO_SERVICOS_MACRO);
+
+    // Mapa de retrocompatibilidade para orçamentos antigos salvos antes das macro-categorias
+    const MAPA_COMPAT_SERVICOS_ANTIGOS = {
+      'Alvenaria / Bloco': { macro: 'Alvenaria, Reboco e Contrapiso', subtipo: 'Alvenaria / Levantamento de Parede (Tijolo / Bloco)' },
+      'Chapisco': { macro: 'Alvenaria, Reboco e Contrapiso', subtipo: 'Chapisco Tradicional / Rolado' },
+      'Embolso / Reboco': { macro: 'Alvenaria, Reboco e Contrapiso', subtipo: 'Emboço / Reboco Paulista (Massa Única)' },
+      'Gesso / Drywall': { macro: 'Gesso / Drywall', subtipo: 'Gesso / Drywall Geral (Padrão)' },
+      'Elétrica': { macro: 'Elétrica', subtipo: 'Instalação Elétrica Geral (Padrão)' },
+      'Hidráulica': { macro: 'Hidráulica e Impermeabilização', subtipo: 'Instalação Hidráulica Geral (Água Fria / Esgoto)' },
+      'Cerâmica / Porcelanato': { macro: 'Pisos e Revestimentos (Azulejista)', subtipo: 'Assentamento de Porcelanato Padrão (80x80 a 90x90)' },
+      'Piso Quente (Vinílico)': { macro: 'Pisos e Revestimentos (Azulejista)', subtipo: 'Piso Vinílico Colado (LVT) ou Sistema Click' },
+      'Piso Quente (Laminado)': { macro: 'Pisos e Revestimentos (Azulejista)', subtipo: 'Piso Laminado (Sistema Click com Manta)' },
+      'Pintura': { macro: 'Pintura', subtipo: 'Pintura Geral (Paredes / Tetos — Padrão)' },
+      'Acabamento Geral': { macro: 'Acabamento Geral e Reformas', subtipo: 'Acabamento Geral / Arremates Finais' },
+      'Gabarito / Locação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Gabarito / Locação de Obra' },
+      'Escavação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Escavação (Valas, Brocas e Sapatas)' },
+      'Fundação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Fundação (Sapatas, Estacas e Viga Baldrame)' },
+      'Busto (Bloco / Tubulão)': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Blocos de Coroamento / Tubulões' },
+      'Caixaria / Forma': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Caixaria / Montagem de Formas' },
+      'Ferragem / Armação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Ferragem / Armação de Aço (CA-50 / CA-60)' },
+      'Concretagem': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Concretagem (Lançamento, Vibração e Cura)' },
+      'Laje': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Montagem e Concretagem de Laje' },
+      'Estrutura metálica': { macro: 'Telhado e Estrutura Metálica', subtipo: 'Estrutura Metálica / Cobertura / Pergolado' },
+      'Telhado / Cobertura': { macro: 'Telhado e Estrutura Metálica', subtipo: 'Telhado / Cobertura Completa (Madeiramento + Telhas)' }
+    };
+
+    function obterNomeExibicaoServico(s) {
+      if (!s) return 'Serviço';
+      if (s.tipo === 'Outros Serviços' && s.tipoCustom) return s.tipoCustom;
+      if (s.subtipo && s.subtipo.trim() !== '') {
+        const macroBase = (s.tipo || '').split('(')[0].trim();
+        const subTrim = s.subtipo.trim();
+        if (macroBase && subTrim.toLowerCase().startsWith(macroBase.toLowerCase())) {
+          return subTrim;
+        }
+        return macroBase ? `${macroBase} — ${subTrim}` : subTrim;
+      }
+      return s.tipo || 'Serviço';
+    }
+
+    function buscarSubservicoCatalogo(macro, subtipoNome) {
+      const lista = CATALOGO_SERVICOS_MACRO[macro];
+      if (!lista || lista.length === 0) return null;
+      if (!subtipoNome) return lista[0];
+      return lista.find(item => item.nome === subtipoNome) || lista[0];
+    }
+
+    // Gera automaticamente a Tabela de Referência de Preços a partir do Catálogo Macro + Diárias
     const TABELA_REFERENCIA_PRECOS = [
-      // 1. Alvenaria, Reboco e Pisos Base
-      { cat: "Alvenaria e Base", nome: "Levantamento de Alvenaria (Tijolo 6/8 furos)", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 65,00", precoMedio: 55, obs: "Alinhamento e prumo com massa" },
-      { cat: "Alvenaria e Base", nome: "Levantamento de Bloco de Concreto Estrutural", unidade: "m²", cobranca: "m2", faixa: "R$ 55,00 a R$ 80,00", precoMedio: 67, obs: "Exige maior alinhamento e peso" },
-      { cat: "Alvenaria e Base", nome: "Chapisco e Reboco Paulista (Massa Única)", unidade: "m²", cobranca: "m2", faixa: "R$ 38,00 a R$ 52,00", precoMedio: 45, obs: "Por demão sarrafeada e desempenada" },
-      { cat: "Alvenaria e Base", nome: "Execução de Contrapiso Farofa / Nivelamento", unidade: "m²", cobranca: "m2", faixa: "R$ 30,00 a R$ 45,00", precoMedio: 37, obs: "Espessura padrão até 5 cm" },
-      { cat: "Alvenaria e Base", nome: "Quebra e Remoção de Paredes/Pisos", unidade: "m²", cobranca: "m2", faixa: "R$ 28,00 a R$ 40,00", precoMedio: 34, obs: "Sem caçamba de entulho inclusa" },
-      { cat: "Alvenaria e Base", nome: "Vigas e Colunas (Armação, Forma e Concretagem)", unidade: "metro linear", cobranca: "ml", faixa: "R$ 55,00 a R$ 90,00", precoMedio: 72, obs: "Depende da altura e escoramento" },
-
-      // 2. Pisos, Revestimentos, Laminados e Vinílicos
-      { cat: "Pisos e Vinílicos", nome: "Instalação de Piso Laminado (Sistema Click)", unidade: "m²", cobranca: "m2", faixa: "R$ 25,00 a R$ 38,00", precoMedio: 31, obs: "Com colocação de manta inclusa" },
-      { cat: "Pisos e Vinílicos", nome: "Instalação de Piso Vinílico Colado (LVT)", unidade: "m²", cobranca: "m2", faixa: "R$ 30,00 a R$ 45,00", precoMedio: 37, obs: "Exige piso 100% liso e sem imperfeições" },
-      { cat: "Pisos e Vinílicos", nome: "Instalação de Piso Vinílico (Sistema Click)", unidade: "m²", cobranca: "m2", faixa: "R$ 28,00 a R$ 40,00", precoMedio: 34, obs: "Mais rápido e limpo, não usa cola" },
-      { cat: "Pisos e Vinílicos", nome: "Aplicação de Massa Autonivelante para Vinílico", unidade: "m²", cobranca: "m2", faixa: "R$ 22,00 a R$ 34,00", precoMedio: 28, obs: "Preparação obrigatória sobre contrapiso ou cerâmica" },
-      { cat: "Pisos e Vinílicos", nome: "Instalação de Rodapé em Poliestireno / MDF", unidade: "metro linear", cobranca: "ml", faixa: "R$ 15,00 a R$ 24,00", precoMedio: 19, obs: "Colagem, fixação e calafetação superior" },
-      { cat: "Pisos e Vinílicos", nome: "Assentamento de Cerâmica Comum (até 60x60)", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 60,00", precoMedio: 52, obs: "Com rejunte incluso" },
-      { cat: "Pisos e Vinílicos", nome: "Porcelanato Padrão (80x80 a 90x90)", unidade: "m²", cobranca: "m2", faixa: "R$ 65,00 a R$ 90,00", precoMedio: 77, obs: "Uso de niveladores e dupla colagem" },
-      { cat: "Pisos e Vinílicos", nome: "Porcelanato Grandes Formatos (120x120 ou maior)", unidade: "m²", cobranca: "m2", faixa: "R$ 100,00 a R$ 150,00", precoMedio: 125, obs: "Exige 2 profissionais para manuseio" },
-      { cat: "Pisos e Vinílicos", nome: "Corte em 45 Graus (Meia Esquadria) em Nichos/Quinas", unidade: "metro linear", cobranca: "ml", faixa: "R$ 60,00 a R$ 95,00", precoMedio: 77, obs: "Acabamento fino esmaltado" },
-      { cat: "Pisos e Vinílicos", nome: "Assentamento de Rodapé Cerâmico/Porcelanato", unidade: "metro linear", cobranca: "ml", faixa: "R$ 18,00 a R$ 26,00", precoMedio: 22, obs: "Corte, colagem e rejunte" },
-      { cat: "Pisos e Vinílicos", nome: "Pastilhas de Vidro / Mosaicos", unidade: "m²", cobranca: "m2", faixa: "R$ 90,00 a R$ 130,00", precoMedio: 110, obs: "Em cozinhas, piscinas e banheiros" },
-
-      // 3. Gesso, Drywall e Sancas
-      { cat: "Gesso e Drywall", nome: "Forro de Teto em Drywall (Gesso Acartonado FVS)", unidade: "m²", cobranca: "m2", faixa: "R$ 40,00 a R$ 60,00", precoMedio: 50, obs: "Estrutura metálica, placas e fita telada" },
-      { cat: "Gesso e Drywall", nome: "Forro em Placa de Gesso 60x60 (Plaquinha)", unidade: "m²", cobranca: "m2", faixa: "R$ 32,00 a R$ 48,00", precoMedio: 40, obs: "Chumbamento com arame e gesso cola" },
-      { cat: "Gesso e Drywall", nome: "Divisória / Parede de Drywall (Dupla Face)", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 70,00", precoMedio: 57, obs: "Sem isolamento acústico incluso" },
-      { cat: "Gesso e Drywall", nome: "Sanca Aberta / Fechada / Iluminada", unidade: "metro linear", cobranca: "ml", faixa: "R$ 45,00 a R$ 75,00", precoMedio: 60, obs: "Com cortineiro embutido" },
-      { cat: "Gesso e Drywall", nome: "Gesso Liso Desempenado em Parede/Teto", unidade: "m²", cobranca: "m2", faixa: "R$ 22,00 a R$ 32,00", precoMedio: 27, obs: "Aplicação direta sobre alvenaria" },
-
-      // 4. Hidráulica, Louças e Impermeabilização
-      { cat: "Hidráulica", nome: "Ponto de Água Fria / Esgoto Residencial", unidade: "por ponto", cobranca: "ponto", faixa: "R$ 70,00 a R$ 110,00", precoMedio: 90, obs: "Corte na parede, canos e conexões" },
-      { cat: "Hidráulica", nome: "Instalação de Vaso Sanitário com Caixa Acoplada", unidade: "unidade", cobranca: "ponto", faixa: "R$ 90,00 a R$ 140,00", precoMedio: 115, obs: "Com anel de vedação e parafusos" },
-      { cat: "Hidráulica", nome: "Instalação de Cuba / Torneira / Gabinete de Banheiro", unidade: "unidade", cobranca: "ponto", faixa: "R$ 80,00 a R$ 130,00", precoMedio: 105, obs: "Com sifão e engate flexível" },
-      { cat: "Hidráulica", nome: "Instalação / Troca de Caixa d'Água (até 1.000 L)", unidade: "unidade", cobranca: "ponto", faixa: "R$ 250,00 a R$ 400,00", precoMedio: 325, obs: "Tubulação, registro e bóia" },
-      { cat: "Hidráulica", nome: "Impermeabilização de Box / Áreas Molhadas (Cristalizante)", unidade: "m²", cobranca: "m2", faixa: "R$ 35,00 a R$ 55,00", precoMedio: 45, obs: "3 demãos cruzadas com tela de reforço" },
-      { cat: "Hidráulica", nome: "Impermeabilização de Lajes com Manta Asfáltica", unidade: "m²", cobranca: "m2", faixa: "R$ 45,00 a R$ 75,00", precoMedio: 60, obs: "Com maçarico e primer de aderência" },
-
-      // 5. Pintura e Acabamento
-      { cat: "Pintura", nome: "Aplicação de Massa Corrida / Acrílica (2 demãos + lixa)", unidade: "m²", cobranca: "m2", faixa: "R$ 22,00 a R$ 32,00", precoMedio: 27, obs: "Preparo fino da parede" },
-      { cat: "Pintura", nome: "Pintura Látex / Acrílica sobre parede pronta (2 demãos)", unidade: "m²", cobranca: "m2", faixa: "R$ 16,00 a R$ 24,00", precoMedio: 20, obs: "Repintura ou sobre massa lixada" },
-      { cat: "Pintura", nome: "Aplicação de Textura / Grafiato", unidade: "m²", cobranca: "m2", faixa: "R$ 24,00 a R$ 35,00", precoMedio: 29, obs: "Com rolo ou desempenadeira" },
-      { cat: "Pintura", nome: "Efeito Cimento Queimado / Mármore", unidade: "m²", cobranca: "m2", faixa: "R$ 55,00 a R$ 85,00", precoMedio: 70, obs: "Aplicação técnica especializada" },
-      { cat: "Pintura", nome: "Pintura de Portas com Verniz ou Esmalte Sintético", unidade: "folha/lado", cobranca: "ponto", faixa: "R$ 90,00 a R$ 140,00", precoMedio: 115, obs: "Inclui lixamento e batente" },
-      { cat: "Pintura", nome: "Pintura de Grades e Portões de Ferro", unidade: "m²", cobranca: "m2", faixa: "R$ 35,00 a R$ 55,00", precoMedio: 45, obs: "Com remoção de ferrugem e zarcão" },
-
-      // 6. Elétrica e Iluminação
-      { cat: "Elétrica", nome: "Ponto Simples (Tomada ou Interruptor)", unidade: "por ponto", cobranca: "ponto", faixa: "R$ 45,00 a R$ 70,00", precoMedio: 55, obs: "Passagem de cabo + instalação de espelho" },
-      { cat: "Elétrica", nome: "Ponto de Chuveiro 220V ou Ar Condicionado", unidade: "por ponto", cobranca: "ponto", faixa: "R$ 90,00 a R$ 140,00", precoMedio: 115, obs: "Fiação dedicada direta do QDF" },
-      { cat: "Elétrica", nome: "Instalação de Luminária / Plafon / Painel LED", unidade: "unidade", cobranca: "ponto", faixa: "R$ 40,00 a R$ 65,00", precoMedio: 50, obs: "Em laje ou gesso" },
-      { cat: "Elétrica", nome: "Instalação de Lustre ou Pendente Pesado", unidade: "unidade", cobranca: "ponto", faixa: "R$ 90,00 a R$ 160,00", precoMedio: 125, obs: "Exige montagem e fixação especial" },
-      { cat: "Elétrica", nome: "Montagem de Quadro de Distribuição (QDF até 12 disj.)", unidade: "unidade", cobranca: "ponto", faixa: "R$ 280,00 a R$ 420,00", precoMedio: 350, obs: "Barramentos, disjuntores e DPS/DR" },
-      { cat: "Elétrica", nome: "Instalação de Ventilador de Teto", unidade: "unidade", cobranca: "ponto", faixa: "R$ 110,00 a R$ 160,00", precoMedio: 135, obs: "Balanceamento e passagem de fio" },
-
-      // 7. Diárias e Gestão de Equipe
-      { cat: "Diárias e Gestão", nome: "Diária: Mestre de Obras / Encarregado", unidade: "diária", cobranca: "diaria", faixa: "R$ 220,00 a R$ 320,00", precoMedio: 270, obs: "Gestão e fiscalização da obra (8 horas)" },
-      { cat: "Diárias e Gestão", nome: "Diária: Pedreiro Especialista / Azulejista Fino", unidade: "diária", cobranca: "diaria", faixa: "R$ 180,00 a R$ 250,00", precoMedio: 215, obs: "Acabamento e cortes técnicos (8 horas)" },
-      { cat: "Diárias e Gestão", nome: "Diária: Pedreiro Padrão / Eletricista / Pintor", unidade: "diária", cobranca: "diaria", faixa: "R$ 150,00 a R$ 200,00", precoMedio: 175, obs: "Produção diária (8 horas)" },
-      { cat: "Diárias e Gestão", nome: "Diária: Ajudante de Obra / Servente", unidade: "diária", cobranca: "diaria", faixa: "R$ 90,00 a R$ 130,00", precoMedio: 110, obs: "Carregamento, massas e limpeza (8 horas)" }
+      ...LISTA_MACROS_SERVICOS.flatMap(macro =>
+        CATALOGO_SERVICOS_MACRO[macro].map(sub => ({
+          cat: macro,
+          macro: macro,
+          subtipo: sub.nome,
+          nome: sub.nome,
+          unidade: sub.unidade,
+          cobranca: sub.cobranca,
+          faixa: sub.faixa,
+          precoMedio: sub.precoMedio,
+          obs: sub.desc
+        }))
+      ),
+      // Diárias e Gestão de Equipe
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Mestre de Obras / Encarregado", unidade: "diária", cobranca: "diaria", faixa: "R$ 220,00 a R$ 320,00", precoMedio: 270, obs: "Gestão e fiscalização da obra (8 horas)" },
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Pedreiro Especialista / Azulejista Fino", unidade: "diária", cobranca: "diaria", faixa: "R$ 180,00 a R$ 250,00", precoMedio: 215, obs: "Acabamento e cortes técnicos (8 horas)" },
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Pedreiro Padrão / Eletricista / Pintor", unidade: "diária", cobranca: "diaria", faixa: "R$ 150,00 a R$ 200,00", precoMedio: 175, obs: "Produção diária (8 horas)" },
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Ajudante de Obra / Servente", unidade: "diária", cobranca: "diaria", faixa: "R$ 90,00 a R$ 130,00", precoMedio: 110, obs: "Carregamento, massas e limpeza (8 horas)" }
     ];
 
     let categoriaTabelaAtiva = 'Todos';
@@ -1351,7 +1470,7 @@
                 <h4 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${item.nome}</h4>
                 <span class="text-[10px] font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">${item.cat}</span>
               </div>
-              <p class="text-[11px] text-slate-500">${item.obs} • <span class="font-medium text-slate-700">Unidade: ${item.unidade}</span></p>
+              <p class="text-[11px] text-slate-500 line-clamp-2">${item.obs} • <span class="font-medium text-slate-700">Unidade: ${item.unidade}</span></p>
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0">
               <div class="text-left sm:text-right">
@@ -1377,34 +1496,23 @@
       adicionarServico();
       const id = servicosContador;
 
-      const cobrancaSel = document.getElementById(`serv-cobranca-${id}`);
-      if (cobrancaSel) {
-        cobrancaSel.value = item.cobranca;
-        alternarCamposCobranca(id);
-      }
-
       const tipoSel = document.getElementById(`serv-tipo-${id}`);
-      let matched = false;
       if (tipoSel) {
-        const mapCategorias = {
-          'Pintura': 'Pintura',
-          'Elétrica': 'Elétrica',
-          'Hidráulica': 'Hidráulica',
-          'Gesso e Drywall': 'Gesso / Drywall'
-        };
-
-        if (mapCategorias[item.cat]) {
-          tipoSel.value = mapCategorias[item.cat];
-          alternarCampoTipoServico(id, false);
-          matched = true;
-        }
-
-        if (!matched) {
+        if (item.macro && CATALOGO_SERVICOS_MACRO[item.macro]) {
+          tipoSel.value = item.macro;
+          alternarCampoTipoServico(id, false, item.subtipo);
+        } else {
           tipoSel.value = 'Outros Serviços';
           alternarCampoTipoServico(id, false);
           const customInput = document.getElementById(`serv-tipo-custom-${id}`);
           if (customInput) customInput.value = item.nome;
         }
+      }
+
+      const cobrancaSel = document.getElementById(`serv-cobranca-${id}`);
+      if (cobrancaSel && item.cobranca) {
+        cobrancaSel.value = item.cobranca;
+        alternarCamposCobranca(id);
       }
 
       const inputVal = document.getElementById(`serv-val-unit-${id}`);
@@ -1414,9 +1522,8 @@
       if (inputQtd && (!inputQtd.value || inputQtd.value === '0')) inputQtd.value = 1;
 
       const inputObs = document.getElementById(`serv-obs-${id}`);
-      if (inputObs) {
-        const detalhe = item.obs ? `${item.nome} (${item.obs})` : item.nome;
-        inputObs.value = detalhe;
+      if (inputObs && item.obs) {
+        inputObs.value = item.obs;
       }
 
       calcularTotalGeral();
@@ -1664,7 +1771,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           centralMensagensDados.totalGeral = orc.totalGeral || 0;
           centralMensagensDados.prazo = orc.condicoes?.prazo || 'a combinar';
           centralMensagensDados.validade = orc.condicoes?.validade || '15 dias';
-          const nomesServ = orc.servicos?.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo) || [];
+          const nomesServ = orc.servicos?.map(s => obterNomeExibicaoServico(s)) || [];
           centralMensagensDados.etapa = nomesServ.slice(0, 2).join(' e ') || 'primeira etapa';
         }
       } else if (valorSel.startsWith('cli_')) {
@@ -1677,7 +1784,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           centralMensagensDados.totalGeral = orcDoCli.totalGeral || 0;
           centralMensagensDados.prazo = orcDoCli.condicoes?.prazo || 'a combinar';
           centralMensagensDados.validade = orcDoCli.condicoes?.validade || '15 dias';
-          const nomesServ = orcDoCli.servicos?.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo) || [];
+          const nomesServ = orcDoCli.servicos?.map(s => obterNomeExibicaoServico(s)) || [];
           centralMensagensDados.etapa = nomesServ.slice(0, 2).join(' e ') || 'serviços contratados';
         }
       } else if (valorSel === 'atual') {
@@ -2155,19 +2262,104 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       'Outros Serviços': ''
     };
 
+    function ehDescricaoTecnicaPadrao(texto) {
+      const limpo = (texto || '').trim();
+      if (!limpo) return true;
+      if (Object.values(DESCRICOES_TECNICAS_SERVICOS).some(d => d.trim() === limpo)) return true;
+      for (const macro of LISTA_MACROS_SERVICOS) {
+        if (CATALOGO_SERVICOS_MACRO[macro].some(sub => (sub.desc || '').trim() === limpo)) return true;
+      }
+      return false;
+    }
+
+    function onboardingSubservicosAtivo() {
+      try { return !localStorage.getItem('orca_onboarding_subservicos_v1'); } catch (e) { return false; }
+    }
+
+    function marcarOnboardingSubservicosVisto() {
+      try { localStorage.setItem('orca_onboarding_subservicos_v1', '1'); } catch (e) {}
+      document.querySelectorAll('.onboarding-subservicos-banner').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.badge-novo-subservico').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('[id^="box-subservico-"]').forEach(box => {
+        box.classList.remove('ring-2', 'ring-blue-400', 'animate-pulse');
+      });
+    }
+
+    function gerarOptionsMacrosHTML() {
+      return LISTA_MACROS_SERVICOS.map(m => `<option value="${m}">${m}</option>`).join('') +
+        `<option value="Outros Serviços">Outros Serviços (Personalizado)</option>`;
+    }
+
+    function popularSelectSubservicos(id, macro, subSelecionado = '') {
+      const boxSub = document.getElementById(`box-subservico-${id}`);
+      const selSub = document.getElementById(`serv-subtipo-${id}`);
+      const lblSub = document.getElementById(`lbl-subservico-${id}`);
+      if (!boxSub || !selSub) return null;
+
+      const lista = CATALOGO_SERVICOS_MACRO[macro];
+      if (!lista || lista.length === 0) {
+        boxSub.classList.add('hidden');
+        selSub.innerHTML = '';
+        return null;
+      }
+
+      boxSub.classList.remove('hidden');
+      if (lblSub) {
+        const macroCurta = macro.split('(')[0].trim();
+        lblSub.innerText = `Especificação (${macroCurta})`;
+      }
+      selSub.innerHTML = lista.map(sub => `<option value="${sub.nome.replace(/"/g, '&quot;')}">${sub.nome}</option>`).join('');
+      if (subSelecionado && lista.some(s => s.nome === subSelecionado)) {
+        selSub.value = subSelecionado;
+      } else {
+        selSub.value = lista[0].nome;
+      }
+      return buscarSubservicoCatalogo(macro, selSub.value);
+    }
+
     function adicionarServico() {
   servicosContador++; const id = servicosContador; const container = document.getElementById('container-servicos');
+  const mostrarGuia = onboardingSubservicosAtivo() && container.querySelectorAll('[id^="card-servico-"]').length === 0;
+  const macroInicial = LISTA_MACROS_SERVICOS[0];
+  const subInicial = CATALOGO_SERVICOS_MACRO[macroInicial][0];
   const card = document.createElement('div'); card.id = `card-servico-${id}`; card.className = "bg-slate-50 p-4 rounded-xl border border-slate-300 relative space-y-3 shadow-sm";
   card.innerHTML = `
     <div class="flex justify-between items-center border-b border-slate-200 pb-2"><span class="text-xs font-bold text-blue-800 uppercase tracking-wide">Item #${id}</span><button onclick="removerServico(${id})" class="text-xs text-red-600 hover:text-red-800 font-semibold"><i class="fa-solid fa-trash mr-1"></i> Remover Item</button></div>
+    ${mostrarGuia ? `
+    <div class="onboarding-subservicos-banner bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 rounded-xl shadow-md space-y-2 border border-blue-400">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2">
+          <span class="text-lg leading-none mt-0.5">✨</span>
+          <div class="text-xs leading-snug space-y-1">
+            <p class="font-extrabold uppercase tracking-wide text-amber-300 text-[11px]">Novidade: Serviços organizados por área!</p>
+            <p><strong>1º</strong> Toque em <strong>Especialidade / Área</strong> (ex.: Pintura, Pisos, Gesso/Drywall, Elétrica).</p>
+            <p><strong>2º</strong> Toque na caixinha azul <strong>Especificação do Serviço</strong> logo abaixo para abrir todas as opções detalhadas com descrição e materiais prontos!</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="marcarOnboardingSubservicosVisto()" class="bg-white text-blue-800 hover:bg-blue-50 font-extrabold text-[11px] px-3 py-1.5 rounded-lg shadow-xs transition cursor-pointer">
+          Entendi, não mostrar novamente ✓
+        </button>
+      </div>
+    </div>` : ''}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Especialidade / Serviço</label>
-        <select id="serv-tipo-${id}" onchange="alternarCampoTipoServico(${id})" class="w-full border rounded-xl p-2.5 text-sm bg-white"><option value="Alvenaria / Bloco">Alvenaria / Bloco</option><option value="Chapisco">Chapisco</option><option value="Embolso / Reboco">Embolso / Reboco</option><option value="Gesso / Drywall">Gesso / Drywall</option><option value="Elétrica">Elétrica</option><option value="Hidráulica">Hidráulica</option><option value="Cerâmica / Porcelanato">Cerâmica / Porcelanato</option><option value="Piso Quente (Vinílico)">Piso Quente (Vinílico)</option>
-<option value="Piso Quente (Laminado)">Piso Quente (Laminado)</option><option value="Pintura">Pintura</option><option value="Acabamento Geral">Acabamento Geral</option><option value="Gabarito / Locação">Gabarito / Locação</option><option value="Escavação">Escavação</option><option value="Fundação">Fundação</option><option value="Busto (Bloco / Tubulão)">Busto (Bloco / Tubulão)</option><option value="Caixaria / Forma">Caixaria / Forma</option><option value="Ferragem / Armação">Ferragem / Armação</option><option value="Concretagem">Concretagem</option><option value="Laje">Laje</option><option value="Estrutura metálica">Estrutura metálica</option><option value="Telhado / Cobertura">Telhado / Cobertura</option><option value="Outros Serviços">Outros Serviços</option></select>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">1. Especialidade / Área</label>
+        <select id="serv-tipo-${id}" onchange="alternarCampoTipoServico(${id})" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white font-medium text-slate-800">${gerarOptionsMacrosHTML()}</select>
+        <div id="box-subservico-${id}" class="mt-2 bg-blue-50/90 border-2 border-blue-300 rounded-xl p-2.5 space-y-1.5 ${mostrarGuia ? 'ring-2 ring-blue-400' : ''}">
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <label class="text-[11px] font-extrabold text-blue-900 flex items-center gap-1">
+              <i class="fa-solid fa-list-check text-blue-700"></i> <span id="lbl-subservico-${id}">Especificação</span>
+            </label>
+            <span class="badge-novo-subservico ${mostrarGuia ? '' : 'hidden'} text-[9px] font-black uppercase bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full shadow-2xs animate-pulse">Toque p/ abrir opções</span>
+          </div>
+          <select id="serv-subtipo-${id}" onchange="alternarSubservico(${id})" class="w-full border border-blue-300 rounded-lg p-2 text-xs sm:text-sm bg-white font-semibold text-blue-950 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+          <p class="text-[10px] text-blue-700 leading-tight">Define automaticamente a descrição técnica e a lista de materiais deste serviço.</p>
+        </div>
         <div id="box-tipo-custom-${id}" class="hidden mt-2 bg-blue-50 border-2 border-blue-300 rounded-xl p-3 space-y-1">
           <label class="block text-xs font-bold text-blue-800"><i class="fa-solid fa-pen-to-square mr-1"></i> Descreva o serviço personalizado *</label>
-          <input type="text" id="serv-tipo-custom-${id}" class="w-full border border-blue-300 rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: Impermeabilização de laje, Pintura epóxi, Instalação de ar-condicionado, etc.">
+          <input type="text" id="serv-tipo-custom-${id}" class="w-full border border-blue-300 rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ex: Impermeabilização de piscina, Instalação de ar-condicionado, etc.">
           <p class="text-[10px] text-blue-700 italic">Este texto aparecerá no PDF no lugar de "Outros Serviços".</p>
         </div>
       </div>
@@ -2196,9 +2388,13 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       <textarea id="serv-mat-lista-${id}" oninput="atualizarAparenciaBotaoSugerirMateriais(${id})" rows="3" class="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none font-sans leading-relaxed" placeholder="A lista de materiais aparecerá aqui e no anexo do PDF para o cliente comprar..."></textarea>
       <p id="dica-mat-lista-${id}" class="text-[10px] text-slate-500 italic hidden">💡 Dica: Você pode editar ou acrescentar itens livremente. No PDF, esta lista será organizada no Guia de Compras na Página 2.</p>
     </div>
-   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Observações deste Serviço</label><textarea id="serv-obs-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Ex: Assentamento com nivelador de piso, junta de 2mm. Serviço inclui recorte de rodapé.">${DESCRICOES_TECNICAS_SERVICOS['Alvenaria / Bloco'] || ''}</textarea></div>
+   <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Observações deste Serviço</label><textarea id="serv-obs-${id}" rows="3" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Ex: Assentamento com nivelador de piso, junta de 2mm. Serviço inclui recorte de rodapé.">${subInicial.desc || ''}</textarea></div>
   `;
-  container.prepend(card); alternarCamposCobranca(id); calcularTotalGeral(); atualizarAparenciaBotaoSugerirMateriais(id);
+  container.prepend(card);
+  popularSelectSubservicos(id, macroInicial, subInicial.nome);
+  alternarCamposCobranca(id);
+  calcularTotalGeral();
+  atualizarAparenciaBotaoSugerirMateriais(id);
 }
     function removerServico(id) { const card = document.getElementById(`card-servico-${id}`); if(card) { card.remove(); calcularTotalGeral(); } }
     function alternarCamposCobranca(id) {
@@ -2207,40 +2403,79 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if(tipo==='m2') { lQ.innerText="Metragem Total (m²)"; lV.innerText="Valor por m² (R$)"; inputVal.value=perfil.m2||''; }
       else if(tipo==='m3') { lQ.innerText="Volume Total (m³)"; lV.innerText="Valor por m³ (R$)"; inputVal.value=''; }
       else if(tipo==='ml') { lQ.innerText="Tamanho Total (m)"; lV.innerText="Valor por metro (R$)"; inputVal.value=''; }
-      else if(tipo==='ponto') { lQ.innerText="Qtd. de Pontos"; lV.innerText="Valor por Ponto (R$)"; inputVal.value=perfil.ponto||''; }
+      else if(tipo==='ponto') { lQ.innerText="Qtd. de Pontos / Un."; lV.innerText="Valor por Ponto / Un. (R$)"; inputVal.value=perfil.ponto||''; }
       else if(tipo==='diaria') { lQ.innerText="Qtd. de Diárias"; lV.innerText="Valor Diária (R$)"; inputVal.value=perfil.diaria||''; }
       else if(tipo==='empreita') { lQ.innerText="Qtd (Geralmente 1)"; lV.innerText="Valor Empreita (R$)"; if(!document.getElementById(`serv-qtd-${id}`).value) document.getElementById(`serv-qtd-${id}`).value = 1; inputVal.value=''; }
       calcularTotalGeral();
       atualizarAparenciaBotaoSugerirMateriais(id);
     }
-    function alternarCampoTipoServico(id, focar = true) {
+    function alternarCampoTipoServico(id, focar = true, subPreSelecionado = '', ajustarCobranca = true) {
       const tipo = document.getElementById(`serv-tipo-${id}`).value;
-      const box = document.getElementById(`box-tipo-custom-${id}`);
-      const input = document.getElementById(`serv-tipo-custom-${id}`);
+      const boxCustom = document.getElementById(`box-tipo-custom-${id}`);
+      const inputCustom = document.getElementById(`serv-tipo-custom-${id}`);
+
       if (tipo === 'Outros Serviços') {
-        box.classList.remove('hidden');
-        if (focar) input.focus();
+        boxCustom.classList.remove('hidden');
+        popularSelectSubservicos(id, '');
+        if (focar) inputCustom.focus();
+
+        const obsInput = document.getElementById(`serv-obs-${id}`);
+        if (obsInput && ehDescricaoTecnicaPadrao(obsInput.value)) {
+          obsInput.value = '';
+        }
       } else {
-        box.classList.add('hidden');
-        input.value = '';
+        boxCustom.classList.add('hidden');
+        inputCustom.value = '';
+        const subObj = popularSelectSubservicos(id, tipo, subPreSelecionado);
+        aplicarDadosSubservico(id, subObj, ajustarCobranca);
+        // Se for primeira vez e o usuário acabou de trocar a macro, destaca suavemente a caixinha de sub-serviço para ele ver as opções
+        if (focar && onboardingSubservicosAtivo()) {
+          const boxSub = document.getElementById(`box-subservico-${id}`);
+          if (boxSub) {
+            boxSub.classList.add('ring-2', 'ring-blue-400');
+          }
+        }
+      }
+      atualizarAparenciaBotaoSugerirMateriais(id);
+    }
+
+    function alternarSubservico(id) {
+      const macro = document.getElementById(`serv-tipo-${id}`)?.value || '';
+      const subNome = document.getElementById(`serv-subtipo-${id}`)?.value || '';
+      const subObj = buscarSubservicoCatalogo(macro, subNome);
+      // Usuário entendeu e interagiu com os sub-serviços: encerra a dica de primeira vez!
+      marcarOnboardingSubservicosVisto();
+      aplicarDadosSubservico(id, subObj, true);
+    }
+
+    function aplicarDadosSubservico(id, subObj, ajustarCobranca = true) {
+      if (!subObj) return;
+
+      // Atualiza unidade de cobrança sugerida (somente quando o usuário troca no formulário)
+      if (ajustarCobranca && subObj.cobranca) {
+        const cobrancaSel = document.getElementById(`serv-cobranca-${id}`);
+        if (cobrancaSel && cobrancaSel.value !== subObj.cobranca) {
+          cobrancaSel.value = subObj.cobranca;
+          alternarCamposCobranca(id);
+        }
       }
 
       // Preenchimento automático da descrição técnica se estiver vazio ou com texto padrão anterior
       const obsInput = document.getElementById(`serv-obs-${id}`);
-      if (obsInput) {
-        const descAtual = obsInput.value.trim();
-        const ehPadrao = Object.values(DESCRICOES_TECNICAS_SERVICOS).some(d => d.trim() !== '' && d.trim() === descAtual);
-        if (descAtual === '' || ehPadrao) {
-          obsInput.value = DESCRICOES_TECNICAS_SERVICOS[tipo] || '';
-        }
+      if (obsInput && ehDescricaoTecnicaPadrao(obsInput.value)) {
+        obsInput.value = subObj.desc || '';
       }
 
+      // Materiais: se textarea vazio e qtd > 0, sugere automaticamente; se já preenchido, marca para recalcular
       const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
       const ta = document.getElementById(`serv-mat-lista-${id}`);
-      if ((tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') && ta && ta.value.trim() === '') {
-        const q = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
-        if (q > 0) {
+      const qtdInput = document.getElementById(`serv-qtd-${id}`);
+      if (tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') {
+        const q = parseFloat(qtdInput?.value) || 0;
+        if (ta && ta.value.trim() === '' && q > 0) {
           calcularESugerirMateriais(id, false);
+        } else if (ta && ta.value.trim() !== '' && qtdInput) {
+          qtdInput.setAttribute('data-qtd-calculada', '-1');
         }
       }
       atualizarAparenciaBotaoSugerirMateriais(id);
@@ -2335,7 +2570,11 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         if (aviso) {
           aviso.classList.remove('hidden');
           if (textoAviso) {
-            textoAviso.innerHTML = `<strong>Atenção:</strong> Metragem alterada de ${qtdCalculada} para ${qtdAtual} ${unidade}. Clique para atualizar a lista de materiais.`;
+            if (qtdCalculada < 0) {
+              textoAviso.innerHTML = `<strong>Atenção:</strong> Serviço/especificação alterado! Clique para atualizar a lista de materiais para este trabalho.`;
+            } else {
+              textoAviso.innerHTML = `<strong>Atenção:</strong> Metragem alterada de ${qtdCalculada} para ${qtdAtual} ${unidade}. Clique para atualizar a lista de materiais.`;
+            }
           }
         }
       } else if (!temTexto) {
@@ -2349,81 +2588,208 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       }
     }
 
-    function calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs = '') {
+    function calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs = '', matKey = '') {
       if (!qtd || qtd <= 0) return '';
       const sLower = (servicoNome || '').toLowerCase();
       const obsLower = (obs || '').toLowerCase();
       const textoGeral = (sLower + ' ' + obsLower).trim();
+      const key = (matKey || '').trim();
       let itens = [];
 
-      // 1. Cerâmica / Porcelanato
-      if (textoGeral.includes('porcelan') || textoGeral.includes('cerâm') || textoGeral.includes('ceram')) {
-        const margemPiso = Math.ceil(qtd * 1.10); // 10% quebra/recortes
-        const sacosArgamassa = Math.ceil((qtd * 7) / 20); // ~7kg/m² (1 saco 20kg a cada ~2.8m²)
-        const tipoArgamassa = textoGeral.includes('porcelan') ? 'Argamassa AC-III Especial' : 'Argamassa Colante AC-II';
-        const kgRejunte = Math.max(1, Math.ceil(qtd * 0.4)); // ~400g/m²
-        const clipes = Math.ceil(qtd * 10);
-        const cunhas = Math.min(300, Math.ceil(qtd * 5));
-
-        itens.push(`Piso / Revestimento (formato a escolher): ~${margemPiso} m² (já com 10% de margem p/ recortes)`);
-        itens.push(`${tipoArgamassa}: ${sacosArgamassa} saco(s) de 20kg`);
-        itens.push(`Rejunte flexível impermeável (cor a escolher): ${kgRejunte} kg`);
-        itens.push(`Clipes niveladores espaçadores: ~${clipes} un`);
-        itens.push(`Cunhas niveladoras plásticas reutilizáveis: ~${cunhas} un`);
-        itens.push(`Espaçadores tipo cruz (junta conforme especificação do fabricante)`);
+      // ==========================================================
+      // BLOCO A: PINTURA (ESPECIFICAÇÕES DETALHADAS)
+      // ==========================================================
+      if (key === 'massa_corrida' || (!key && textoGeral.includes('massa corrida'))) {
+        const barricas = Math.max(1, Math.ceil((qtd * 0.9) / 25));
+        const galoesSelador = Math.max(1, Math.ceil(qtd / 50));
+        const folhasLixa = Math.max(6, Math.ceil(qtd / 5));
+        const rolosFita = Math.max(1, Math.ceil(qtd / 25));
+        itens.push(`Massa corrida PVA (uso interno): ${barricas} barrica(s) de 25kg`);
+        itens.push(`Selador acrílico / Fundo preparador: ${galoesSelador} galão(ões) 3,6L`);
+        itens.push(`Lixas para massa (grãos 150, 180 e 220): ~${folhasLixa} folhas`);
+        itens.push(`Fita crepe larga para proteção: ${rolosFita} rolo(s)`);
+        itens.push(`Lona plástica para proteção de piso: ~${Math.ceil(qtd * 1.1)} m²`);
       }
-      // 2. Piso Quente (Laminado)
-      else if (textoGeral.includes('laminad')) {
-        const margemPiso = Math.ceil(qtd * 1.10);
-        const mRodape = Math.ceil(qtd * 0.85);
-        const tubosCola = Math.max(1, Math.ceil(mRodape / 15));
-        const perfis = Math.max(1, Math.ceil(qtd / 15));
-
-        itens.push(`Piso Laminado: ~${margemPiso} m² (com 10% de margem p/ recortes)`);
-        itens.push(`Manta polietileno acústica redutora de ruído: ~${margemPiso} m²`);
-        itens.push(`Rodapés para laminado: ~${mRodape} metros lineares`);
-        itens.push(`Cola de fixação para rodapé: ${tubosCola} tubo(s)`);
-        itens.push(`Perfis redutores / transição de portas: ${perfis} un`);
+      else if (key === 'massa_acrilica' || (!key && textoGeral.includes('massa acrílica') || textoGeral.includes('massa acrilica'))) {
+        const barricas = Math.max(1, Math.ceil((qtd * 1.0) / 25));
+        const galoesSelador = Math.max(1, Math.ceil(qtd / 45));
+        const folhasLixa = Math.max(6, Math.ceil(qtd / 5));
+        const rolosFita = Math.max(1, Math.ceil(qtd / 25));
+        itens.push(`Massa acrílica (áreas externas / úmidas): ${barricas} barrica(s) de 25kg`);
+        itens.push(`Fundo preparador de paredes: ${galoesSelador} galão(ões) 3,6L`);
+        itens.push(`Lixas para parede/massa acrílica (grãos 120 e 180): ~${folhasLixa} folhas`);
+        itens.push(`Fita crepe automotiva/larga: ${rolosFita} rolo(s)`);
+        itens.push(`Lona plástica para proteção de piso e esquadrias: ~${Math.ceil(qtd * 1.1)} m²`);
       }
-      // 3. Piso Quente (Vinílico / LVT)
-      else if (textoGeral.includes('viníl') || textoGeral.includes('vinil') || textoGeral.includes('lvt')) {
-        const margemPiso = Math.ceil(qtd * 1.08);
-        const sacosMassa = Math.ceil((qtd * 2.5) / 20);
-        const litPrimer = Math.max(1, Math.ceil(qtd * 0.15));
-        const kgCola = Math.ceil((qtd * 0.35) / 4);
-        const mRodape = Math.ceil(qtd * 0.85);
-
-        itens.push(`Piso Vinílico (LVT/régua): ~${margemPiso} m² (com 8% a 10% de margem)`);
-        itens.push(`Massa autonivelante / de preparação: ${sacosMassa} saco(s) de 20kg`);
-        itens.push(`Primer promotor de aderência para base: ${litPrimer} litro(s)`);
-        itens.push(`Adesivo acrílico específico p/ vinílico: ${kgCola} galão(ões) de 4kg`);
-        itens.push(`Rodapé em poliestireno (resistente a umidade): ~${mRodape} metros`);
-        itens.push(`Cola de fixação para rodapés: ${Math.max(1, Math.ceil(mRodape / 15))} tubo(s)`);
+      else if (key === 'selador' || (!key && (textoGeral.includes('selador') || textoGeral.includes('fundo preparador')) && !textoGeral.includes('tinta'))) {
+        const latas18 = Math.floor(qtd / 120);
+        const galoes36 = Math.ceil((qtd % 120) / 35);
+        const textoSel = latas18 > 0
+          ? `${latas18} lata(s) 18L${galoes36 > 0 ? ` e ${galoes36} galão(ões) 3,6L` : ''}`
+          : `${Math.max(1, galoes36)} galão(ões) 3,6L`;
+        itens.push(`Selador acrílico ou Fundo preparador de paredes: ${textoSel}`);
+        itens.push(`Lixas de parede (grão 120/150) para eliminação de grãos soltos: ~${Math.max(4, Math.ceil(qtd / 10))} folhas`);
+        itens.push(`Fita crepe larga para isolamento: ${Math.max(1, Math.ceil(qtd / 30))} rolo(s)`);
+        itens.push(`Lona plástica para proteção de piso: ~${Math.ceil(qtd * 1.05)} m²`);
       }
-      // 4. Gesso Plaquinha 60x60
-      else if (textoGeral.includes('plaquinha') || textoGeral.includes('placa 60') || textoGeral.includes('placas 60') || (textoGeral.includes('gesso') && textoGeral.includes('placa'))) {
-        const placas = Math.ceil(qtd * 3 * 1.05); // ~3 placas por m² + 5% margem
+      else if (key === 'grafiato' || key === 'textura' || (!key && (textoGeral.includes('grafiato') || textoGeral.includes('textura')))) {
+        const ehGrafiato = (key === 'grafiato' || textoGeral.includes('grafiato'));
+        const consumoKgM2 = ehGrafiato ? 2.8 : 1.6;
+        const barricas = Math.max(1, Math.ceil((qtd * consumoKgM2) / 25));
+        const galoesSelador = Math.max(1, Math.ceil(qtd / 45));
+        const rolosFita = Math.max(2, Math.ceil(qtd / 18));
+        itens.push(`${ehGrafiato ? 'Grafiato acrílico' : 'Textura acrílica'} (cor a definir): ${barricas} barrica(s) de 25kg`);
+        itens.push(`Selador / Fundo pigmentado na cor da textura: ${galoesSelador} galão(ões) 3,6L`);
+        itens.push(`Fita crepe larga para acabamento de recortes: ${rolosFita} rolo(s)`);
+        itens.push(`Lona plástica para proteção de piso e janelas: ~${Math.ceil(qtd * 1.15)} m²`);
+      }
+      else if (key === 'restauracao_parede') {
+        const barricas = Math.max(1, Math.ceil((qtd * 1.1) / 25));
+        const galoesFundo = Math.max(1, Math.ceil(qtd / 40));
+        const tubosSelante = Math.max(1, Math.ceil(qtd / 15));
+        const rolosTela = Math.max(1, Math.ceil(qtd / 25));
+        itens.push(`Fundo preparador de paredes (fixação de base solta): ${galoesFundo} galão(ões) 3,6L`);
+        itens.push(`Selante acrílico / tapa-trincas flexível: ${tubosSelante} tubo(s)`);
+        itens.push(`Fita / tela de fibra de vidro para reforço de trincas: ${rolosTela} rolo(s)`);
+        itens.push(`Massa acrílica ou impermeabilizante de reparo: ${barricas} barrica(s) de 25kg`);
+        itens.push(`Lixas grossa e média (grãos 80, 120 e 180): ~${Math.max(6, Math.ceil(qtd / 5))} folhas`);
+      }
+      else if (key === 'restauracao_ferragem') {
+        const galoesZarco = Math.max(1, Math.ceil(qtd / 25));
+        const galoesEsmalte = Math.max(1, Math.ceil(qtd / 18));
+        const litAguarras = Math.max(1, Math.ceil(qtd / 20));
+        const folhasLixa = Math.max(4, Math.ceil(qtd / 4));
+        itens.push(`Fundo primer antiferrugem / Zarcão: ${galoesZarco} galão(ões) 3,6L`);
+        itens.push(`Tinta esmalte sintético (cor a definir): ${galoesEsmalte} galão(ões) 3,6L`);
+        itens.push(`Aguarrás / solvente para diluição e limpeza: ${litAguarras} litro(s)`);
+        itens.push(`Lixas de ferro (grãos 80, 120 e 180): ~${folhasLixa} folhas`);
+        itens.push(`Fita crepe larga e lona para isolamento da área: ${Math.max(1, Math.ceil(qtd / 15))} rolo(s)`);
+      }
+      else if (key === 'pintura_madeira') {
+        const galoesFundo = Math.max(1, Math.ceil(qtd / 6));
+        const galoesAcab = Math.max(1, Math.ceil(qtd / 5));
+        const folhasLixa = Math.max(4, Math.ceil(qtd * 2));
+        itens.push(`Fundo nivelador branco ou Seladora para madeira: ${galoesFundo} galão(ões) 3,6L`);
+        itens.push(`Verniz marítimo / PU ou Esmalte sintético: ${galoesAcab} galão(ões) 3,6L`);
+        itens.push(`Massa para madeira (correção de frestas): 1 pote de 400g`);
+        itens.push(`Aguarrás / solvente compatível: ${Math.max(1, Math.ceil(qtd / 4))} litro(s)`);
+        itens.push(`Lixas para madeira (grãos 120, 180 e 220): ~${folhasLixa} folhas`);
+        itens.push(`Fita crepe para proteção de dobradiças e fechaduras: ${Math.max(1, Math.ceil(qtd / 3))} rolo(s)`);
+      }
+      else if (key === 'pintura_fachada') {
+        const latas18 = Math.floor(qtd / 110);
+        const galoes36 = Math.ceil((qtd % 110) / 30);
+        const textoTinta = latas18 > 0
+          ? `${latas18} lata(s) 18L${galoes36 > 0 ? ` e ${galoes36} galão(ões) 3,6L` : ''}`
+          : `${Math.max(1, galoes36)} galão(ões) 3,6L`;
+        itens.push(`Tinta Acrílica Emborrachada / Fachada Premium (cor a definir): ${textoTinta}`);
+        itens.push(`Fundo preparador de paredes externas: ${Math.max(1, Math.ceil(qtd / 45))} galão(ões) 3,6L`);
+        itens.push(`Selante acrílico para fissuras externas: ${Math.max(1, Math.ceil(qtd / 30))} tubo(s)`);
+        itens.push(`Fita crepe externa e lona plástica de proteção: ~${Math.ceil(qtd * 1.1)} m²`);
+      }
+      else if (key === 'efeito_decorativo') {
+        const barricas = Math.max(1, Math.ceil(qtd / 12));
+        const galoesSelador = Math.max(1, Math.ceil(qtd / 35));
+        itens.push(`Massa para efeito decorativo (Cimento Queimado / Marmorato): ${barricas} lata(s)/balde(s)`);
+        itens.push(`Selador acrílico para preparo da base: ${galoesSelador} galão(ões) 3,6L`);
+        itens.push(`Cera ou resina protetora acrílica (acabamento): ${Math.max(1, Math.ceil(qtd / 20))} litro(s)`);
+        itens.push(`Lixas finas para polimento (grãos 400 a 1200): ~${Math.max(4, Math.ceil(qtd / 4))} folhas`);
+        itens.push(`Fita crepe de baixa aderência para proteção: ${Math.max(1, Math.ceil(qtd / 15))} rolo(s)`);
+      }
+      else if (key === 'pintura_epoxi') {
+        const galoesEpoxi = Math.max(1, Math.ceil(qtd / 20));
+        const galoesPrimer = Math.max(1, Math.ceil(qtd / 30));
+        itens.push(`Primer epóxi promotor de aderência: ${galoesPrimer} galão(ões) 3,6L`);
+        itens.push(`Tinta Epóxi bicomponente (tinta + catalisador, cor a definir): ${galoesEpoxi} conjunto(s) 3,6L`);
+        itens.push(`Solvente / diluente específico para epóxi: ${Math.max(1, Math.ceil(qtd / 25))} litro(s)`);
+        itens.push(`Fita crepe larga e lona plástica para isolamento: ${Math.max(1, Math.ceil(qtd / 20))} rolo(s)`);
+      }
+      // ==========================================================
+      // BLOCO B: GESSO / DRYWALL (ESPECIFICAÇÕES DETALHADAS)
+      // ==========================================================
+      else if (key === 'drywall_ru') {
+        const chapas = Math.ceil((qtd / 2.16) * 1.08);
+        const mPerfil = Math.ceil(qtd * 1.7);
+        const tirantes = Math.ceil(qtd * 1.3);
+        const parafusosGN = Math.ceil(qtd * 18);
+        const mFita = Math.ceil(qtd * 1.6);
+        const kgMassa = Math.max(5, Math.ceil(qtd * 0.6));
+        itens.push(`Chapas de Drywall RU (Verde - resistente à umidade) 1,20 x 1,80m: ~${chapas} chapas`);
+        itens.push(`Perfis canaleta F530 e tabicas metálicas: ~${mPerfil} metros`);
+        itens.push(`Tirantes e reguladores de nível: ~${tirantes} conjuntos`);
+        itens.push(`Parafusos fosfatizados ponta agulha GN 25: ~${parafusosGN} un`);
+        itens.push(`Fita microperfurada de papel para juntas: ~${mFita} metros`);
+        itens.push(`Massa pronta para junta de drywall: ~${kgMassa} kg`);
+      }
+      else if (key === 'drywall_parede' || key === 'drywall_acustico') {
+        const chapas = Math.ceil((qtd * 2 / 2.16) * 1.08); // Dupla face (2 lados)
+        const mMontante = Math.ceil(qtd * 2.2);
+        const mGuia = Math.ceil(qtd * 0.9);
+        const parafusosGN = Math.ceil(qtd * 30);
+        const mFita = Math.ceil(qtd * 3.0);
+        const kgMassa = Math.max(10, Math.ceil(qtd * 1.0));
+        itens.push(`Chapas de Drywall ST 1,20 x 1,80m (dupla face): ~${chapas} chapas`);
+        itens.push(`Perfis montantes estruturais (48mm / 70mm): ~${mMontante} metros`);
+        itens.push(`Perfis guias de piso e teto: ~${mGuia} metros`);
+        if (key === 'drywall_acustico') {
+          itens.push(`Manta de Lã de Vidro ou Lã de Rocha (isolamento acústico): ~${Math.ceil(qtd * 1.05)} m²`);
+          itens.push(`Banda acústica autoadesiva para guias: ~${Math.ceil(mGuia * 1.1)} metros`);
+        }
+        itens.push(`Parafusos fosfatizados GN 25 (chapa) e LA (metal): ~${parafusosGN} un`);
+        itens.push(`Fita microperfurada de papel para juntas: ~${mFita} metros`);
+        itens.push(`Massa pronta para junta de drywall: ~${kgMassa} kg`);
+      }
+      else if (key === 'sanca' || key === 'cortineiro') {
+        const chapas = Math.max(1, Math.ceil((qtd * 0.65) / 2.16));
+        const mPerfil = Math.ceil(qtd * 2.2);
+        const parafusosGN = Math.ceil(qtd * 16);
+        const kgMassa = Math.max(5, Math.ceil(qtd * 0.5));
+        itens.push(`Chapas de Drywall ST 1,20 x 1,80m (cortes p/ ${key === 'sanca' ? 'sanca' : 'cortineiro'}): ~${chapas} chapas`);
+        itens.push(`Perfis cantoneira / tabica metálica estrutural: ~${mPerfil} metros`);
+        itens.push(`Parafusos fosfatizados GN 25: ~${parafusosGN} un`);
+        itens.push(`Fita microperfurada / cantoneira de acabamento: ~${Math.ceil(qtd * 2)} metros`);
+        itens.push(`Massa pronta para junta de drywall: ~${kgMassa} kg`);
+      }
+      else if (key === 'gesso_liso') {
+        const sacosGesso = Math.max(1, Math.ceil((qtd * 6) / 40));
+        itens.push(`Gesso em pó de revestimento (sacos de 40kg): ${sacosGesso} saco(s)`);
+        itens.push(`Lona plástica para proteção de piso: ~${Math.ceil(qtd * 1.1)} m²`);
+        itens.push(`Fita crepe para proteção de caixinhas e esquadrias: ${Math.max(1, Math.ceil(qtd / 25))} rolo(s)`);
+      }
+      else if (key === 'moldura_gesso') {
+        const pecas = Math.ceil(qtd * 1.1);
+        const pacotesCola = Math.max(1, Math.ceil(qtd / 12));
+        itens.push(`Molduras / rodatetos em gesso (barras de 1m): ~${pecas} metros`);
+        itens.push(`Gesso Cola para fixação e acabamento: ${pacotesCola} pacote(s) de 5kg`);
+        itens.push(`Lixas finas (grão 180/220) para acabamento nas emendas: ~4 folhas`);
+      }
+      else if (key === 'reparo_drywall') {
+        const chapas = Math.max(1, Math.ceil(qtd / 2.16));
+        itens.push(`Chapas de Drywall para reposição: ${chapas} chapas`);
+        itens.push(`Fita microperfurada / fita telada para juntas: 1 rolo (~50 metros)`);
+        itens.push(`Massa pronta para junta de drywall: 5 kg`);
+        itens.push(`Parafusos fosfatizados GN 25: ~100 un`);
+      }
+      else if (key === 'gesso_plaquinha' || textoGeral.includes('plaquinha') || textoGeral.includes('placa 60') || textoGeral.includes('placas 60') || (textoGeral.includes('gesso') && textoGeral.includes('placa'))) {
+        const placas = Math.ceil(qtd * 3 * 1.05);
         const kgGessoPo = Math.ceil(qtd * 1.2);
-        const sacosGesso = Math.ceil(kgGessoPo / 40);
-        const sacosCola = Math.ceil((qtd * 0.5) / 5);
+        const sacosGesso = Math.max(1, Math.ceil(kgGessoPo / 40));
+        const sacosCola = Math.max(1, Math.ceil((qtd * 0.5) / 5));
         const mArame = Math.ceil(qtd * 1.5);
         const kgSisal = Math.max(1, Math.ceil(qtd * 0.05));
-
         itens.push(`Placas de Gesso 60x60cm: ~${placas} placas (com 5% margem)`);
         itens.push(`Gesso em pó para chumbamento e acabamento: ${sacosGesso} saco(s) de 40kg (~${kgGessoPo} kg)`);
         itens.push(`Gesso Cola: ${sacosCola} pacote(s) de 5kg`);
         itens.push(`Arame galvanizado nº 18: ~${mArame} metros lineares`);
         itens.push(`Sisal desfiado / estopa: ~${kgSisal} kg`);
       }
-      // 5. Gesso / Drywall geral
-      else if (textoGeral.includes('drywall') || textoGeral.includes('gesso')) {
-        const chapas = Math.ceil((qtd / 2.16) * 1.05); // Chapa padrão 1,20x1,80m = 2.16m²
+      else if (key === 'drywall_st' || textoGeral.includes('drywall') || textoGeral.includes('gesso')) {
+        const chapas = Math.ceil((qtd / 2.16) * 1.05);
         const mPerfil = Math.ceil(qtd * 1.6);
         const tirantes = Math.ceil(qtd * 1.3);
         const parafusosGN = Math.ceil(qtd * 18);
         const mFita = Math.ceil(qtd * 1.6);
         const kgMassa = Math.max(5, Math.ceil(qtd * 0.6));
-
         itens.push(`Chapas de Drywall ST 1,20 x 1,80m: ~${chapas} chapas`);
         itens.push(`Perfis canaleta / montante estruturais: ~${mPerfil} metros`);
         itens.push(`Tirantes e reguladores de nível: ~${tirantes} conjuntos`);
@@ -2431,8 +2797,88 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Fita microperfurada de papel para tratamento de juntas: ~${mFita} metros`);
         itens.push(`Massa pronta para junta de drywall: ~${kgMassa} kg`);
       }
-      // 6. Pintura
-      else if (textoGeral.includes('pintur') || textoGeral.includes('emassar') || textoGeral.includes('tinta')) {
+      // ==========================================================
+      // BLOCO C: PISOS E REVESTIMENTOS (AZULEJISTA)
+      // ==========================================================
+      else if (key === 'corte45') {
+        const latasMassa = Math.max(1, Math.ceil(qtd / 8));
+        itens.push(`Massa plástica na cor do porcelanato + catalisador: ${latasMassa} lata(s) de 400g`);
+        itens.push(`Disco diamantado porcelanato extrafino (corte 45°): 1 un`);
+        itens.push(`Lixa brilho d'água para acabamento da borda: ~4 folhas`);
+        itens.push(`Fita crepe para proteção das quinas durante colagem: 1 rolo`);
+      }
+      else if (key === 'rodape') {
+        const mRodape = Math.ceil(qtd * 1.08);
+        const tubosCola = Math.max(1, Math.ceil(mRodape / 12));
+        const sacosArg = Math.max(1, Math.ceil(mRodape / 25));
+        itens.push(`Rodapés (porcelanato, cerâmica ou poliestireno): ~${mRodape} metros lineares (8% margem)`);
+        itens.push(`Cola de fixação PU / selante acrílico p/ acabamento: ${tubosCola} tubo(s)`);
+        itens.push(`Argamassa AC-III (se rodapé cerâmico/porcelanato): ${sacosArg} saco(s) de 20kg`);
+        itens.push(`Rejunte flexível (cor do rodapé): ${Math.max(1, Math.ceil(mRodape / 20))} kg`);
+      }
+      else if (key === 'autonivelante') {
+        const sacosMassa = Math.max(1, Math.ceil((qtd * 3.5) / 20));
+        const litPrimer = Math.max(1, Math.ceil(qtd * 0.2));
+        itens.push(`Massa autonivelante de regularização: ${sacosMassa} saco(s) de 20kg`);
+        itens.push(`Primer promotor de aderência para base: ${litPrimer} litro(s)`);
+      }
+      else if (key === 'rejunte') {
+        const kgRejunte = Math.max(1, Math.ceil(qtd * 0.5));
+        itens.push(`Rejunte flexível acrílico ou epóxi (cor a escolher): ${kgRejunte} kg`);
+        itens.push(`Esponja limpa-rejunte e pano microfibra para limpeza final`);
+      }
+      else if (key === 'pastilha') {
+        const margem = Math.ceil(qtd * 1.10);
+        const sacosArg = Math.max(1, Math.ceil((qtd * 5) / 20));
+        const kgRej = Math.max(1, Math.ceil(qtd * 0.8));
+        itens.push(`Pastilhas / Mosaicos (placas/telas): ~${margem} m² (com 10% margem)`);
+        itens.push(`Argamassa AC-III Branca especial para pastilhas: ${sacosArg} saco(s) de 20kg`);
+        itens.push(`Rejunte acrílico ou epóxi fino para pastilhas: ${kgRej} kg`);
+      }
+      else if (key === 'porcelanato' || key === 'porcelanato_grande' || key === 'ceramica' || textoGeral.includes('porcelan') || textoGeral.includes('cerâm') || textoGeral.includes('ceram') || textoGeral.includes('azulej')) {
+        const margemPiso = Math.ceil(qtd * 1.10);
+        const consumoKg = (key === 'porcelanato_grande') ? 9 : 7;
+        const sacosArgamassa = Math.max(1, Math.ceil((qtd * consumoKg) / 20));
+        const ehPorcelanato = (key === 'porcelanato' || key === 'porcelanato_grande' || textoGeral.includes('porcelan'));
+        const tipoArgamassa = ehPorcelanato ? 'Argamassa AC-III Especial' : 'Argamassa Colante AC-II';
+        const kgRejunte = Math.max(1, Math.ceil(qtd * 0.4));
+        const clipes = Math.ceil(qtd * 10);
+        const cunhas = Math.min(300, Math.ceil(qtd * 5));
+        itens.push(`Piso / Revestimento (formato a escolher): ~${margemPiso} m² (já com 10% de margem p/ recortes)`);
+        itens.push(`${tipoArgamassa}: ${sacosArgamassa} saco(s) de 20kg`);
+        itens.push(`Rejunte flexível impermeável (cor a escolher): ${kgRejunte} kg`);
+        itens.push(`Clipes niveladores espaçadores: ~${clipes} un`);
+        itens.push(`Cunhas niveladoras plásticas reutilizáveis: ~${cunhas} un`);
+        itens.push(`Espaçadores tipo cruz (junta conforme especificação do fabricante)`);
+      }
+      else if (key === 'laminado' || textoGeral.includes('laminad')) {
+        const margemPiso = Math.ceil(qtd * 1.10);
+        const mRodape = Math.ceil(qtd * 0.85);
+        const tubosCola = Math.max(1, Math.ceil(mRodape / 15));
+        const perfis = Math.max(1, Math.ceil(qtd / 15));
+        itens.push(`Piso Laminado: ~${margemPiso} m² (com 10% de margem p/ recortes)`);
+        itens.push(`Manta polietileno acústica redutora de ruído: ~${margemPiso} m²`);
+        itens.push(`Rodapés para laminado: ~${mRodape} metros lineares`);
+        itens.push(`Cola de fixação para rodapé: ${tubosCola} tubo(s)`);
+        itens.push(`Perfis redutores / transição de portas: ${perfis} un`);
+      }
+      else if (key === 'vinilico' || textoGeral.includes('viníl') || textoGeral.includes('vinil') || textoGeral.includes('lvt')) {
+        const margemPiso = Math.ceil(qtd * 1.08);
+        const sacosMassa = Math.max(1, Math.ceil((qtd * 2.5) / 20));
+        const litPrimer = Math.max(1, Math.ceil(qtd * 0.15));
+        const kgCola = Math.max(1, Math.ceil((qtd * 0.35) / 4));
+        const mRodape = Math.ceil(qtd * 0.85);
+        itens.push(`Piso Vinílico (LVT/régua): ~${margemPiso} m² (com 8% a 10% de margem)`);
+        itens.push(`Massa autonivelante / de preparação: ${sacosMassa} saco(s) de 20kg`);
+        itens.push(`Primer promotor de aderência para base: ${litPrimer} litro(s)`);
+        itens.push(`Adesivo acrílico específico p/ vinílico: ${kgCola} galão(ões) de 4kg`);
+        itens.push(`Rodapé em poliestireno (resistente a umidade): ~${mRodape} metros`);
+        itens.push(`Cola de fixação para rodapés: ${Math.max(1, Math.ceil(mRodape / 15))} tubo(s)`);
+      }
+      // ==========================================================
+      // BLOCO D: PINTURA GERAL (FALLBACK)
+      // ==========================================================
+      else if (key === 'pintura_geral' || textoGeral.includes('pintur') || textoGeral.includes('emassar') || textoGeral.includes('tinta')) {
         const latasTinta18L = Math.floor(qtd / 130);
         const galoesTinta36L = Math.ceil((qtd % 130) / 35);
         let textoTinta = '';
@@ -2443,12 +2889,10 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         } else {
           textoTinta = `${Math.max(1, galoesTinta36L)} galão(ões) de 3,6 Litros (acabamento 2 a 3 demãos)`;
         }
-
         const galoesSelador = Math.max(1, Math.ceil(qtd / 50));
-        const barricasMassa = Math.ceil((qtd * 0.8) / 25);
+        const barricasMassa = Math.max(1, Math.ceil((qtd * 0.8) / 25));
         const folhasLixa = Math.max(4, Math.ceil(qtd / 8));
         const rolosFita = Math.max(1, Math.ceil(qtd / 25));
-
         itens.push(`Fundo preparador / Selador acrílico: ${galoesSelador} galão(ões) 3,6L`);
         itens.push(`Massa corrida (interna) ou acrílica (externa): ${barricasMassa} barrica(s)/lata(s) de 25kg`);
         itens.push(`Tinta Acrílica Premium (cor a definir): ${textoTinta}`);
@@ -2456,49 +2900,139 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Fita crepe larga para proteção e isolamento: ${rolosFita} rolo(s)`);
         itens.push(`Lona plástica para proteção de piso e móveis: ~${Math.ceil(qtd * 1.1)} m²`);
       }
-      // 7. Embolso / Reboco / Chapisco
-      else if (textoGeral.includes('reboco') || textoGeral.includes('embolso') || textoGeral.includes('chapisco')) {
-        if (textoGeral.includes('chapisco')) {
-          const sacosCimento = Math.max(1, Math.ceil((qtd * 3) / 50));
-          const m3Areia = (Math.ceil(qtd * 0.008 * 10) / 10).toFixed(1);
-          const litAditivo = Math.max(1, Math.ceil(qtd * 0.25));
-          itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
-          itens.push(`Areia grossa/média lavada: ~${m3Areia} m³`);
-          itens.push(`Aditivo adesivo de alto desempenho (tipo Bianco): ${litAditivo} litro(s)`);
-        } else {
-          const sacosCimento = Math.max(1, Math.ceil((qtd * 6) / 50));
-          const sacosCal = Math.max(1, Math.ceil((qtd * 4) / 20));
-          const m3Areia = (Math.ceil(qtd * 0.02 * 10) / 10).toFixed(1);
-          itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
-          itens.push(`Cal hidratada (ou aditivo plastificante p/ reboco): ${sacosCal} saco(s) de 20kg`);
-          itens.push(`Areia média lavada: ~${m3Areia} m³`);
-          itens.push(`Aditivo impermeabilizante para reboco (tipo Vedacit): conforme umidade`);
-        }
+      // ==========================================================
+      // BLOCO E: ALVENARIA, REBOCO, CONTRAPISO E ESTRUTURA
+      // ==========================================================
+      else if (key === 'chapisco' || textoGeral.includes('chapisco')) {
+        const sacosCimento = Math.max(1, Math.ceil((qtd * 3) / 50));
+        const m3Areia = (Math.ceil(qtd * 0.008 * 10) / 10).toFixed(1);
+        const litAditivo = Math.max(1, Math.ceil(qtd * 0.25));
+        itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
+        itens.push(`Areia grossa/média lavada: ~${m3Areia} m³`);
+        itens.push(`Aditivo adesivo de alto desempenho (tipo Bianco): ${litAditivo} litro(s)`);
       }
-      // 8. Alvenaria / Bloco
-      else if (textoGeral.includes('alvenaria') || textoGeral.includes('bloco') || textoGeral.includes('tijolo')) {
+      else if (key === 'reboco' || textoGeral.includes('reboco') || textoGeral.includes('embolso') || textoGeral.includes('emboço')) {
+        const sacosCimento = Math.max(1, Math.ceil((qtd * 6) / 50));
+        const sacosCal = Math.max(1, Math.ceil((qtd * 4) / 20));
+        const m3Areia = (Math.ceil(qtd * 0.02 * 10) / 10).toFixed(1);
+        itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
+        itens.push(`Cal hidratada (ou aditivo plastificante p/ reboco): ${sacosCal} saco(s) de 20kg`);
+        itens.push(`Areia média lavada: ~${m3Areia} m³`);
+        itens.push(`Aditivo impermeabilizante para reboco (tipo Vedacit): conforme umidade`);
+      }
+      else if (key === 'alvenaria' || textoGeral.includes('alvenaria') || textoGeral.includes('bloco') || textoGeral.includes('tijolo')) {
         const unBlocos = Math.ceil(qtd * 25 * 1.05);
         const sacosCimento = Math.max(1, Math.ceil((qtd * 5) / 50));
         const sacosCal = Math.max(1, Math.ceil((qtd * 3) / 20));
         const m3Areia = (Math.ceil(qtd * 0.02 * 10) / 10).toFixed(1);
         const barrasFerro = Math.max(1, Math.ceil(qtd * 0.8));
-
         itens.push(`Blocos / Tijolos cerâmicos: ~${unBlocos} unidades (já com 5% de quebra)`);
         itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
         itens.push(`Cal hidratada para argamassa de assentamento: ${sacosCal} saco(s) de 20kg`);
         itens.push(`Areia média lavada: ~${m3Areia} m³`);
         itens.push(`Barras de aço CA-50 5/16 para vergas e amarrações: ~${barrasFerro} barra(s) de 12m`);
       }
-      // 9. Contrapiso
-      else if (textoGeral.includes('contrapiso') || textoGeral.includes('contra-piso')) {
+      else if (key === 'contrapiso' || textoGeral.includes('contrapiso') || textoGeral.includes('contra-piso')) {
         const sacosCimento = Math.max(1, Math.ceil((qtd * 8) / 50));
         const m3Areia = (Math.ceil(qtd * 0.035 * 10) / 10).toFixed(1);
         itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
         itens.push(`Areia grossa/média lavada: ~${m3Areia} m³`);
         itens.push(`Aditivo impermeabilizante (para áreas molhadas)`);
       }
-      // 10. Telhado / Cobertura
-      else if (textoGeral.includes('telhad') || textoGeral.includes('cobertura') || textoGeral.includes('telha')) {
+      else if (key === 'demolicao') {
+        const sacosRafia = Math.max(10, Math.ceil(qtd * 2.5));
+        itens.push(`Sacos de ráfia reforçados para entulho: ~${sacosRafia} un`);
+        itens.push(`Lona plástica para isolamento de poeira: ~${Math.ceil(qtd * 1.2)} m²`);
+        itens.push(`Caçamba estacionária de entulho (contratação pelo cliente)`);
+      }
+      else if (key === 'concreto' || key === 'laje' || key === 'caixaria' || key === 'ferragem_estrutura') {
+        if (key === 'laje') {
+          const m3Conc = Math.max(1, Math.ceil(qtd * 0.08 * 10) / 10);
+          itens.push(`Kit Laje pré-moldada (trilhos + lajotas/EPS): ~${Math.ceil(qtd * 1.03)} m²`);
+          itens.push(`Tela soldada estrutural Q61/Q92: ~${Math.ceil(qtd * 1.1)} m²`);
+          itens.push(`Concreto usinado fck 25 MPa (ou traço em obra): ~${m3Conc} m³`);
+          itens.push(`Escoramento metálico ou pontaletes de madeira + tábuas de borda`);
+        } else if (key === 'caixaria') {
+          itens.push(`Tábuas de pinus / compensado plastificado para formas: ~${Math.ceil(qtd * 1.15)} m²`);
+          itens.push(`Sarrafos de travamento e pontaletes de escoramento`);
+          itens.push(`Pregos 17x27 / 18x27 com cabeça dupla e arame recozido nº 18`);
+          itens.push(`Desmoldante para formas de concreto`);
+        } else if (key === 'ferragem_estrutura') {
+          itens.push(`Barras de aço CA-50 (8mm / 10mm conforme projeto): ~${Math.max(2, Math.ceil(qtd * 0.5))} barra(s) de 12m`);
+          itens.push(`Aço CA-60 4.2mm / 5.0mm para estribos`);
+          itens.push(`Arame recozido nº 18 para amarração e espaçadores plásticos`);
+        } else {
+          const sacosCim = Math.max(2, Math.ceil((cobranca === 'm3' ? qtd * 7 : qtd * 1.2)));
+          itens.push(`Cimento CP II / CP III: ${sacosCim} saco(s) de 50kg`);
+          itens.push(`Areia grossa lavada e Brita nº 1 (conforme traço estrutural)`);
+          itens.push(`Barras de aço CA-50 e arame recozido nº 18 (conforme projeto)`);
+        }
+      }
+      // ==========================================================
+      // BLOCO F: IMPERMEABILIZAÇÃO, HIDRÁULICA, ELÉTRICA, TELHADO E ACABAMENTO
+      // ==========================================================
+      else if (key === 'impermeab_box' || key === 'impermeab_laje') {
+        if (key === 'impermeab_box') {
+          const caixas = Math.max(1, Math.ceil((qtd * 3.5) / 18));
+          itens.push(`Argamassa polimérica impermeabilizante (tipo Viaplus/Vedatop): ${caixas} caixa(s) de 18kg`);
+          itens.push(`Tela de poliéster para reforço de ralos e cantos: ~${Math.ceil(qtd * 1.1)} m²`);
+        } else {
+          const rolosManta = Math.max(1, Math.ceil((qtd * 1.15) / 10));
+          const galoesPrimer = Math.max(1, Math.ceil(qtd / 25));
+          itens.push(`Manta asfáltica aluminizada/ardosiada (rolo 10m²): ${rolosManta} rolo(s)`);
+          itens.push(`Primer asfáltico promotor de aderência: ${galoesPrimer} galão(ões) 3,6L`);
+          itens.push(`Gás GLP / maçarico ou selante PU para arremates de ralos e rufos`);
+        }
+      }
+      else if (key === 'loucas') {
+        itens.push(`Louça / Metal sanitário (vaso, cuba, torneira ou chuveiro — escolha do cliente): ${qtd} un`);
+        itens.push(`Anel de vedação / Sifão / Engate flexível malha de aço: ${qtd} conjunto(s)`);
+        itens.push(`Fita veda-rosca teflon 18mm e Silicone acético/PU antimofo: ${Math.max(1, Math.ceil(qtd / 2))} tubo(s)`);
+      }
+      else if (key === 'hidraulica' || textoGeral.includes('hidrául') || textoGeral.includes('hidraul')) {
+        itens.push(`Tubos e conexões de água fria soldáveis PVC (20mm, 25mm e 32mm)`);
+        itens.push(`Tubos e conexões para esgoto primário e secundário (40mm, 50mm e 100mm)`);
+        itens.push(`Adesivo plástico para PVC e lixa d'água 100`);
+        itens.push(`Fita veda-rosca teflon de 18mm x 50m`);
+        itens.push(`Registros de gaveta e pressão com acabamentos`);
+      }
+      else if (key === 'eletrica_ponto' || key === 'eletrica_220' || key === 'eletrica_qdf' || key === 'eletrica_iluminacao' || key === 'eletrica' || textoGeral.includes('elétr') || textoGeral.includes('eletr')) {
+        if (key === 'eletrica_iluminacao') {
+          itens.push(`Luminárias / Plafons / Spots ou Perfis LED (escolha do cliente): ${qtd} un`);
+          itens.push(`Cabo flexível 1,5mm antichama (ligação de pontos)`);
+          itens.push(`Conectores tipo Wago e fita isolante antichama`);
+        } else if (key === 'eletrica_qdf') {
+          itens.push(`Quadro de distribuição de embutir/sobrepor (QDF) com barramento`);
+          itens.push(`Disjuntores DIN (geral + circuitos), Interruptor DR e DPS`);
+          itens.push(`Terminais ilhós, anilhas de identificação e cabos de ligação`);
+        } else if (key === 'eletrica_220') {
+          itens.push(`Cabo flexível 4,0mm ou 6,0mm antichama (circuito exclusivo 220V)`);
+          itens.push(`Disjuntor bipolar DIN compatível (25A / 32A / 40A): ${qtd} un`);
+          itens.push(`Conectores de porcelana ou Wago 41A e fita isolante alta tensão`);
+        } else {
+          itens.push(`Fios flexíveis de cobre antichama (bitolas 1.5mm, 2.5mm e 4.0mm conforme circuito)`);
+          itens.push(`Eletrodutos corrugados flexíveis (conduítes) e caixas de embutir 4x2 / 4x4`);
+          itens.push(`Módulos de tomadas 10A / 20A e interruptores com espelhos: ${qtd} conjunto(s)`);
+          itens.push(`Disjuntores DIN compatíveis com a amperagem do quadro`);
+          itens.push(`Fita isolante antichama de alta qualidade e conectores de emenda`);
+        }
+      }
+      else if (key === 'manta_termica') {
+        itens.push(`Manta térmica aluminizada dupla face subcobertura: ~${Math.ceil(qtd * 1.15)} m²`);
+        itens.push(`Fita aluminizada adesiva para vedação das emendas: ${Math.max(1, Math.ceil(qtd / 30))} rolo(s)`);
+      }
+      else if (key === 'calhas') {
+        itens.push(`Calhas, rufos e pingadeiras galvanizadas/alumínio: ~${Math.ceil(qtd * 1.05)} metros`);
+        itens.push(`Selante PU calha / veda-calha: ${Math.max(1, Math.ceil(qtd / 8))} tubo(s)`);
+        itens.push(`Rebites, parafusos autobrocantes e suportes de fixação`);
+      }
+      else if (key === 'estrutura_metalica') {
+        itens.push(`Perfis metálicos (metalon / viga U / perfil estrutural conforme projeto)`);
+        itens.push(`Telhas metálicas ou termoacústicas sanduíche: ~${Math.ceil(qtd * 1.08)} m²`);
+        itens.push(`Primer antiferrugem / Zarcão + Esmalte sintético para pintura da estrutura`);
+        itens.push(`Eletrodos / arame MIG, discos de corte e parafusos autobrocantes com vedação`);
+      }
+      else if (key === 'telhado' || textoGeral.includes('telhad') || textoGeral.includes('cobertura') || textoGeral.includes('telha')) {
         const margemTelha = Math.ceil(qtd * 1.08);
         itens.push(`Telhas (modelo a definir): quantitativo para cobrir ~${margemTelha} m²`);
         itens.push(`Madeiramento estrutural (caibros, ripas e vigas): conforme projeto`);
@@ -2506,23 +3040,21 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Manta térmica impermeabilizante subcobertura: ~${Math.ceil(qtd * 1.15)} m²`);
         itens.push(`Cumeeiras e rufos metálicos de vedação`);
       }
-      // 11. Elétrica
-      else if (textoGeral.includes('elétr') || textoGeral.includes('eletr')) {
-        itens.push(`Fios flexíveis de cobre antichama (bitolas 1.5mm, 2.5mm e 4.0mm conforme circuito)`);
-        itens.push(`Eletrodutos corrugados flexíveis (conduítes) e caixas de embutir 4x2 / 4x4`);
-        itens.push(`Módulos de tomadas 10A / 20A e interruptores com espelhos de acabamento`);
-        itens.push(`Disjuntores DIN compatíveis com a amperagem do quadro`);
-        itens.push(`Fita isolante antichama de alta qualidade e conectores de emenda`);
+      else if (key === 'portas' || key === 'esquadrias') {
+        itens.push(`${key === 'portas' ? 'Kits porta (folha, batente, guarnições, dobradiças e fechadura)' : 'Janelas / Esquadrias (conforme vãos)'}: ${qtd} un`);
+        itens.push(`Espuma expansiva de poliuretano para fixação: ${Math.max(1, Math.ceil(qtd / 2))} lata(s)`);
+        itens.push(`Silicone / Selante PU para vedação perimetral: ${Math.max(1, Math.ceil(qtd / 3))} tubo(s)`);
       }
-      // 12. Hidráulica
-      else if (textoGeral.includes('hidrául') || textoGeral.includes('hidraul')) {
-        itens.push(`Tubos e conexões de água fria soldáveis PVC (20mm, 25mm e 32mm)`);
-        itens.push(`Tubos e conexões para esgoto primário e secundário (40mm, 50mm e 100mm)`);
-        itens.push(`Adesivo plástico para PVC e lixa d'água 100`);
-        itens.push(`Fita veda-rosca teflon de 18mm x 50m`);
-        itens.push(`Registros de gaveta e pressão com acabamentos`);
+      else if (key === 'bancadas') {
+        itens.push(`Pedras / Bancadas / Soleiras sob medida: ~${qtd} metros lineares`);
+        itens.push(`Massa plástica na cor da pedra e Silicone neutro / PU: ${Math.max(1, Math.ceil(qtd / 3))} tubo(s)`);
+        itens.push(`Chumbadores / mãos francesas reforçadas e Argamassa AC-III`);
       }
-      // 13. Padrão genérico baseado na metragem
+      else if (key === 'limpeza') {
+        itens.push(`Removedor pós-obra específico para pisos/porcelanato (sem ácido abrasivo)`);
+        itens.push(`Esponjas macias, panos microfibra, rodos e sacos de lixo reforçados`);
+      }
+      // Padrão genérico baseado na metragem
       else {
         itens.push(`Materiais e insumos de acabamento específicos para execução de ${qtd} ${cobranca}`);
         itens.push(`Lona plástica para proteção de pisos e áreas adjacentes: ~${Math.ceil(qtd * 1.1)} m²`);
@@ -2535,8 +3067,13 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
     function calcularESugerirMateriais(id, manual = true) {
       const tipoSelect = document.getElementById(`serv-tipo-${id}`)?.value || '';
+      const subSelect = document.getElementById(`serv-subtipo-${id}`)?.value || '';
       const tipoCustom = document.getElementById(`serv-tipo-custom-${id}`)?.value || '';
-      const servicoNome = (tipoSelect === 'Outros Serviços' && tipoCustom.trim() !== '') ? tipoCustom : tipoSelect;
+      const subObj = (tipoSelect !== 'Outros Serviços') ? buscarSubservicoCatalogo(tipoSelect, subSelect) : null;
+      const servicoNome = (tipoSelect === 'Outros Serviços' && tipoCustom.trim() !== '')
+        ? tipoCustom
+        : (subSelect || tipoSelect);
+      const matKey = subObj ? (subObj.matKey || '') : '';
       const cobranca = document.getElementById(`serv-cobranca-${id}`)?.value || 'm2';
       const qtdInput = document.getElementById(`serv-qtd-${id}`);
       const qtd = parseFloat(qtdInput?.value) || 0;
@@ -2557,7 +3094,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         if (!confirmar) return;
       }
 
-      const lista = calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs);
+      const lista = calcularSugestaoMateriais(servicoNome, cobranca, qtd, obs, matKey);
       if (lista) {
         ta.value = lista;
         qtdInput.setAttribute('data-qtd-calculada', qtd);
@@ -2694,7 +3231,60 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           }
         }
 
-        // 8. Tinta e acabamento pintura
+        // 8. Tinta, texturas, efeitos e acabamento pintura
+        if (linha.includes('grafiato') || linha.includes('textura')) {
+          const match = linha.match(/(\d+)\s*(?:barrica|lata)/);
+          if (match) {
+            const b = parseInt(match[1]);
+            const ehGraf = linha.includes('grafiato');
+            minTotal += b * (ehGraf ? 95 : 80);
+            maxTotal += b * (ehGraf ? 185 : 160);
+            continue;
+          }
+        }
+        if (linha.includes('efeito decorativo') || linha.includes('cimento queimado')) {
+          const match = linha.match(/(\d+)\s*(?:lata|balde)/);
+          if (match) {
+            const b = parseInt(match[1]);
+            minTotal += b * 110;
+            maxTotal += b * 220;
+            continue;
+          }
+        }
+        if (linha.includes('epóxi') || linha.includes('epoxi')) {
+          const matchConj = linha.match(/(\d+)\s*conjunto/);
+          const matchGal = linha.match(/(\d+)\s*gal[aã]o/);
+          if (matchConj) {
+            const c = parseInt(matchConj[1]);
+            minTotal += c * 210;
+            maxTotal += c * 380;
+            continue;
+          }
+          if (matchGal) {
+            const g = parseInt(matchGal[1]);
+            minTotal += g * 140;
+            maxTotal += g * 250;
+            continue;
+          }
+        }
+        if (linha.includes('zarcão') || linha.includes('zarcao') || linha.includes('antiferrugem') || linha.includes('fundo nivelador')) {
+          const matchGal = linha.match(/(\d+)\s*gal[aã]o/);
+          if (matchGal) {
+            const g = parseInt(matchGal[1]);
+            minTotal += g * 85;
+            maxTotal += g * 155;
+            continue;
+          }
+        }
+        if (linha.includes('esmalte') || linha.includes('verniz')) {
+          const matchGal = linha.match(/(\d+)\s*gal[aã]o/);
+          if (matchGal) {
+            const g = parseInt(matchGal[1]);
+            minTotal += g * 90;
+            maxTotal += g * 175;
+            continue;
+          }
+        }
         if (linha.includes('tinta acrílica') || linha.includes('tinta') || linha.includes('acabamento 2 a 3 demãos')) {
           const matchLata = linha.match(/(\d+)\s*lata/);
           const matchGalao = linha.match(/(\d+)\s*gal[aã]o/);
@@ -2714,11 +3304,38 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           if (found) continue;
         }
         if (linha.includes('selador') || linha.includes('fundo preparador')) {
+          const matchLata = linha.match(/(\d+)\s*lata/);
           const matchGalao = linha.match(/(\d+)\s*gal[aã]o/);
+          let found = false;
+          if (matchLata) {
+            const l = parseInt(matchLata[1]);
+            minTotal += l * 150;
+            maxTotal += l * 260;
+            found = true;
+          }
           if (matchGalao) {
             const g = parseInt(matchGalao[1]);
             minTotal += g * 45;
             maxTotal += g * 85;
+            found = true;
+          }
+          if (found) continue;
+        }
+        if (linha.includes('aguarrás') || linha.includes('aguarras') || linha.includes('solvente') || linha.includes('diluente') || linha.includes('resina protetora')) {
+          const match = linha.match(/(\d+)\s*litro/);
+          if (match) {
+            const l = parseInt(match[1]);
+            minTotal += l * 22;
+            maxTotal += l * 45;
+            continue;
+          }
+        }
+        if (linha.includes('massa plástica') || linha.includes('massa plastica')) {
+          const match = linha.match(/(\d+)\s*lata/);
+          if (match) {
+            const l = parseInt(match[1]);
+            minTotal += l * 22;
+            maxTotal += l * 42;
             continue;
           }
         }
@@ -2731,7 +3348,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             continue;
           }
         }
-        if (linha.includes('lixas')) {
+        if (linha.includes('lixas') || linha.includes('lixa ')) {
           const match = linha.match(/(\d+)\s*folha/);
           if (match) {
             const f = parseInt(match[1]);
@@ -2740,7 +3357,16 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             continue;
           }
         }
-        if (linha.includes('fita crepe')) {
+        if (linha.includes('fita / tela') || linha.includes('fibra de vidro')) {
+          const match = linha.match(/(\d+)\s*rolo/);
+          if (match) {
+            const r = parseInt(match[1]);
+            minTotal += r * 18;
+            maxTotal += r * 35;
+            continue;
+          }
+        }
+        if (linha.includes('fita crepe') || linha.includes('fita aluminizada')) {
           const match = linha.match(/(\d+)\s*rolo/);
           if (match) {
             const r = parseInt(match[1]);
@@ -2764,8 +3390,36 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           const match = linha.match(/(\d+)\s*chapa/);
           if (match) {
             const c = parseInt(match[1]);
-            minTotal += c * 38;
-            maxTotal += c * 58;
+            const ehRU = linha.includes(' ru ') || linha.includes('verde');
+            minTotal += c * (ehRU ? 48 : 38);
+            maxTotal += c * (ehRU ? 75 : 58);
+            continue;
+          }
+        }
+        if (linha.includes('lã de vidro') || linha.includes('la de vidro') || linha.includes('lã de rocha')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 28;
+            maxTotal += m2 * 55;
+            continue;
+          }
+        }
+        if (linha.includes('banda acústica') || linha.includes('banda acustica')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*metro/);
+          if (match) {
+            const m = parseFloat(match[1].replace(',', '.'));
+            minTotal += m * 3;
+            maxTotal += m * 6;
+            continue;
+          }
+        }
+        if (linha.includes('molduras') || linha.includes('rodatetos')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*metro/);
+          if (match) {
+            const m = parseFloat(match[1].replace(',', '.'));
+            minTotal += m * 12;
+            maxTotal += m * 28;
             continue;
           }
         }
@@ -2893,11 +3547,119 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           }
         }
         if (linha.includes('primer')) {
-          const match = linha.match(/(\d+)\s*litro/);
-          if (match) {
-            const l = parseInt(match[1]);
+          const matchL = linha.match(/(\d+)\s*litro/);
+          const matchG = linha.match(/(\d+)\s*gal[aã]o/);
+          if (matchL) {
+            const l = parseInt(matchL[1]);
             minTotal += l * 35;
             maxTotal += l * 65;
+            continue;
+          }
+          if (matchG) {
+            const g = parseInt(matchG[1]);
+            minTotal += g * 65;
+            maxTotal += g * 120;
+            continue;
+          }
+        }
+
+        // 13. Impermeabilização, Telhado, Estrutura, Esquadrias e Demolição
+        if (linha.includes('argamassa polimérica') || linha.includes('argamassa polimerica')) {
+          const match = linha.match(/(\d+)\s*caixa/);
+          if (match) {
+            const c = parseInt(match[1]);
+            minTotal += c * 95;
+            maxTotal += c * 165;
+            continue;
+          }
+        }
+        if (linha.includes('manta asfáltica') || linha.includes('manta asfaltica')) {
+          const match = linha.match(/(\d+)\s*rolo/);
+          if (match) {
+            const r = parseInt(match[1]);
+            minTotal += r * 240;
+            maxTotal += r * 420;
+            continue;
+          }
+        }
+        if (linha.includes('manta térmica') || linha.includes('manta termica')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 8;
+            maxTotal += m2 * 16;
+            continue;
+          }
+        }
+        if (linha.includes('calhas') || linha.includes('rufos')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*metro/);
+          if (match) {
+            const m = parseFloat(match[1].replace(',', '.'));
+            minTotal += m * 45;
+            maxTotal += m * 95;
+            continue;
+          }
+        }
+        if (linha.includes('telhas metálicas') || linha.includes('telhas metalicas') || linha.includes('sanduíche')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 75;
+            maxTotal += m2 * 160;
+            continue;
+          }
+        }
+        if (linha.includes('espuma expansiva')) {
+          const match = linha.match(/(\d+)\s*lata/);
+          if (match) {
+            const l = parseInt(match[1]);
+            minTotal += l * 25;
+            maxTotal += l * 48;
+            continue;
+          }
+        }
+        if (linha.includes('sacos de ráfia') || linha.includes('sacos de rafia')) {
+          const match = linha.match(/(\d+)\s*un/);
+          if (match) {
+            const un = parseInt(match[1]);
+            minTotal += un * 2.5;
+            maxTotal += un * 4.5;
+            continue;
+          }
+        }
+        if (linha.includes('kit laje')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 75;
+            maxTotal += m2 * 130;
+            continue;
+          }
+        }
+        if (linha.includes('tela soldada')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m²/);
+          if (match) {
+            const m2 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m2 * 16;
+            maxTotal += m2 * 32;
+            continue;
+          }
+        }
+        if (linha.includes('concreto usinado')) {
+          const match = linha.match(/(\d+(?:[.,]\d+)?)\s*m³/);
+          if (match) {
+            const m3 = parseFloat(match[1].replace(',', '.'));
+            minTotal += m3 * 420;
+            maxTotal += m3 * 620;
+            continue;
+          }
+        }
+        if (linha.includes('disjuntor')) {
+          const match = linha.match(/(\d+)\s*un/);
+          if (match) {
+            const un = parseInt(match[1]);
+            minTotal += un * 28;
+            maxTotal += un * 65;
             continue;
           }
         }
@@ -3290,11 +4052,25 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       }
       orc.servicos.forEach(s => {
         adicionarServico(); const sid = servicosContador;
-        document.getElementById(`serv-tipo-${sid}`).value = s.tipo;
-        if (s.tipo === 'Outros Serviços' && s.tipoCustom) {
-          document.getElementById(`serv-tipo-custom-${sid}`).value = s.tipoCustom;
+        // Compatibilidade total com orçamentos antigos (antes da organização Macro + Sub-serviço)
+        let macroResolvida = s.tipo;
+        let subResolvido = s.subtipo || '';
+        let customResolvido = (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : '';
+        if (s.tipo !== 'Outros Serviços' && !CATALOGO_SERVICOS_MACRO[s.tipo]) {
+          const compat = MAPA_COMPAT_SERVICOS_ANTIGOS[s.tipo];
+          if (compat) {
+            macroResolvida = compat.macro;
+            if (!subResolvido) subResolvido = compat.subtipo;
+          } else {
+            macroResolvida = 'Outros Serviços';
+            customResolvido = s.tipo || '';
+          }
         }
-        alternarCampoTipoServico(sid, false);
+        document.getElementById(`serv-tipo-${sid}`).value = macroResolvida;
+        if (macroResolvida === 'Outros Serviços' && customResolvido) {
+          document.getElementById(`serv-tipo-custom-${sid}`).value = customResolvido;
+        }
+        alternarCampoTipoServico(sid, false, subResolvido, false);
         document.getElementById(`serv-cobranca-${sid}`).value = s.cobranca; alternarCamposCobranca(sid);
         document.getElementById(`serv-mat-tipo-${sid}`).value = s.materialTipo; alternarCaixaMaterial(sid);
         document.getElementById(`serv-qtd-${sid}`).value = s.qtd; document.getElementById(`serv-val-unit-${sid}`).value = s.valUnit;
@@ -3302,7 +4078,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           document.getElementById(`serv-mat-lista-${sid}`).value = s.materialLista;
           document.getElementById(`serv-qtd-${sid}`).setAttribute('data-qtd-calculada', s.qtd);
         }
-        if (s.obs) document.getElementById(`serv-obs-${sid}`).value = s.obs;
+        document.getElementById(`serv-obs-${sid}`).value = s.obs || '';
         atualizarAparenciaBotaoSugerirMateriais(sid);
       });
       calcularTotalGeral(); document.getElementById('btn-salvar-orc').innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Atualizar Orçamento';
@@ -3319,10 +4095,12 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         const qtd = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
         const valUnit = parseFloat(document.getElementById(`serv-val-unit-${id}`)?.value) || 0;
         const tipoBase = document.getElementById(`serv-tipo-${id}`)?.value || 'Outros Serviços';
+        const subtipoVal = (tipoBase === 'Outros Serviços') ? '' : (document.getElementById(`serv-subtipo-${id}`)?.value || '');
         const tipoCustom = document.getElementById(`serv-tipo-custom-${id}`)?.value?.trim() || '';
 
         listaServicos.push({
           tipo: tipoBase,
+          subtipo: subtipoVal,
           tipoCustom: (tipoBase === 'Outros Serviços') ? tipoCustom : '',
           cobranca: document.getElementById(`serv-cobranca-${id}`)?.value || 'm2',
           materialTipo: document.getElementById(`serv-mat-tipo-${id}`)?.value || 'Somente Mão de Obra',
@@ -3486,7 +4264,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
   container.innerHTML = filtrados.map(item => {
     const statusColors = { 'Pendente': 'bg-amber-100 text-amber-900 border-amber-300', 'Aprovado': 'bg-green-100 text-green-900 border-green-300', 'Recusado': 'bg-red-100 text-red-900 border-red-300', 'Concluído': 'bg-blue-100 text-blue-900 border-blue-300' };
-    const resumoServicos = item.servicos.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo).join(', ');
+    const resumoServicos = item.servicos.map(s => obterNomeExibicaoServico(s)).join(', ');
     return `
       <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
         <div class="space-y-1">
@@ -3538,7 +4316,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           matTipoAtualizado = 'Materiais Fornecidos pela parte Contratante';
         }
 
-        const nomeServico = (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo;
+        const nomeServico = obterNomeExibicaoServico(s);
 
         let htmlMateriais = '';
         if (s.materialLista && s.materialLista.trim() !== '') {
@@ -3803,7 +4581,7 @@ document.getElementById('pdf-footer-garantia').innerHTML = textoRodape + (respon
     function abrirModalEditarContrato(id) {
       const orcamento = orcamentos.find(item => item.id === id); if(!orcamento) return; document.getElementById('edit-ctr-id').value = id;
       const servicosTexto = orcamento.servicos.map(s => {
-        const nomeServico = (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo;
+        const nomeServico = obterNomeExibicaoServico(s);
         return `- ${nomeServico}: ${s.obs ? s.obs : 'Execução conforme padrões de mercado.'}`;
       }).join('\n');
       document.getElementById('edit-ctr-c1').value = `O presente contrato, referente ao Orçamento Nº ${String(orcamento.numero || 0).padStart(4, '0')}, tem por objeto a execução, pela CONTRATADA, dos serviços de mão de obra para reforma e finalização no imóvel citado, englobando:\n${servicosTexto}`;
@@ -3820,7 +4598,7 @@ document.getElementById('pdf-footer-garantia').innerHTML = textoRodape + (respon
           matTipoAtualizado = 'Materiais Fornecidos pela parte Contratante';
           temListaCliente = true;
         }
-        const nomeServico = (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo;
+        const nomeServico = obterNomeExibicaoServico(s);
 
         if (s.materialLista && s.materialLista.trim() !== '') {
           if (matTipoAtualizado === 'Materiais Fornecidos pela parte Contratante') {
@@ -4227,7 +5005,7 @@ window.abrirHistoricoCliente = function(whatsPesquisa, nomeFallback = '', semPus
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cor}">${status}</span>
               <span class="text-[10px] text-slate-400">${o.data}</span>
             </div>
-            <p class="text-[10px] text-slate-500 mt-0.5 truncate">${o.servicos.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo).join(', ')}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5 truncate">${o.servicos.map(s => obterNomeExibicaoServico(s)).join(', ')}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <p class="text-xs font-bold text-blue-800">${o.totalGeral.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</p>
@@ -4389,7 +5167,7 @@ window.criarOrcamentoParaClienteAtual = function() {
       select.innerHTML = '<option value="">Nenhum</option>' +
         orcsCliente.map(o => {
           const num = String(o.numero || 0).padStart(4, '0');
-          const servicos = o.servicos.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo).join(', ');
+          const servicos = o.servicos.map(s => obterNomeExibicaoServico(s)).join(', ');
           const resumo = servicos.length > 55 ? servicos.slice(0, 55) + '…' : servicos;
           return `<option value="${o.id}">Nº ${num} - ${resumo}</option>`;
         }).join('');
@@ -4681,7 +5459,7 @@ function mudarTempoFin(tempo) {
       const orcVinculado = trans.orcamentoId ? orcamentos.find(o => o.id === trans.orcamentoId) : null;
       if (orcVinculado) {
         const numOrc = String(orcVinculado.numero || 0).padStart(4, '0');
-        const nomes = orcVinculado.servicos.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo);
+        const nomes = orcVinculado.servicos.map(s => obterNomeExibicaoServico(s));
         let listaFinal = '';
         if (nomes.length === 1) listaFinal = nomes[0];
         else if (nomes.length === 2) listaFinal = nomes[0] + ' e ' + nomes[1];
@@ -4818,7 +5596,7 @@ function mudarTempoFin(tempo) {
       const orcVinculado = trans.orcamentoId ? orcamentos.find(o => o.id === trans.orcamentoId) : null;
       if (orcVinculado) {
         const numOrc = String(orcVinculado.numero || 0).padStart(4, '0');
-        const nomes = orcVinculado.servicos.map(s => (s.tipo === 'Outros Serviços' && s.tipoCustom) ? s.tipoCustom : s.tipo);
+        const nomes = orcVinculado.servicos.map(s => obterNomeExibicaoServico(s));
         let listaFinal = '';
         if (nomes.length === 1) listaFinal = nomes[0];
         else if (nomes.length === 2) listaFinal = nomes[0] + ' e ' + nomes[1];
