@@ -759,7 +759,7 @@
       </div>
 
       <!-- Barra de Busca Rápida -->
-      <div class="shrink-0">
+      <div id="seletor-serv-busca-wrap" class="shrink-0">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
           <input type="text" id="busca-seletor-servico" oninput="renderizarListaSeletorServico()" placeholder="Buscar área ou serviço (ex: grafiato, drywall, corte 45, tomada...)" class="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
@@ -2346,6 +2346,21 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       'Outros Serviços': '✏️'
     };
 
+    const OPCOES_COBRANCA_MODAL = [
+      { value: 'm2', label: 'Por Metro Quadrado (m²)', icone: '📐', badge: 'm²', desc: 'Ideal para pisos, revestimentos, pintura, reboco, contrapiso e forros.' },
+      { value: 'm3', label: 'Por Metro Cúbico (m³)', icone: '📦', badge: 'm³', desc: 'Ideal para concretagem, escavação e serviços medidos por volume.' },
+      { value: 'ml', label: 'Por Metro Linear (ml)', icone: '📏', badge: 'ml', desc: 'Ideal para rodapés, corte 45°, sancas, cortineiros, calhas e vigas.' },
+      { value: 'ponto', label: 'Por Ponto / Instalação', icone: '🔌', badge: 'ponto / un', desc: 'Ideal para tomadas, luminárias, portas, janelas e louças sanitárias.' },
+      { value: 'diaria', label: 'Por Diária', icone: '📅', badge: 'diária', desc: 'Cobrança por dia trabalhado (profissional, ajudante ou equipe).' },
+      { value: 'empreita', label: 'Por Empreita (Valor Fechado)', icone: '💼', badge: 'fechado', desc: 'Valor fechado para o serviço completo, independente da metragem.' }
+    ];
+
+    const OPCOES_MATERIAL_MODAL = [
+      { value: 'Somente Mão de Obra', label: 'Somente Mão de Obra', icone: '👷', badge: 'Só Mão de Obra', desc: 'Orçamento apenas da execução dos serviços, sem incluir lista de compras no PDF.' },
+      { value: 'Mão de Obra + Material', label: 'Mão de Obra + Material', icone: '📦', badge: 'Com Material', desc: 'Você fornece os materiais inclusos no orçamento (com lista automática editável).' },
+      { value: 'Mão de Obra + Lista para o cliente', label: 'Mão de Obra + Lista para o cliente', icone: '📋', badge: 'Guia Pág. 2', desc: 'O cliente compra os insumos — gera Guia de Compras com estimativa na Página 2 do PDF.' }
+    ];
+
     let seletorServicoEstado = { cardId: null, etapa: 'macro', macroAtual: '' };
     let seletorServicoAcoes = [];
     let seletorServicoEmpilhouHistorico = false;
@@ -2361,31 +2376,50 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     function atualizarBotoesSeletorServico(id) {
       const selMacro = document.getElementById(`serv-tipo-${id}`);
       const selSub = document.getElementById(`serv-subtipo-${id}`);
-      if (!selMacro) return;
+      const selCob = document.getElementById(`serv-cobranca-${id}`);
+      const selMat = document.getElementById(`serv-mat-tipo-${id}`);
 
-      const macro = selMacro.value || 'Outros Serviços';
-      const iconeMacro = ICONES_MACRO_SERVICOS[macro] || '🛠️';
-      const lblMacroBtn = document.getElementById(`btn-macro-texto-${id}`);
-      const iconeMacroBtn = document.getElementById(`btn-macro-icone-${id}`);
-      if (iconeMacroBtn) iconeMacroBtn.innerText = iconeMacro;
-      if (lblMacroBtn) {
-        lblMacroBtn.innerText = (macro === 'Outros Serviços') ? 'Outros Serviços (Personalizado)' : macro;
-      }
+      if (selMacro) {
+        const macro = selMacro.value || 'Outros Serviços';
+        const iconeMacro = ICONES_MACRO_SERVICOS[macro] || '🛠️';
+        const lblMacroBtn = document.getElementById(`btn-macro-texto-${id}`);
+        const iconeMacroBtn = document.getElementById(`btn-macro-icone-${id}`);
+        if (iconeMacroBtn) iconeMacroBtn.innerText = iconeMacro;
+        if (lblMacroBtn) {
+          lblMacroBtn.innerText = (macro === 'Outros Serviços') ? 'Outros Serviços (Personalizado)' : macro;
+        }
 
-      if (selSub && macro !== 'Outros Serviços') {
-        const subNome = selSub.value || '';
-        const subObj = buscarSubservicoCatalogo(macro, subNome);
-        const lblSubBtn = document.getElementById(`btn-subtipo-texto-${id}`);
-        const badgeUnBtn = document.getElementById(`btn-subtipo-unidade-${id}`);
-        if (lblSubBtn) lblSubBtn.innerText = subNome || 'Toque para escolher a especificação';
-        if (badgeUnBtn) {
-          if (subObj && subObj.unidade) {
-            badgeUnBtn.innerText = subObj.unidade;
-            badgeUnBtn.classList.remove('hidden');
-          } else {
-            badgeUnBtn.classList.add('hidden');
+        if (selSub && macro !== 'Outros Serviços') {
+          const subNome = selSub.value || '';
+          const subObj = buscarSubservicoCatalogo(macro, subNome);
+          const lblSubBtn = document.getElementById(`btn-subtipo-texto-${id}`);
+          const badgeUnBtn = document.getElementById(`btn-subtipo-unidade-${id}`);
+          if (lblSubBtn) lblSubBtn.innerText = subNome || 'Toque para escolher a especificação';
+          if (badgeUnBtn) {
+            if (subObj && subObj.unidade) {
+              badgeUnBtn.innerText = subObj.unidade;
+              badgeUnBtn.classList.remove('hidden');
+            } else {
+              badgeUnBtn.classList.add('hidden');
+            }
           }
         }
+      }
+
+      if (selCob) {
+        const cobObj = OPCOES_COBRANCA_MODAL.find(c => c.value === selCob.value) || OPCOES_COBRANCA_MODAL[0];
+        const icCob = document.getElementById(`btn-cobranca-icone-${id}`);
+        const txtCob = document.getElementById(`btn-cobranca-texto-${id}`);
+        if (icCob) icCob.innerText = cobObj.icone;
+        if (txtCob) txtCob.innerText = cobObj.label;
+      }
+
+      if (selMat) {
+        const matObj = OPCOES_MATERIAL_MODAL.find(m => m.value === selMat.value) || OPCOES_MATERIAL_MODAL[0];
+        const icMat = document.getElementById(`btn-material-icone-${id}`);
+        const txtMat = document.getElementById(`btn-material-texto-${id}`);
+        if (icMat) icMat.innerText = matObj.icone;
+        if (txtMat) txtMat.innerText = matObj.label;
       }
     }
 
@@ -2394,7 +2428,10 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if (!selMacro) return;
 
       const macroAtual = selMacro.value || LISTA_MACROS_SERVICOS[0];
-      const etapa = (etapaInicial === 'sub' && CATALOGO_SERVICOS_MACRO[macroAtual]) ? 'sub' : 'macro';
+      let etapa = 'macro';
+      if (etapaInicial === 'sub' && CATALOGO_SERVICOS_MACRO[macroAtual]) etapa = 'sub';
+      else if (etapaInicial === 'cobranca') etapa = 'cobranca';
+      else if (etapaInicial === 'material') etapa = 'material';
       seletorServicoEstado = { cardId, etapa, macroAtual };
 
       const modal = document.getElementById('modal-seletor-servico');
@@ -2480,15 +2517,39 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         }
         atualizarBotoesSeletorServico(id);
         fecharModalSeletorServico();
+        return;
+      }
+
+      if (acao.tipo === 'cobranca') {
+        const selCob = document.getElementById(`serv-cobranca-${id}`);
+        if (selCob) {
+          selCob.value = acao.value;
+          alternarCamposCobranca(id);
+        }
+        atualizarBotoesSeletorServico(id);
+        fecharModalSeletorServico();
+        return;
+      }
+
+      if (acao.tipo === 'material') {
+        const selMat = document.getElementById(`serv-mat-tipo-${id}`);
+        if (selMat) {
+          selMat.value = acao.value;
+          alternarCaixaMaterial(id);
+        }
+        atualizarBotoesSeletorServico(id);
+        fecharModalSeletorServico();
       }
     }
 
     function renderizarListaSeletorServico() {
       const container = document.getElementById('lista-seletor-servico');
       const voltarWrap = document.getElementById('seletor-serv-voltar-wrap');
+      const buscaWrap = document.getElementById('seletor-serv-busca-wrap');
       const iconeEl = document.getElementById('seletor-serv-icone');
       const tituloEl = document.getElementById('seletor-serv-titulo');
       const subtituloEl = document.getElementById('seletor-serv-subtitulo');
+      const dicaEl = document.getElementById('seletor-serv-dica');
       const inputBusca = document.getElementById('busca-seletor-servico');
       const btnLimpar = document.getElementById('btn-limpar-busca-seletor');
       if (!container) return;
@@ -2501,6 +2562,73 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       const macroCardAtual = document.getElementById(`serv-tipo-${id}`)?.value || '';
       const subCardAtual = document.getElementById(`serv-subtipo-${id}`)?.value || '';
       seletorServicoAcoes = [];
+
+      // ETAPA 3: TIPO DE COBRANÇA
+      if (seletorServicoEstado.etapa === 'cobranca') {
+        if (voltarWrap) voltarWrap.classList.add('hidden');
+        if (buscaWrap) buscaWrap.classList.add('hidden');
+        if (iconeEl) iconeEl.innerText = '📐';
+        if (tituloEl) tituloEl.innerText = 'Tipo de Cobrança';
+        if (subtituloEl) subtituloEl.innerText = 'Escolha como este serviço será medido e cobrado no orçamento.';
+        if (dicaEl) dicaEl.innerHTML = '<span>💡</span> <span>Os campos de quantidade e valor unitário se ajustam automaticamente à unidade escolhida.</span>';
+
+        const cobAtual = document.getElementById(`serv-cobranca-${id}`)?.value || 'm2';
+        container.innerHTML = OPCOES_COBRANCA_MODAL.map(op => {
+          const idx = seletorServicoAcoes.push({ tipo: 'cobranca', value: op.value }) - 1;
+          const selecionado = (cobAtual === op.value);
+          return `
+            <button type="button" onclick="executarAcaoSeletorServico(${idx})" class="w-full text-left p-3.5 rounded-xl border ${selecionado ? 'border-2 border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'} transition flex items-start gap-3 cursor-pointer">
+              <span class="w-10 h-10 rounded-xl ${selecionado ? 'bg-blue-600 text-white' : 'bg-blue-50 text-slate-800'} text-xl flex items-center justify-center shrink-0 shadow-2xs">${op.icone}</span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-extrabold text-xs sm:text-sm ${selecionado ? 'text-blue-900' : 'text-slate-800'} leading-snug">${escaparHtmlSeletor(op.label)}</p>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md whitespace-nowrap">${escaparHtmlSeletor(op.badge)}</span>
+                    ${selecionado ? '<span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>' : ''}
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-snug">${escaparHtmlSeletor(op.desc)}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
+      // ETAPA 4: FORNECIMENTO DE MATERIAL
+      if (seletorServicoEstado.etapa === 'material') {
+        if (voltarWrap) voltarWrap.classList.add('hidden');
+        if (buscaWrap) buscaWrap.classList.add('hidden');
+        if (iconeEl) iconeEl.innerText = '📦';
+        if (tituloEl) tituloEl.innerText = 'Fornecimento de Material';
+        if (subtituloEl) subtituloEl.innerText = 'Defina quem será responsável pelos materiais deste serviço.';
+        if (dicaEl) dicaEl.innerHTML = '<span>✨</span> <span>Escolhendo lista de materiais, o app calcula os insumos automaticamente com base na metragem.</span>';
+
+        const matAtual = document.getElementById(`serv-mat-tipo-${id}`)?.value || 'Somente Mão de Obra';
+        container.innerHTML = OPCOES_MATERIAL_MODAL.map(op => {
+          const idx = seletorServicoAcoes.push({ tipo: 'material', value: op.value }) - 1;
+          const selecionado = (matAtual === op.value);
+          return `
+            <button type="button" onclick="executarAcaoSeletorServico(${idx})" class="w-full text-left p-3.5 rounded-xl border ${selecionado ? 'border-2 border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'} transition flex items-start gap-3 cursor-pointer">
+              <span class="w-10 h-10 rounded-xl ${selecionado ? 'bg-blue-600 text-white' : 'bg-blue-50 text-slate-800'} text-xl flex items-center justify-center shrink-0 shadow-2xs">${op.icone}</span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-extrabold text-xs sm:text-sm ${selecionado ? 'text-blue-900' : 'text-slate-800'} leading-snug">${escaparHtmlSeletor(op.label)}</p>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md whitespace-nowrap">${escaparHtmlSeletor(op.badge)}</span>
+                    ${selecionado ? '<span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>' : ''}
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-snug">${escaparHtmlSeletor(op.desc)}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (buscaWrap) buscaWrap.classList.remove('hidden');
+      if (dicaEl) dicaEl.innerHTML = '<span>✨</span> <span>Ao escolher a especificação, a descrição técnica e os materiais são ajustados automaticamente.</span>';
 
       // ETAPA 1: ESCOLHA DE ESPECIALIDADE / ÁREA (com busca global inteligente por sub-serviços!)
       if (seletorServicoEstado.etapa === 'macro') {
@@ -2763,8 +2891,28 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           <p class="text-[10px] text-blue-700 italic">Este texto aparecerá no PDF no lugar de "Outros Serviços".</p>
         </div>
       </div>
-      <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de Cobrança</label><select id="serv-cobranca-${id}" onchange="alternarCamposCobranca(${id})" class="w-full border rounded-xl p-2.5 text-sm bg-white font-medium text-blue-900"><option value="m2">Por Metro Quadrado (m²)</option><option value="m3">Por Metro Cúbico (m³)</option><option value="ml">Por Metro Linear (ml)</option><option value="ponto">Por Ponto / Instalação</option><option value="diaria">Por Diária</option><option value="empreita">Por Empreita (Valor Fechado)</option></select></div>
-      <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fornecimento de Material</label><select id="serv-mat-tipo-${id}" onchange="alternarCaixaMaterial(${id})" class="w-full border rounded-xl p-2.5 text-sm bg-white"><option value="Somente Mão de Obra">Somente Mão de Obra</option><option value="Mão de Obra + Material">Mão de Obra + Material</option><option value="Mão de Obra + Lista para o cliente">Mão de Obra + Lista para o cliente</option></select></div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de Cobrança</label>
+        <select id="serv-cobranca-${id}" onchange="alternarCamposCobranca(${id})" class="hidden"><option value="m2">Por Metro Quadrado (m²)</option><option value="m3">Por Metro Cúbico (m³)</option><option value="ml">Por Metro Linear (ml)</option><option value="ponto">Por Ponto / Instalação</option><option value="diaria">Por Diária</option><option value="empreita">Por Empreita (Valor Fechado)</option></select>
+        <button type="button" id="btn-seletor-cobranca-${id}" onclick="abrirModalSeletorServico(${id}, 'cobranca')" class="w-full flex items-center justify-between gap-2 border border-slate-300 hover:border-blue-400 active:bg-blue-50 rounded-xl px-3 py-2.5 text-left text-sm bg-white font-semibold text-blue-900 shadow-2xs transition cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <span id="btn-cobranca-icone-${id}" class="text-base leading-none shrink-0">📐</span>
+            <span id="btn-cobranca-texto-${id}" class="leading-snug break-words">Por Metro Quadrado (m²)</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Fornecimento de Material</label>
+        <select id="serv-mat-tipo-${id}" onchange="alternarCaixaMaterial(${id})" class="hidden"><option value="Somente Mão de Obra">Somente Mão de Obra</option><option value="Mão de Obra + Material">Mão de Obra + Material</option><option value="Mão de Obra + Lista para o cliente">Mão de Obra + Lista para o cliente</option></select>
+        <button type="button" id="btn-seletor-material-${id}" onclick="abrirModalSeletorServico(${id}, 'material')" class="w-full flex items-center justify-between gap-2 border border-slate-300 hover:border-blue-400 active:bg-blue-50 rounded-xl px-3 py-2.5 text-left text-sm bg-white font-semibold text-slate-800 shadow-2xs transition cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <span id="btn-material-icone-${id}" class="text-base leading-none shrink-0">👷</span>
+            <span id="btn-material-texto-${id}" class="leading-snug break-words">Somente Mão de Obra</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0"></i>
+        </button>
+      </div>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 bg-white p-3 rounded-xl border border-slate-200">
       <div><label id="lbl-qtd-${id}" class="block text-xs font-semibold text-slate-600 mb-1">Metragem Total (m²)</label><input type="number" id="serv-qtd-${id}" oninput="calcularTotalGeral(); aoDigitarQtdServico(${id});" inputmode="decimal" class="w-full border rounded-lg p-2 text-sm bg-slate-50" placeholder="Ex: 50"></div>
@@ -2807,6 +2955,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       else if(tipo==='diaria') { lQ.innerText="Qtd. de Diárias"; lV.innerText="Valor Diária (R$)"; inputVal.value=perfil.diaria||''; }
       else if(tipo==='empreita') { lQ.innerText="Qtd (Geralmente 1)"; lV.innerText="Valor Empreita (R$)"; if(!document.getElementById(`serv-qtd-${id}`).value) document.getElementById(`serv-qtd-${id}`).value = 1; inputVal.value=''; }
       calcularTotalGeral();
+      atualizarBotoesSeletorServico(id);
       atualizarAparenciaBotaoSugerirMateriais(id);
     }
     function alternarCampoTipoServico(id, focar = true, subPreSelecionado = '', ajustarCobranca = true) {
@@ -2926,6 +3075,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       } else {
         bM.classList.add('hidden');
       }
+      atualizarBotoesSeletorServico(id);
       atualizarAparenciaBotaoSugerirMateriais(id);
     }
 
