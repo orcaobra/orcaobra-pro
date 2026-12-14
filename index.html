@@ -737,6 +737,54 @@
   </div>
 
   <!-- ============================================================== -->
+  <!-- MODAL: SELETOR VISUAL DE ESPECIALIDADE / ÁREA E ESPECIFICAÇÃO -->
+  <!-- ============================================================== -->
+  <div id="modal-seletor-servico" onclick="if(event.target === this) fecharModalSeletorServico()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-3 shadow-2xl max-h-[92vh] flex flex-col">
+      <!-- Cabeçalho -->
+      <div class="flex justify-between items-start gap-2 border-b pb-3 shrink-0">
+        <div class="space-y-1 min-w-0 flex-1">
+          <div id="seletor-serv-voltar-wrap" class="hidden mb-1">
+            <button type="button" onclick="voltarParaMacrosNoModal()" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+              <i class="fa-solid fa-arrow-left text-[10px]"></i> Trocar Especialidade / Área
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="seletor-serv-icone" class="text-xl shrink-0">🛠️</span>
+            <h3 id="seletor-serv-titulo" class="font-extrabold text-base sm:text-lg text-slate-800 leading-tight">Escolha a Especialidade / Área</h3>
+          </div>
+          <p id="seletor-serv-subtitulo" class="text-xs text-slate-500 leading-snug">Toque na área do trabalho para ver todas as especificações com descrição e materiais prontos.</p>
+        </div>
+        <button type="button" onclick="fecharModalSeletorServico()" class="text-slate-400 hover:text-slate-600 p-1 shrink-0 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <!-- Barra de Busca Rápida -->
+      <div class="shrink-0">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="busca-seletor-servico" oninput="renderizarListaSeletorServico()" placeholder="Buscar área ou serviço (ex: grafiato, drywall, corte 45, tomada...)" class="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+          <button type="button" id="btn-limpar-busca-seletor" onclick="limparBuscaSeletorServico()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+            <i class="fa-solid fa-circle-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista de Opções com Rolagem Interna -->
+      <div id="lista-seletor-servico" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[240px]">
+        <!-- Preenchido via JavaScript -->
+      </div>
+
+      <!-- Rodapé -->
+      <div class="border-t pt-2.5 flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] text-slate-500 shrink-0">
+        <p id="seletor-serv-dica" class="flex items-center gap-1.5 text-center sm:text-left">
+          <span>✨</span> <span>Ao escolher a especificação, a descrição técnica e os materiais são ajustados automaticamente.</span>
+        </p>
+        <button type="button" onclick="fecharModalSeletorServico()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
   <!-- MODAL: CENTRAL DE MENSAGENS WHATSAPP INTELIGENTE -->
   <!-- ============================================================== -->
   <div id="modal-central-mensagens" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
@@ -2174,7 +2222,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     window.atualizarTransacoesNuvem = function(dados) { transacoes = dados; if(!document.getElementById('aba-financeiro').classList.contains('hidden')) atualizarDashboardFinanceiro(); };
 
     history.replaceState({ aba: 'novo' }, '', '#novo');
-    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
+    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
 
     let servicosContador = 0; let orcamentoEditandoId = null;
 
@@ -2285,6 +2333,342 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       });
     }
 
+    const ICONES_MACRO_SERVICOS = {
+      'Alvenaria, Reboco e Contrapiso': '🧱',
+      'Estrutura, Fundação e Concreto': '🏗️',
+      'Pisos e Revestimentos (Azulejista)': '📐',
+      'Pintura': '🎨',
+      'Gesso / Drywall': '📏',
+      'Elétrica': '⚡',
+      'Hidráulica e Impermeabilização': '💧',
+      'Telhado e Estrutura Metálica': '🏠',
+      'Acabamento Geral e Reformas': '🛠️',
+      'Outros Serviços': '✏️'
+    };
+
+    let seletorServicoEstado = { cardId: null, etapa: 'macro', macroAtual: '' };
+    let seletorServicoAcoes = [];
+    let seletorServicoEmpilhouHistorico = false;
+
+    function escaparHtmlSeletor(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function atualizarBotoesSeletorServico(id) {
+      const selMacro = document.getElementById(`serv-tipo-${id}`);
+      const selSub = document.getElementById(`serv-subtipo-${id}`);
+      if (!selMacro) return;
+
+      const macro = selMacro.value || 'Outros Serviços';
+      const iconeMacro = ICONES_MACRO_SERVICOS[macro] || '🛠️';
+      const lblMacroBtn = document.getElementById(`btn-macro-texto-${id}`);
+      const iconeMacroBtn = document.getElementById(`btn-macro-icone-${id}`);
+      if (iconeMacroBtn) iconeMacroBtn.innerText = iconeMacro;
+      if (lblMacroBtn) {
+        lblMacroBtn.innerText = (macro === 'Outros Serviços') ? 'Outros Serviços (Personalizado)' : macro;
+      }
+
+      if (selSub && macro !== 'Outros Serviços') {
+        const subNome = selSub.value || '';
+        const subObj = buscarSubservicoCatalogo(macro, subNome);
+        const lblSubBtn = document.getElementById(`btn-subtipo-texto-${id}`);
+        const badgeUnBtn = document.getElementById(`btn-subtipo-unidade-${id}`);
+        if (lblSubBtn) lblSubBtn.innerText = subNome || 'Toque para escolher a especificação';
+        if (badgeUnBtn) {
+          if (subObj && subObj.unidade) {
+            badgeUnBtn.innerText = subObj.unidade;
+            badgeUnBtn.classList.remove('hidden');
+          } else {
+            badgeUnBtn.classList.add('hidden');
+          }
+        }
+      }
+    }
+
+    function abrirModalSeletorServico(cardId, etapaInicial = 'macro') {
+      const selMacro = document.getElementById(`serv-tipo-${cardId}`);
+      if (!selMacro) return;
+
+      const macroAtual = selMacro.value || LISTA_MACROS_SERVICOS[0];
+      const etapa = (etapaInicial === 'sub' && CATALOGO_SERVICOS_MACRO[macroAtual]) ? 'sub' : 'macro';
+      seletorServicoEstado = { cardId, etapa, macroAtual };
+
+      const modal = document.getElementById('modal-seletor-servico');
+      if (!modal) return;
+      if (!seletorServicoEmpilhouHistorico) {
+        seletorServicoEmpilhouHistorico = true;
+        history.pushState({ modal: 'seletor-servico' }, '', '#seletor-servico');
+      }
+      const inputBusca = document.getElementById('busca-seletor-servico');
+      if (inputBusca) inputBusca.value = '';
+      modal.classList.remove('hidden');
+      renderizarListaSeletorServico();
+    }
+
+    function fecharModalSeletorServico(semHistorico = false) {
+      const modal = document.getElementById('modal-seletor-servico');
+      if (modal) modal.classList.add('hidden');
+      if (seletorServicoEmpilhouHistorico) {
+        seletorServicoEmpilhouHistorico = false;
+        if (!semHistorico && location.hash === '#seletor-servico') {
+          history.back();
+        }
+      }
+    }
+
+    function voltarParaMacrosNoModal() {
+      seletorServicoEstado.etapa = 'macro';
+      const inputBusca = document.getElementById('busca-seletor-servico');
+      if (inputBusca) inputBusca.value = '';
+      renderizarListaSeletorServico();
+    }
+
+    function limparBuscaSeletorServico() {
+      const inputBusca = document.getElementById('busca-seletor-servico');
+      if (inputBusca) {
+        inputBusca.value = '';
+        inputBusca.focus();
+      }
+      renderizarListaSeletorServico();
+    }
+
+    function executarAcaoSeletorServico(idx) {
+      const acao = seletorServicoAcoes[idx];
+      const id = seletorServicoEstado.cardId;
+      if (!acao || !id) return;
+
+      const selMacro = document.getElementById(`serv-tipo-${id}`);
+      const selSub = document.getElementById(`serv-subtipo-${id}`);
+      if (!selMacro) return;
+
+      if (acao.tipo === 'macro') {
+        if (acao.macro === 'Outros Serviços') {
+          selMacro.value = 'Outros Serviços';
+          alternarCampoTipoServico(id, true);
+          atualizarBotoesSeletorServico(id);
+          fecharModalSeletorServico();
+          return;
+        }
+        // Seleciona a área macro (sem resetar sub-serviço se já estava na mesma área) e avança automaticamente para a etapa de especificações!
+        if (selMacro.value !== acao.macro) {
+          selMacro.value = acao.macro;
+          alternarCampoTipoServico(id, false);
+        }
+        atualizarBotoesSeletorServico(id);
+        seletorServicoEstado.macroAtual = acao.macro;
+        seletorServicoEstado.etapa = 'sub';
+        const inputBusca = document.getElementById('busca-seletor-servico');
+        if (inputBusca) inputBusca.value = '';
+        renderizarListaSeletorServico();
+        const listaEl = document.getElementById('lista-seletor-servico');
+        if (listaEl) listaEl.scrollTop = 0;
+        return;
+      }
+
+      if (acao.tipo === 'sub') {
+        if (selMacro.value !== acao.macro) {
+          selMacro.value = acao.macro;
+          alternarCampoTipoServico(id, false, acao.subtipo, true);
+          marcarOnboardingSubservicosVisto();
+        } else if (selSub) {
+          selSub.value = acao.subtipo;
+          alternarSubservico(id);
+        }
+        atualizarBotoesSeletorServico(id);
+        fecharModalSeletorServico();
+      }
+    }
+
+    function renderizarListaSeletorServico() {
+      const container = document.getElementById('lista-seletor-servico');
+      const voltarWrap = document.getElementById('seletor-serv-voltar-wrap');
+      const iconeEl = document.getElementById('seletor-serv-icone');
+      const tituloEl = document.getElementById('seletor-serv-titulo');
+      const subtituloEl = document.getElementById('seletor-serv-subtitulo');
+      const inputBusca = document.getElementById('busca-seletor-servico');
+      const btnLimpar = document.getElementById('btn-limpar-busca-seletor');
+      if (!container) return;
+
+      const termo = (inputBusca?.value || '').trim();
+      const termoLower = termo.toLowerCase();
+      if (btnLimpar) btnLimpar.classList.toggle('hidden', termo.length === 0);
+
+      const id = seletorServicoEstado.cardId;
+      const macroCardAtual = document.getElementById(`serv-tipo-${id}`)?.value || '';
+      const subCardAtual = document.getElementById(`serv-subtipo-${id}`)?.value || '';
+      seletorServicoAcoes = [];
+
+      // ETAPA 1: ESCOLHA DE ESPECIALIDADE / ÁREA (com busca global inteligente por sub-serviços!)
+      if (seletorServicoEstado.etapa === 'macro') {
+        if (voltarWrap) voltarWrap.classList.add('hidden');
+        if (iconeEl) iconeEl.innerText = '🛠️';
+        if (tituloEl) tituloEl.innerText = 'Escolha a Especialidade / Área';
+        if (subtituloEl) subtituloEl.innerText = 'Toque na área para abrir as especificações, ou digite abaixo para buscar direto um serviço.';
+        if (inputBusca) inputBusca.placeholder = 'Buscar área ou serviço (ex: grafiato, drywall, corte 45, tomada...)';
+
+        let html = '';
+
+        // Se o usuário digitou algo na busca, busca tanto áreas quanto sub-serviços específicos em todas as áreas!
+        if (termoLower) {
+          const subsEncontrados = [];
+          LISTA_MACROS_SERVICOS.forEach(macro => {
+            (CATALOGO_SERVICOS_MACRO[macro] || []).forEach(sub => {
+              const texto = `${macro} ${sub.nome} ${sub.desc || ''}`.toLowerCase();
+              if (texto.includes(termoLower)) {
+                subsEncontrados.push({ macro, sub });
+              }
+            });
+          });
+
+          if (subsEncontrados.length > 0) {
+            html += `<p class="text-[11px] font-bold uppercase tracking-wide text-slate-400 px-1 pt-0.5">Serviços encontrados (${subsEncontrados.length})</p>`;
+            html += subsEncontrados.map(({ macro, sub }) => {
+              const idx = seletorServicoAcoes.push({ tipo: 'sub', macro, subtipo: sub.nome }) - 1;
+              const selecionado = (macroCardAtual === macro && subCardAtual === sub.nome);
+              const ic = ICONES_MACRO_SERVICOS[macro] || '🛠️';
+              return `
+                <button type="button" onclick="executarAcaoSeletorServico(${idx})" class="w-full text-left p-3 rounded-xl border ${selecionado ? 'border-2 border-blue-600 bg-blue-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'} transition flex items-start justify-between gap-2.5 cursor-pointer">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${ic} ${escaparHtmlSeletor(macro.split('(')[0].trim())}</span>
+                      <span class="text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md">${escaparHtmlSeletor(sub.unidade)}</span>
+                      ${selecionado ? '<span class="text-[10px] font-extrabold bg-blue-600 text-white px-2 py-0.5 rounded-md">Selecionado ✓</span>' : ''}
+                    </div>
+                    <p class="font-bold text-xs sm:text-sm text-slate-800 leading-snug">${escaparHtmlSeletor(sub.nome)}</p>
+                    <p class="text-[11px] text-slate-500 leading-snug line-clamp-2">${escaparHtmlSeletor(sub.desc)}</p>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-slate-300 text-xs mt-2 shrink-0"></i>
+                </button>
+              `;
+            }).join('');
+          } else {
+            html = `
+              <div class="text-center py-8 px-4 space-y-2">
+                <p class="text-2xl">🔍</p>
+                <p class="text-sm font-bold text-slate-700">Nenhum serviço encontrado para "${escaparHtmlSeletor(termo)}"</p>
+                <p class="text-xs text-slate-500">Você pode limpar a busca ou escolher "Outros Serviços (Personalizado)" abaixo.</p>
+              </div>
+            `;
+            const idxOut = seletorServicoAcoes.push({ tipo: 'macro', macro: 'Outros Serviços' }) - 1;
+            html += `
+              <button type="button" onclick="executarAcaoSeletorServico(${idxOut})" class="w-full text-left p-3 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 transition flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-xl bg-blue-100 text-lg flex items-center justify-center shrink-0">✏️</span>
+                  <div class="min-w-0">
+                    <p class="font-bold text-sm text-blue-900">Outros Serviços (Personalizado)</p>
+                    <p class="text-[11px] text-blue-700">Digite livremente o nome do serviço que deseja orçar</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-blue-400 text-xs shrink-0"></i>
+              </button>
+            `;
+          }
+          container.innerHTML = html;
+          return;
+        }
+
+        // Lista padrão das 9 Áreas Macro + Outros Serviços
+        html += LISTA_MACROS_SERVICOS.map(macro => {
+          const listaSubs = CATALOGO_SERVICOS_MACRO[macro] || [];
+          const idx = seletorServicoAcoes.push({ tipo: 'macro', macro }) - 1;
+          const selecionado = (macroCardAtual === macro);
+          const ic = ICONES_MACRO_SERVICOS[macro] || '🛠️';
+          const preview = listaSubs.slice(0, 3).map(s => s.nome.split('(')[0].trim()).join(' • ');
+          return `
+            <button type="button" onclick="executarAcaoSeletorServico(${idx})" class="w-full text-left p-3 rounded-xl border ${selecionado ? 'border-2 border-blue-600 bg-blue-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'} transition flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="w-10 h-10 rounded-xl ${selecionado ? 'bg-blue-600 text-white' : 'bg-blue-50 text-slate-800'} text-xl flex items-center justify-center shrink-0 shadow-2xs">${ic}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="font-extrabold text-xs sm:text-sm text-slate-800 leading-snug">${escaparHtmlSeletor(macro)}</p>
+                    ${selecionado ? '<span class="text-[10px] font-extrabold bg-blue-600 text-white px-2 py-0.5 rounded-full">Atual ✓</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${escaparHtmlSeletor(preview)}...</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-lg">${listaSubs.length} opções</span>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Card de Outros Serviços (Personalizado)
+        const idxOutros = seletorServicoAcoes.push({ tipo: 'macro', macro: 'Outros Serviços' }) - 1;
+        const outrosSel = (macroCardAtual === 'Outros Serviços');
+        html += `
+          <button type="button" onclick="executarAcaoSeletorServico(${idxOutros})" class="w-full text-left p-3 rounded-xl border ${outrosSel ? 'border-2 border-blue-600 bg-blue-50/70' : 'border-dashed border-slate-300 bg-slate-50 hover:border-blue-300 hover:bg-blue-50/40'} transition flex items-center justify-between gap-3 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span class="w-10 h-10 rounded-xl bg-amber-100 text-lg flex items-center justify-center shrink-0">✏️</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="font-extrabold text-xs sm:text-sm text-slate-800">Outros Serviços (Personalizado)</p>
+                  ${outrosSel ? '<span class="text-[10px] font-extrabold bg-blue-600 text-white px-2 py-0.5 rounded-full">Atual ✓</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Digite qualquer serviço fora da lista (ex: piscina, ar-condicionado...)</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0"></i>
+          </button>
+        `;
+
+        container.innerHTML = html;
+        return;
+      }
+
+      // ETAPA 2: ESCOLHA DA ESPECIFICAÇÃO / SUB-SERVIÇO DA ÁREA SELECIONADA
+      const macro = seletorServicoEstado.macroAtual || macroCardAtual || LISTA_MACROS_SERVICOS[0];
+      const listaSubs = CATALOGO_SERVICOS_MACRO[macro] || [];
+      const icMacro = ICONES_MACRO_SERVICOS[macro] || '🛠️';
+      const macroCurta = macro.split('(')[0].trim();
+
+      if (voltarWrap) voltarWrap.classList.remove('hidden');
+      if (iconeEl) iconeEl.innerText = icMacro;
+      if (tituloEl) tituloEl.innerText = `Especificação — ${macroCurta}`;
+      if (subtituloEl) subtituloEl.innerText = `Escolha o trabalho exato (${listaSubs.length} opções disponíveis com descrição e materiais prontos).`;
+      if (inputBusca) inputBusca.placeholder = `Filtrar dentro de ${macroCurta}...`;
+
+      const filtrados = listaSubs.filter(sub => {
+        if (!termoLower) return true;
+        return (`${sub.nome} ${sub.desc || ''} ${sub.unidade || ''}`).toLowerCase().includes(termoLower);
+      });
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 space-y-2">
+            <p class="text-2xl">🔍</p>
+            <p class="text-sm font-bold text-slate-700">Nenhuma especificação encontrada em ${escaparHtmlSeletor(macroCurta)}</p>
+            <button type="button" onclick="voltarParaMacrosNoModal()" class="mt-1 inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+              Buscar em todas as áreas
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtrados.map(sub => {
+        const idx = seletorServicoAcoes.push({ tipo: 'sub', macro, subtipo: sub.nome }) - 1;
+        const selecionado = (macroCardAtual === macro && subCardAtual === sub.nome);
+        return `
+          <button type="button" onclick="executarAcaoSeletorServico(${idx})" class="w-full text-left p-3.5 rounded-xl border ${selecionado ? 'border-2 border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'} transition space-y-1.5 cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-extrabold text-xs sm:text-sm ${selecionado ? 'text-blue-900' : 'text-slate-800'} leading-snug">${escaparHtmlSeletor(sub.nome)}</p>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md whitespace-nowrap">${escaparHtmlSeletor(sub.unidade)}</span>
+                ${selecionado ? '<span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>' : ''}
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">${escaparHtmlSeletor(sub.desc)}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
     function gerarOptionsMacrosHTML() {
       return LISTA_MACROS_SERVICOS.map(m => `<option value="${m}">${m}</option>`).join('') +
         `<option value="Outros Serviços">Outros Serviços (Personalizado)</option>`;
@@ -2300,6 +2684,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if (!lista || lista.length === 0) {
         boxSub.classList.add('hidden');
         selSub.innerHTML = '';
+        atualizarBotoesSeletorServico(id);
         return null;
       }
 
@@ -2314,6 +2699,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       } else {
         selSub.value = lista[0].nome;
       }
+      atualizarBotoesSeletorServico(id);
       return buscarSubservicoCatalogo(macro, selSub.value);
     }
 
@@ -2346,7 +2732,14 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">1. Especialidade / Área</label>
-        <select id="serv-tipo-${id}" onchange="alternarCampoTipoServico(${id})" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm bg-white font-medium text-slate-800">${gerarOptionsMacrosHTML()}</select>
+        <select id="serv-tipo-${id}" onchange="alternarCampoTipoServico(${id})" class="hidden">${gerarOptionsMacrosHTML()}</select>
+        <button type="button" id="btn-seletor-macro-${id}" onclick="abrirModalSeletorServico(${id}, 'macro')" class="w-full flex items-center justify-between gap-2 border border-slate-300 hover:border-blue-400 active:bg-blue-50 rounded-xl px-3 py-2.5 text-left text-sm bg-white font-semibold text-slate-800 shadow-2xs transition cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <span id="btn-macro-icone-${id}" class="text-base leading-none shrink-0">${ICONES_MACRO_SERVICOS[macroInicial] || '🛠️'}</span>
+            <span id="btn-macro-texto-${id}" class="leading-snug break-words">${macroInicial}</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0"></i>
+        </button>
         <div id="box-subservico-${id}" class="mt-2 bg-blue-50/90 border-2 border-blue-300 rounded-xl p-2.5 space-y-1.5 ${mostrarGuia ? 'ring-2 ring-blue-400' : ''}">
           <div class="flex items-center justify-between gap-1 flex-wrap">
             <label class="text-[11px] font-extrabold text-blue-900 flex items-center gap-1">
@@ -2354,7 +2747,14 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             </label>
             <span class="badge-novo-subservico ${mostrarGuia ? '' : 'hidden'} text-[9px] font-black uppercase bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full shadow-2xs animate-pulse">Toque p/ abrir opções</span>
           </div>
-          <select id="serv-subtipo-${id}" onchange="alternarSubservico(${id})" class="w-full border border-blue-300 rounded-lg p-2 text-xs sm:text-sm bg-white font-semibold text-blue-950 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+          <select id="serv-subtipo-${id}" onchange="alternarSubservico(${id})" class="hidden"></select>
+          <button type="button" id="btn-seletor-subtipo-${id}" onclick="abrirModalSeletorServico(${id}, 'sub')" class="w-full flex items-center justify-between gap-2 border border-blue-300 hover:border-blue-500 active:bg-blue-100/60 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm bg-white font-bold text-blue-950 shadow-2xs transition cursor-pointer">
+            <span class="min-w-0 flex-1 space-y-0.5">
+              <span id="btn-subtipo-texto-${id}" class="block leading-snug break-words">${subInicial.nome}</span>
+              <span id="btn-subtipo-unidade-${id}" class="inline-block text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded">${subInicial.unidade}</span>
+            </span>
+            <i class="fa-solid fa-chevron-down text-blue-600 text-xs shrink-0"></i>
+          </button>
           <p class="text-[10px] text-blue-700 leading-tight">Define automaticamente a descrição técnica e a lista de materiais deste serviço.</p>
         </div>
         <div id="box-tipo-custom-${id}" class="hidden mt-2 bg-blue-50 border-2 border-blue-300 rounded-xl p-3 space-y-1">
@@ -2436,6 +2836,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           }
         }
       }
+      atualizarBotoesSeletorServico(id);
       atualizarAparenciaBotaoSugerirMateriais(id);
     }
 
@@ -2445,6 +2846,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       const subObj = buscarSubservicoCatalogo(macro, subNome);
       // Usuário entendeu e interagiu com os sub-serviços: encerra a dica de primeira vez!
       marcarOnboardingSubservicosVisto();
+      atualizarBotoesSeletorServico(id);
       aplicarDadosSubservico(id, subObj, true);
     }
 
@@ -5133,7 +5535,7 @@ window.criarOrcamentoParaClienteAtual = function() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   setTimeout(() => {
-    const primeiroServico = document.querySelector('[id^="serv-tipo-"]');
+    const primeiroServico = document.querySelector('[id^="btn-seletor-macro-"]') || document.querySelector('[id^="serv-tipo-"]');
     if (primeiroServico) primeiroServico.focus();
   }, 400);
 };
