@@ -71,9 +71,9 @@
 
   <!-- BANNER DE BLOQUEIO DA ASSINATURA -->
   <div id="banner-assinatura-bloqueada" class="bg-red-600 text-white text-xs font-bold py-3 px-4 shadow-md hidden text-center space-y-2">
-    <p><i class="fa-solid fa-lock"></i> Seus 30 dias de acesso expiraram! Renove sua assinatura para continuar utilizando o aplicativo.</p>
+    <p><i class="fa-solid fa-lock"></i> Seu período de acesso expirou! Renove sua assinatura para continuar utilizando o aplicativo.</p>
     <a id="link-renovar-banner" href="https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO" target="_blank" class="inline-block bg-amber-400 text-slate-950 px-4 py-2 rounded-lg font-extrabold hover:bg-amber-300 shadow transition uppercase">
-      <i class="fa-solid fa-credit-card"></i> Renovar Assinatura (R$ 19,90/mês)
+      <i class="fa-solid fa-credit-card"></i> Renovar Assinatura
     </a>
   </div>
 
@@ -82,7 +82,7 @@
     <div class="text-center space-y-1">
       <i class="fa-solid fa-calculator text-blue-800 text-4xl"></i>
       <h2 class="text-xl font-extrabold text-slate-800">Acesse o OrçaObra Pro</h2>
-      <p class="text-xs text-slate-500">Ative sua conta para ter 30 dias de acesso completo!</p>
+      <p class="text-xs text-slate-500">Entre ou crie sua conta para liberar seu acesso completo!</p>
             <button id="btn-instalar-login" onclick="instalarAppLogin()" class="hidden mt-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-sm shadow transition inline-flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> Instalar App</button>
     </div>
     <div class="flex border-b text-sm font-bold">
@@ -98,7 +98,7 @@
       <div><label class="block font-semibold mb-1 text-slate-600">Seu Nome / Empresa</label><input type="text" id="auth-nome-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
       <div><label class="block font-semibold mb-1 text-slate-600">E-mail</label><input type="email" id="auth-email-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
       <div><label class="block font-semibold mb-1 text-slate-600">Senha (Mín. 6)</label><input type="password" id="auth-senha-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
-      <button onclick="executarCadastro()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm">Criar Conta e Ativar 30 Dias</button>
+      <button onclick="executarCadastro()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm">Criar Conta e Acessar</button>
     </div>
   </div>
 
@@ -846,10 +846,139 @@
     window.db = db; window.doc = doc; window.setDoc = setDoc; window.getDoc = getDoc; window.collection = collection; window.addDoc = addDoc; window.updateDoc = updateDoc; window.deleteDoc = deleteDoc; window.query = query; window.where = where; window.getDocs = getDocs; window.onSnapshot = onSnapshot;
 
     let usuarioAtual = null;
+    let cadastroEmAndamento = false;
+    let unsubscribeAssinatura = null;
+
+    function parseDataExpiracaoSegura(valor) {
+      if (!valor) return null;
+      if (typeof valor.toDate === 'function') {
+        const dt = valor.toDate();
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      if (valor instanceof Date) {
+        return isNaN(valor.getTime()) ? null : valor;
+      }
+      const str = String(valor).trim();
+      if (!str) return null;
+      const matchBr = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (matchBr) {
+        const dtBr = new Date(parseInt(matchBr[3], 10), parseInt(matchBr[2], 10) - 1, parseInt(matchBr[1], 10), 23, 59, 59, 999);
+        return isNaN(dtBr.getTime()) ? null : dtBr;
+      }
+      const dt = new Date(str);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function aplicarStatusAssinaturaUI(dataExp, emailDoCliente) {
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const dataExpFim = new Date(dataExp.getTime());
+      dataExpFim.setHours(23, 59, 59, 999);
+      const dataExpDia = new Date(dataExp.getTime());
+      dataExpDia.setHours(0, 0, 0, 0);
+      const dataFmt = dataExpDia.toLocaleDateString('pt-BR');
+
+      const badge = document.getElementById('user-status-badge');
+      const perfilDias = document.getElementById('perfil-dias-restantes');
+      const banner = document.getElementById('banner-assinatura-bloqueada');
+      const appMain = document.getElementById('app-main-content');
+
+      if (hoje <= dataExpFim) {
+        const diasRestantes = Math.round((dataExpDia.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+        if (diasRestantes >= 1) {
+          const rotuloDias = diasRestantes === 1 ? '1 dia' : `${diasRestantes} dias`;
+          const rotuloRest = diasRestantes === 1 ? '1 dia restante' : `${diasRestantes} dias restantes`;
+          if (badge) badge.innerText = `Acesso Ativo (${rotuloDias})`;
+          if (perfilDias) perfilDias.innerText = `${rotuloRest} (até ${dataFmt})`;
+        } else {
+          if (badge) badge.innerText = `Acesso Ativo (Último dia)`;
+          if (perfilDias) perfilDias.innerText = `Válido até hoje (${dataFmt})`;
+        }
+        if (banner) banner.classList.add('hidden');
+        if (appMain) appMain.classList.remove('hidden');
+      } else {
+        if (badge) badge.innerText = "Acesso Expirado";
+        if (perfilDias) perfilDias.innerText = `Licença Expirada (${dataFmt})`;
+        if (banner) banner.classList.remove('hidden');
+        if (appMain) appMain.classList.add('hidden');
+      }
+
+      if (emailDoCliente) {
+        const linkDinamico = `https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO&email=${encodeURIComponent(emailDoCliente)}`;
+        const btnBanner = document.getElementById('link-renovar-banner');
+        const btnPerfil = document.getElementById('link-renovar-perfil');
+        if (btnBanner) btnBanner.href = linkDinamico;
+        if (btnPerfil) btnPerfil.href = linkDinamico;
+      }
+    }
+
+    async function buscarMelhorLicencaUsuario(uid, emailRaw) {
+      const rawTrim = String(emailRaw || '').trim();
+      const emailClean = rawTrim.toLowerCase();
+      const capEmail = emailClean ? (emailClean.charAt(0).toUpperCase() + emailClean.slice(1)) : '';
+
+      let melhorDataExp = null;
+      let dataExpUid = null;
+      let docUidExiste = false;
+      let emailUidAtual = '';
+
+      const considerarData = (dt) => {
+        if (dt && (!melhorDataExp || dt.getTime() > melhorDataExp.getTime())) {
+          melhorDataExp = dt;
+        }
+      };
+
+      // 1. Documento principal por UID (usuarios/{uid})
+      try {
+        const docUidSnap = await getDoc(doc(db, "usuarios", uid));
+        if (docUidSnap.exists()) {
+          docUidExiste = true;
+          const dadosUid = docUidSnap.data();
+          emailUidAtual = String(dadosUid.email || '');
+          dataExpUid = parseDataExpiracaoSegura(dadosUid.dataExpiracao);
+          considerarData(dataExpUid);
+        }
+      } catch (e) {}
+
+      // 2. Documento de pré-liberação por e-mail (usuarios/{email_minusculo})
+      if (emailClean && emailClean !== uid) {
+        try {
+          const docPreSnap = await getDoc(doc(db, "usuarios", emailClean));
+          if (docPreSnap.exists()) {
+            const dtPre = parseDataExpiracaoSegura(docPreSnap.data().dataExpiracao);
+            considerarData(dtPre);
+          }
+        } catch (e) {}
+      }
+
+      // 3. Qualquer outro documento na coleção usuarios com o mesmo e-mail (inclui variações de maiúsculas)
+      if (emailClean) {
+        try {
+          const variantes = [emailClean];
+          if (rawTrim && !variantes.includes(rawTrim)) variantes.push(rawTrim);
+          if (capEmail && !variantes.includes(capEmail)) variantes.push(capEmail);
+          const qSnap = await getDocs(query(collection(db, "usuarios"), where("email", "in", variantes)));
+          qSnap.forEach((d) => {
+            const dtDoc = parseDataExpiracaoSegura(d.data().dataExpiracao);
+            considerarData(dtDoc);
+          });
+        } catch (e) {}
+      }
+
+      return { melhorDataExp, dataExpUid, docUidExiste, emailUidAtual, emailClean };
+    }
+
+    window.parseDataExpiracaoSegura = parseDataExpiracaoSegura;
+    window.aplicarStatusAssinaturaUI = aplicarStatusAssinaturaUI;
+    window.buscarMelhorLicencaUsuario = buscarMelhorLicencaUsuario;
+
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         usuarioAtual = user; document.getElementById('screen-auth').classList.add('hidden'); document.getElementById('app-main-content').classList.remove('hidden'); document.getElementById('btn-perfil').classList.remove('hidden'); document.getElementById('btn-logout').classList.remove('hidden');
-        await verificarAssinaturaUsuario(user.uid); window.usuarioAtualId = user.uid;
+        window.usuarioAtualId = user.uid;
+        if (!cadastroEmAndamento) {
+          await verificarAssinaturaUsuario(user.uid);
+        }
 
         const migrado = localStorage.getItem('migracao_nuvem_v1');
         if (!migrado) {
@@ -874,14 +1003,101 @@
         });
         inicializarAppGeral();
       } else {
+        if (typeof unsubscribeAssinatura === 'function') { unsubscribeAssinatura(); unsubscribeAssinatura = null; }
         usuarioAtual = null; document.getElementById('screen-auth').classList.remove('hidden'); document.getElementById('app-main-content').classList.add('hidden'); document.getElementById('btn-perfil').classList.add('hidden'); document.getElementById('btn-logout').classList.add('hidden'); document.getElementById('user-status-badge').innerText = ''; document.getElementById('banner-assinatura-bloqueada').classList.add('hidden');
       }
     });
 
-    window.executarCadastro = async function() { const n=document.getElementById('auth-nome-cad').value,e=document.getElementById('auth-email-cad').value,s=document.getElementById('auth-senha-cad').value; if(!n||!e||!s){alert("Preencha todos os campos.");return;} try{const res=await createUserWithEmailAndPassword(auth,e,s);const uid=res.user.uid;const dataExp=new Date();dataExp.setDate(dataExp.getDate()+30);await setDoc(doc(db,"usuarios",uid),{nome:n,email:e,dataExpiracao:dataExp.toISOString(),status:"ativo"});alert("Conta ativada com sucesso!");}catch(err){if(err.code==='auth/email-already-in-use'){alert("Este e-mail já está cadastrado!");}else{alert("Erro: "+err.message);}} };
-    window.executarLogin = async function() { const e=document.getElementById('auth-email-login').value,s=document.getElementById('auth-senha-login').value; try{await signInWithEmailAndPassword(auth,e,s);}catch(err){alert("E-mail ou senha inválidos.");} };
+    window.executarCadastro = async function() {
+      const n = (document.getElementById('auth-nome-cad').value || '').trim();
+      const e = (document.getElementById('auth-email-cad').value || '').trim().toLowerCase();
+      const s = document.getElementById('auth-senha-cad').value || '';
+      if (!n || !e || !s) { alert("Preencha todos os campos."); return; }
+      cadastroEmAndamento = true;
+      try {
+        const res = await createUserWithEmailAndPassword(auth, e, s);
+        const uid = res.user.uid;
+
+        // Verifica se já existe licença pré-liberada (ex: 365 dias do plano anual) antes de aplicar o padrão de 30 dias
+        const busca = await buscarMelhorLicencaUsuario(uid, e);
+        let dataExp = busca.melhorDataExp;
+        if (!dataExp) {
+          dataExp = new Date();
+          dataExp.setDate(dataExp.getDate() + 30);
+        }
+
+        await setDoc(doc(db, "usuarios", uid), {
+          nome: n,
+          email: e,
+          dataExpiracao: dataExp.toISOString(),
+          status: "ativo"
+        }, { merge: true });
+
+        cadastroEmAndamento = false;
+        await verificarAssinaturaUsuario(uid);
+        alert("Conta ativada com sucesso!");
+      } catch (err) {
+        cadastroEmAndamento = false;
+        if (err.code === 'auth/email-already-in-use') {
+          alert("Este e-mail já está cadastrado!");
+        } else {
+          alert("Erro: " + err.message);
+        }
+      }
+    };
+
+    window.executarLogin = async function() {
+      const e = (document.getElementById('auth-email-login').value || '').trim().toLowerCase();
+      const s = document.getElementById('auth-senha-login').value || '';
+      try { await signInWithEmailAndPassword(auth, e, s); }
+      catch (err) { alert("E-mail ou senha inválidos."); }
+    };
+
     window.fazerLogout = function() { signOut(auth); };
-    async function verificarAssinaturaUsuario(uid) { document.getElementById('banner-assinatura-bloqueada').classList.add('hidden'); try { const docRef = doc(db, "usuarios", uid); const docSnap = await getDoc(docRef); let dataExp; if (docSnap.exists()) { const dados = docSnap.data(); if (dados.dataExpiracao) { dataExp = typeof dados.dataExpiracao.toDate === 'function' ? dados.dataExpiracao.toDate() : new Date(dados.dataExpiracao); } } if (!dataExp || isNaN(dataExp.getTime())) { dataExp = new Date(); dataExp.setDate(dataExp.getDate() + 30); await setDoc(docRef, { nome: auth.currentUser.displayName || "Usuário", email: auth.currentUser.email, dataExpiracao: dataExp.toISOString(), status: "ativo" }, { merge: true }); } const hoje = new Date(); dataExp.setHours(23, 59, 59, 999); hoje.setHours(0, 0, 0, 0); if (hoje <= dataExp) { const diasRestantes = Math.ceil((dataExp - hoje) / (1000 * 60 * 60 * 24)); document.getElementById('user-status-badge').innerText = `Acesso Ativo (${diasRestantes} dias)`; document.getElementById('perfil-dias-restantes').innerText = `${diasRestantes} dias restantes`; document.getElementById('banner-assinatura-bloqueada').classList.add('hidden'); document.getElementById('app-main-content').classList.remove('hidden'); } else { document.getElementById('user-status-badge').innerText = "Acesso Expirado"; document.getElementById('perfil-dias-restantes').innerText = "Licença Expirada"; document.getElementById('banner-assinatura-bloqueada').classList.remove('hidden'); document.getElementById('app-main-content').classList.add('hidden'); } const emailDoCliente = auth.currentUser.email; const linkDinamico = `https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO&email=${encodeURIComponent(emailDoCliente)}`; const btnBanner = document.getElementById('link-renovar-banner'); const btnPerfil = document.getElementById('link-renovar-perfil'); if (btnBanner) btnBanner.href = linkDinamico; if (btnPerfil) btnPerfil.href = linkDinamico; } catch (err) {} }
+
+    async function verificarAssinaturaUsuario(uid) {
+      document.getElementById('banner-assinatura-bloqueada').classList.add('hidden');
+      try {
+        const docRef = doc(db, "usuarios", uid);
+        const emailDoCliente = String(auth.currentUser?.email || '').trim().toLowerCase();
+
+        const busca = await buscarMelhorLicencaUsuario(uid, emailDoCliente);
+        let dataExp = busca.melhorDataExp;
+        let precisaSalvarNoUid = false;
+
+        if (!dataExp) {
+          dataExp = new Date();
+          dataExp.setDate(dataExp.getDate() + 30);
+          precisaSalvarNoUid = true;
+        } else if (!busca.docUidExiste || !busca.dataExpUid || dataExp.getTime() > busca.dataExpUid.getTime() || (emailDoCliente && busca.emailUidAtual !== emailDoCliente)) {
+          precisaSalvarNoUid = true;
+        }
+
+        if (precisaSalvarNoUid) {
+          await setDoc(docRef, {
+            nome: auth.currentUser?.displayName || "Usuário",
+            email: emailDoCliente || auth.currentUser?.email || "",
+            dataExpiracao: dataExp.toISOString(),
+            status: "ativo"
+          }, { merge: true });
+        }
+
+        aplicarStatusAssinaturaUI(dataExp, emailDoCliente);
+
+        // Escuta em tempo real atualizações no documento do usuário (ex: renovação ou upgrade para 365 dias)
+        if (typeof unsubscribeAssinatura === 'function') { unsubscribeAssinatura(); unsubscribeAssinatura = null; }
+        unsubscribeAssinatura = onSnapshot(docRef, (snap) => {
+          if (!snap.exists()) return;
+          const dtLive = parseDataExpiracaoSegura(snap.data().dataExpiracao);
+          if (dtLive) {
+            aplicarStatusAssinaturaUI(dtLive, emailDoCliente);
+          }
+        });
+      } catch (err) {
+        console.warn("Aviso ao verificar assinatura:", err);
+      }
+    }
+    window.verificarAssinaturaUsuario = verificarAssinaturaUsuario;
     window.mudarAbaAuth = function(aba) { if (aba === 'login') { document.getElementById('form-auth-login').classList.remove('hidden'); document.getElementById('form-auth-cad').classList.add('hidden'); document.getElementById('tab-auth-login').className = "flex-1 py-2 border-b-2 border-blue-800 text-blue-800"; document.getElementById('tab-auth-cad').className = "flex-1 py-2 border-b-2 border-transparent text-slate-400"; } else { document.getElementById('form-auth-cad').classList.remove('hidden'); document.getElementById('form-auth-login').classList.add('hidden'); document.getElementById('tab-auth-cad').className = "flex-1 py-2 border-b-2 border-blue-800 text-blue-800"; document.getElementById('tab-auth-login').className = "flex-1 py-2 border-b-2 border-transparent text-slate-400"; } };
   </script>
 
