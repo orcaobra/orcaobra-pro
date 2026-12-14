@@ -69,12 +69,60 @@
     </div>
   </header>
 
-  <!-- BANNER DE BLOQUEIO DA ASSINATURA -->
-  <div id="banner-assinatura-bloqueada" class="bg-red-600 text-white text-xs font-bold py-3 px-4 shadow-md hidden text-center space-y-2">
-    <p><i class="fa-solid fa-lock"></i> Seu período de acesso expirou! Renove sua assinatura para continuar utilizando o aplicativo.</p>
-    <a id="link-renovar-banner" href="https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO" target="_blank" class="inline-block bg-amber-400 text-slate-950 px-4 py-2 rounded-lg font-extrabold hover:bg-amber-300 shadow transition uppercase">
-      <i class="fa-solid fa-credit-card"></i> Renovar Assinatura
-    </a>
+  <!-- TELA / BANNER DE BLOQUEIO DA ASSINATURA -->
+  <div id="banner-assinatura-bloqueada" class="hidden max-w-md mx-auto my-6 px-3">
+    <div class="bg-white rounded-2xl shadow-xl border-2 border-red-200 overflow-hidden">
+      <div class="bg-red-600 text-white px-4 py-4 text-center space-y-1">
+        <div class="w-11 h-11 rounded-full bg-white/15 mx-auto flex items-center justify-center mb-1">
+          <i class="fa-solid fa-lock text-xl"></i>
+        </div>
+        <h2 class="text-base font-extrabold tracking-tight">Seu período de acesso expirou!</h2>
+        <p class="text-xs text-red-100 leading-snug">Escolha um dos planos abaixo para reativar seu acesso completo ao OrçaObra Pro:</p>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <!-- Card / Botão 1: Plano Mensal -->
+        <a id="link-renovar-banner" href="https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO" target="_blank" class="block w-full bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 hover:border-blue-400 rounded-xl p-3.5 transition shadow-xs group">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-left">
+              <span class="block text-sm font-extrabold text-slate-900">Plano Mensal — R$ 19,90</span>
+              <span class="block text-xs text-slate-600 mt-0.5">Libera mais 30 dias de acesso</span>
+            </div>
+            <span class="shrink-0 bg-blue-800 group-hover:bg-blue-900 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-xs transition">Assinar</span>
+          </div>
+        </a>
+
+        <!-- Card / Botão 2: Plano Anual (Destaque de Economia) -->
+        <a id="link-renovar-anual-banner" href="https://app.mivvo.com.br/checkout/01a26100-3872-75e1-acb3-b59d9311dd74?&src=RENOVA%C3%87%C3%83O_ANUAL" target="_blank" class="block w-full bg-gradient-to-br from-emerald-50 via-white to-amber-50 hover:from-emerald-100/70 hover:to-amber-100/70 border-2 border-emerald-500 rounded-xl p-3.5 transition shadow-md relative group">
+          <div class="mb-2">
+            <span class="inline-block bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide px-2.5 py-1 rounded-full shadow-xs">
+              NOVIDADE · ECONOMIZE R$ 91,80 (4 MESES GRÁTIS)
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-left">
+              <span class="block text-sm font-black text-emerald-950 leading-snug">Plano Anual — R$ 147,00 <span class="font-bold text-emerald-700 text-xs block sm:inline">(equivale a R$ 12,25/mês)</span></span>
+              <span class="block text-xs text-slate-700 mt-1">1 ano inteiro liberado sem travar na hora de orçar</span>
+            </div>
+            <span class="shrink-0 bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow transition">Economizar</span>
+          </div>
+        </a>
+
+        <!-- Garantia de cancelamento automático -->
+        <p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-center leading-snug">
+          <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>
+          Ao assinar o Plano Anual, sua cobrança mensal anterior é cancelada automaticamente — você não paga duas vezes.
+        </p>
+
+        <!-- Botão de Suporte pelo WhatsApp na tela de bloqueio -->
+        <div class="border-t border-slate-200 pt-3 space-y-2 text-center">
+          <p class="text-[11px] text-slate-500 font-medium">Teve algum problema na renovação ou precisa de ajuda?</p>
+          <a id="link-suporte-banner" href="https://wa.me/639203621204?text=Ol%C3%A1%2C%20meu%20acesso%20no%20Or%C3%A7aObra%20Pro%20expirou%20e%20preciso%20de%20ajuda%20para%20renovar" target="_blank" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-lg"></i> Suporte pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- TELA DE LOGIN / CADASTRO -->
@@ -436,13 +484,56 @@
         </div>
       </div>
       <button onclick="salvarPerfil()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition text-sm">Salvar Alterações</button>
-      <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 flex justify-between items-center mt-3">
-        <div><span class="block text-xs font-bold text-amber-900">Plano OrçaObra Pro</span><span id="perfil-dias-restantes" class="text-[11px] text-amber-700">Carregando...</span></div>
-        <a id="link-renovar-perfil" href="https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO" target="_blank" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-lg shadow transition flex items-center gap-1"><i class="fa-solid fa-arrows-rotate"></i> Renovar (R$ 19,90)</a>
+
+      <!-- SEÇÃO DE PLANOS E RENOVAÇÃO NO PERFIL -->
+      <div class="border-t pt-4 mt-3 space-y-3">
+        <div class="flex items-center justify-between bg-amber-50 px-3.5 py-2.5 rounded-xl border border-amber-200">
+          <div>
+            <span class="block text-xs font-extrabold text-amber-950 uppercase tracking-wide">Plano OrçaObra Pro</span>
+            <span id="perfil-dias-restantes" class="text-[11px] font-semibold text-amber-800">Carregando...</span>
+          </div>
+          <i class="fa-solid fa-crown text-amber-500 text-lg"></i>
+        </div>
+
+        <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Escolha seu plano para renovar ou economizar:</p>
+
+        <!-- Card / Botão 1: Plano Mensal -->
+        <a id="link-renovar-perfil" href="https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO" target="_blank" class="block w-full bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 hover:border-blue-400 rounded-xl p-3.5 transition shadow-xs group">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-left">
+              <span class="block text-sm font-extrabold text-slate-900">Plano Mensal — R$ 19,90</span>
+              <span class="block text-xs text-slate-600 mt-0.5">Libera mais 30 dias de acesso</span>
+            </div>
+            <span class="shrink-0 bg-blue-800 group-hover:bg-blue-900 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-xs transition">Renovar</span>
+          </div>
+        </a>
+
+        <!-- Card / Botão 2: Plano Anual (Destaque de Economia) -->
+        <a id="link-renovar-anual-perfil" href="https://app.mivvo.com.br/checkout/01a26100-3872-75e1-acb3-b59d9311dd74?&src=RENOVA%C3%87%C3%83O_ANUAL" target="_blank" class="block w-full bg-gradient-to-br from-emerald-50 via-white to-amber-50 hover:from-emerald-100/70 hover:to-amber-100/70 border-2 border-emerald-500 rounded-xl p-3.5 transition shadow-md group">
+          <div class="mb-2">
+            <span class="inline-block bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide px-2.5 py-1 rounded-full shadow-xs">
+              NOVIDADE · ECONOMIZE R$ 91,80 (4 MESES GRÁTIS)
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-left">
+              <span class="block text-sm font-black text-emerald-950 leading-snug">Plano Anual — R$ 147,00 <span class="font-bold text-emerald-700 text-xs block sm:inline">(equivale a R$ 12,25/mês)</span></span>
+              <span class="block text-xs text-slate-700 mt-1">1 ano inteiro liberado sem travar na hora de orçar</span>
+            </div>
+            <span class="shrink-0 bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow transition">Economizar</span>
+          </div>
+        </a>
+
+        <!-- Garantia de cancelamento automático -->
+        <p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-center leading-snug">
+          <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>
+          Ao assinar o Plano Anual, sua cobrança mensal anterior é cancelada automaticamente — você não paga duas vezes.
+        </p>
       </div>
-            <a href="https://wa.me/639203621204?text=Ol%C3%A1%2C%20Preciso%20de%20ajuda%20com%20o%20Or%C3%A7aObra%20Pro" target="_blank" class="mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
-  <i class="fa-brands fa-whatsapp text-lg"></i> Suporte pelo WhatsApp
-</a>
+
+      <a href="https://wa.me/639203621204?text=Ol%C3%A1%2C%20Preciso%20de%20ajuda%20com%20o%20Or%C3%A7aObra%20Pro" target="_blank" class="mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm flex items-center justify-center gap-2">
+        <i class="fa-brands fa-whatsapp text-lg"></i> Suporte pelo WhatsApp
+      </a>
     </div>
   </div>
 
@@ -904,11 +995,16 @@
       }
 
       if (emailDoCliente) {
-        const linkDinamico = `https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO&email=${encodeURIComponent(emailDoCliente)}`;
+        const linkMensalDinamico = `https://app.mivvo.com.br/checkout/01a1b7c6-6d19-732b-b4ce-7e4e3d59662e?&src=RENOVACAO&email=${encodeURIComponent(emailDoCliente)}`;
+        const linkAnualDinamico = `https://app.mivvo.com.br/checkout/01a26100-3872-75e1-acb3-b59d9311dd74?&src=RENOVA%C3%87%C3%83O_ANUAL&email=${encodeURIComponent(emailDoCliente)}`;
         const btnBanner = document.getElementById('link-renovar-banner');
         const btnPerfil = document.getElementById('link-renovar-perfil');
-        if (btnBanner) btnBanner.href = linkDinamico;
-        if (btnPerfil) btnPerfil.href = linkDinamico;
+        const btnAnualBanner = document.getElementById('link-renovar-anual-banner');
+        const btnAnualPerfil = document.getElementById('link-renovar-anual-perfil');
+        if (btnBanner) btnBanner.href = linkMensalDinamico;
+        if (btnPerfil) btnPerfil.href = linkMensalDinamico;
+        if (btnAnualBanner) btnAnualBanner.href = linkAnualDinamico;
+        if (btnAnualPerfil) btnAnualPerfil.href = linkAnualDinamico;
       }
     }
 
