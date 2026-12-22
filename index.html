@@ -708,8 +708,8 @@
       <div class="shrink-0">
         <div class="flex items-center gap-1.5 overflow-x-auto py-1.5 px-0.5 text-xs" style="-webkit-overflow-scrolling: touch; scrollbar-width: thin;" id="filtros-categoria-tabela">
           <button type="button" onclick="selecionarCategoriaTabela('Todos')" data-cat="Todos" class="btn-tab-cat active shrink-0 px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition">Todos</button>
-          <button type="button" onclick="selecionarCategoriaTabela('Alvenaria, Reboco e Contrapiso')" data-cat="Alvenaria, Reboco e Contrapiso" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Alvenaria & Reboco</button>
-          <button type="button" onclick="selecionarCategoriaTabela('Estrutura, Fundação e Concreto')" data-cat="Estrutura, Fundação e Concreto" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Estrutura & Concreto</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Alvenaria')" data-cat="Alvenaria" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Alvenaria</button>
+          <button type="button" onclick="selecionarCategoriaTabela('Estrutura')" data-cat="Estrutura" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Estrutura</button>
           <button type="button" onclick="selecionarCategoriaTabela('Pisos e Revestimentos (Azulejista)')" data-cat="Pisos e Revestimentos (Azulejista)" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pisos & Azulejista</button>
           <button type="button" onclick="selecionarCategoriaTabela('Pintura')" data-cat="Pintura" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pintura</button>
           <button type="button" onclick="selecionarCategoriaTabela('Gesso / Drywall')" data-cat="Gesso / Drywall" class="btn-tab-cat shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Gesso / Drywall</button>
@@ -1257,7 +1257,7 @@
     // Alimenta o Seletor de Serviços, Descrições Técnicas, Materiais e Tabela de Preços
     // ==============================================================
     const CATALOGO_SERVICOS_MACRO = {
-      'Alvenaria, Reboco e Contrapiso': [
+      'Alvenaria': [
         { nome: 'Alvenaria / Levantamento de Parede (Tijolo / Bloco)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 65,00', precoMedio: 55, matKey: 'alvenaria', desc: 'Levantamento de alvenaria em prumo e nível, com amarração correta das fiadas, assentamento com argamassa e vãos de portas e janelas devidamente esquadrejados.' },
         { nome: 'Bloco de Concreto Estrutural', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 55,00 a R$ 80,00', precoMedio: 67, matKey: 'alvenaria', desc: 'Assentamento de blocos de concreto estrutural alinhados e aprumados, com grauteamento dos pontos estruturais e juntas padronizadas.' },
         { nome: 'Chapisco Tradicional / Rolado', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 14,00 a R$ 22,00', precoMedio: 18, matKey: 'chapisco', desc: 'Aplicação de chapisco tradicional ou rolado com traço forte e aditivo adesivo para aderência mecânica ideal da base antes do reboco.' },
@@ -1267,7 +1267,7 @@
         { nome: 'Vergas, Contravergas e Fechamento de Vãos', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 40,00 a R$ 65,00', precoMedio: 52, matKey: 'concreto', desc: 'Execução de vergas e contravergas armadas em concreto sobre vãos de portas e janelas para prevenção de trincas diagonais.' },
         { nome: 'Muro de Alvenaria / Fechamento de Terreno', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 50,00 a R$ 75,00', precoMedio: 62, matKey: 'alvenaria', desc: 'Levantamento de muro perimetral aprumado e travado com pilares e cinta superior para garantir estabilidade e resistência.' }
       ],
-      'Estrutura, Fundação e Concreto': [
+      'Estrutura': [
         { nome: 'Gabarito / Locação de Obra', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 15,00 a R$ 28,00', precoMedio: 22, matKey: 'caixaria', desc: 'Montagem de gabarito de obra e locação de eixos de paredes e fundações com conferência rigorosa de esquadro e medidas conforme projeto.' },
         { nome: 'Escavação (Valas, Brocas e Sapatas)', unidade: 'm³', cobranca: 'm3', faixa: 'R$ 60,00 a R$ 110,00', precoMedio: 85, matKey: 'generico', desc: 'Abertura manual/mecanizada de valas, sapatas e brocas para fundação até a cota de projeto, com regularização de fundo.' },
         { nome: 'Fundação (Sapatas, Estacas e Viga Baldrame)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 70,00 a R$ 120,00', precoMedio: 95, matKey: 'concreto', desc: 'Execução de elementos de fundação (sapatas, estacas e vigas baldrame) com preparo de base e impermeabilização contra umidade ascendente.' },
@@ -1362,9 +1362,11 @@
 
     // Mapa de retrocompatibilidade para orçamentos antigos salvos antes das macro-categorias
     const MAPA_COMPAT_SERVICOS_ANTIGOS = {
-      'Alvenaria / Bloco': { macro: 'Alvenaria, Reboco e Contrapiso', subtipo: 'Alvenaria / Levantamento de Parede (Tijolo / Bloco)' },
-      'Chapisco': { macro: 'Alvenaria, Reboco e Contrapiso', subtipo: 'Chapisco Tradicional / Rolado' },
-      'Embolso / Reboco': { macro: 'Alvenaria, Reboco e Contrapiso', subtipo: 'Emboço / Reboco Paulista (Massa Única)' },
+      'Alvenaria, Reboco e Contrapiso': { macro: 'Alvenaria', subtipo: 'Alvenaria / Levantamento de Parede (Tijolo / Bloco)' },
+      'Estrutura, Fundação e Concreto': { macro: 'Estrutura', subtipo: 'Gabarito / Locação de Obra' },
+      'Alvenaria / Bloco': { macro: 'Alvenaria', subtipo: 'Alvenaria / Levantamento de Parede (Tijolo / Bloco)' },
+      'Chapisco': { macro: 'Alvenaria', subtipo: 'Chapisco Tradicional / Rolado' },
+      'Embolso / Reboco': { macro: 'Alvenaria', subtipo: 'Emboço / Reboco Paulista (Massa Única)' },
       'Gesso / Drywall': { macro: 'Gesso / Drywall', subtipo: 'Gesso / Drywall Geral (Padrão)' },
       'Elétrica': { macro: 'Elétrica', subtipo: 'Instalação Elétrica Geral (Padrão)' },
       'Hidráulica': { macro: 'Hidráulica e Impermeabilização', subtipo: 'Instalação Hidráulica Geral (Água Fria / Esgoto)' },
@@ -1373,14 +1375,14 @@
       'Piso Quente (Laminado)': { macro: 'Pisos e Revestimentos (Azulejista)', subtipo: 'Piso Laminado (Sistema Click com Manta)' },
       'Pintura': { macro: 'Pintura', subtipo: 'Pintura Geral (Paredes / Tetos — Padrão)' },
       'Acabamento Geral': { macro: 'Acabamento Geral e Reformas', subtipo: 'Acabamento Geral / Arremates Finais' },
-      'Gabarito / Locação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Gabarito / Locação de Obra' },
-      'Escavação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Escavação (Valas, Brocas e Sapatas)' },
-      'Fundação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Fundação (Sapatas, Estacas e Viga Baldrame)' },
-      'Busto (Bloco / Tubulão)': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Blocos de Coroamento / Tubulões' },
-      'Caixaria / Forma': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Caixaria / Montagem de Formas' },
-      'Ferragem / Armação': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Ferragem / Armação de Aço (CA-50 / CA-60)' },
-      'Concretagem': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Concretagem (Lançamento, Vibração e Cura)' },
-      'Laje': { macro: 'Estrutura, Fundação e Concreto', subtipo: 'Montagem e Concretagem de Laje' },
+      'Gabarito / Locação': { macro: 'Estrutura', subtipo: 'Gabarito / Locação de Obra' },
+      'Escavação': { macro: 'Estrutura', subtipo: 'Escavação (Valas, Brocas e Sapatas)' },
+      'Fundação': { macro: 'Estrutura', subtipo: 'Fundação (Sapatas, Estacas e Viga Baldrame)' },
+      'Busto (Bloco / Tubulão)': { macro: 'Estrutura', subtipo: 'Blocos de Coroamento / Tubulões' },
+      'Caixaria / Forma': { macro: 'Estrutura', subtipo: 'Caixaria / Montagem de Formas' },
+      'Ferragem / Armação': { macro: 'Estrutura', subtipo: 'Ferragem / Armação de Aço (CA-50 / CA-60)' },
+      'Concretagem': { macro: 'Estrutura', subtipo: 'Concretagem (Lançamento, Vibração e Cura)' },
+      'Laje': { macro: 'Estrutura', subtipo: 'Montagem e Concretagem de Laje' },
       'Estrutura metálica': { macro: 'Telhado e Estrutura Metálica', subtipo: 'Estrutura Metálica / Cobertura / Pergolado' },
       'Telhado / Cobertura': { macro: 'Telhado e Estrutura Metálica', subtipo: 'Telhado / Cobertura Completa (Madeiramento + Telhas)' }
     };
@@ -1389,7 +1391,10 @@
       if (!s) return 'Serviço';
       if (s.tipo === 'Outros Serviços' && s.tipoCustom) return s.tipoCustom;
       if (s.subtipo && s.subtipo.trim() !== '') {
-        const macroBase = (s.tipo || '').split('(')[0].trim();
+        const tipoMapeado = (!CATALOGO_SERVICOS_MACRO[s.tipo] && MAPA_COMPAT_SERVICOS_ANTIGOS[s.tipo])
+          ? MAPA_COMPAT_SERVICOS_ANTIGOS[s.tipo].macro
+          : (s.tipo || '');
+        const macroBase = tipoMapeado.split('(')[0].trim();
         const subTrim = s.subtipo.trim();
         if (macroBase && subTrim.toLowerCase().startsWith(macroBase.toLowerCase())) {
           return subTrim;
@@ -2334,8 +2339,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     }
 
     const ICONES_MACRO_SERVICOS = {
-      'Alvenaria, Reboco e Contrapiso': '🧱',
-      'Estrutura, Fundação e Concreto': '🏗️',
+      'Alvenaria': '🧱',
+      'Estrutura': '🏗️',
       'Pisos e Revestimentos (Azulejista)': '📐',
       'Pintura': '🎨',
       'Gesso / Drywall': '📏',
@@ -3162,7 +3167,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Fita crepe larga para proteção: ${rolosFita} rolo(s)`);
         itens.push(`Lona plástica para proteção de piso: ~${Math.ceil(qtd * 1.1)} m²`);
       }
-      else if (key === 'massa_acrilica' || (!key && textoGeral.includes('massa acrílica') || textoGeral.includes('massa acrilica'))) {
+      else if (key === 'massa_acrilica' || (!key && (textoGeral.includes('massa acrílica') || textoGeral.includes('massa acrilica')))) {
         const barricas = Math.max(1, Math.ceil((qtd * 1.0) / 25));
         const galoesSelador = Math.max(1, Math.ceil(qtd / 45));
         const folhasLixa = Math.max(6, Math.ceil(qtd / 5));
@@ -3322,7 +3327,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Massa pronta para junta de drywall: 5 kg`);
         itens.push(`Parafusos fosfatizados GN 25: ~100 un`);
       }
-      else if (key === 'gesso_plaquinha' || textoGeral.includes('plaquinha') || textoGeral.includes('placa 60') || textoGeral.includes('placas 60') || (textoGeral.includes('gesso') && textoGeral.includes('placa'))) {
+      else if (key === 'gesso_plaquinha' || (!key && (textoGeral.includes('plaquinha') || textoGeral.includes('placa 60') || textoGeral.includes('placas 60') || (textoGeral.includes('gesso') && textoGeral.includes('placa'))))) {
         const placas = Math.ceil(qtd * 3 * 1.05);
         const kgGessoPo = Math.ceil(qtd * 1.2);
         const sacosGesso = Math.max(1, Math.ceil(kgGessoPo / 40));
@@ -3335,7 +3340,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Arame galvanizado nº 18: ~${mArame} metros lineares`);
         itens.push(`Sisal desfiado / estopa: ~${kgSisal} kg`);
       }
-      else if (key === 'drywall_st' || textoGeral.includes('drywall') || textoGeral.includes('gesso')) {
+      else if (key === 'drywall_st' || (!key && (textoGeral.includes('drywall') || textoGeral.includes('gesso')))) {
         const chapas = Math.ceil((qtd / 2.16) * 1.05);
         const mPerfil = Math.ceil(qtd * 1.6);
         const tirantes = Math.ceil(qtd * 1.3);
@@ -3387,7 +3392,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Argamassa AC-III Branca especial para pastilhas: ${sacosArg} saco(s) de 20kg`);
         itens.push(`Rejunte acrílico ou epóxi fino para pastilhas: ${kgRej} kg`);
       }
-      else if (key === 'porcelanato' || key === 'porcelanato_grande' || key === 'ceramica' || textoGeral.includes('porcelan') || textoGeral.includes('cerâm') || textoGeral.includes('ceram') || textoGeral.includes('azulej')) {
+      else if (key === 'porcelanato' || key === 'porcelanato_grande' || key === 'ceramica' || (!key && (textoGeral.includes('porcelan') || textoGeral.includes('cerâm') || textoGeral.includes('ceram') || textoGeral.includes('azulej')))) {
         const margemPiso = Math.ceil(qtd * 1.10);
         const consumoKg = (key === 'porcelanato_grande') ? 9 : 7;
         const sacosArgamassa = Math.max(1, Math.ceil((qtd * consumoKg) / 20));
@@ -3403,7 +3408,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Cunhas niveladoras plásticas reutilizáveis: ~${cunhas} un`);
         itens.push(`Espaçadores tipo cruz (junta conforme especificação do fabricante)`);
       }
-      else if (key === 'laminado' || textoGeral.includes('laminad')) {
+      else if (key === 'laminado' || (!key && textoGeral.includes('laminad'))) {
         const margemPiso = Math.ceil(qtd * 1.10);
         const mRodape = Math.ceil(qtd * 0.85);
         const tubosCola = Math.max(1, Math.ceil(mRodape / 15));
@@ -3414,7 +3419,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Cola de fixação para rodapé: ${tubosCola} tubo(s)`);
         itens.push(`Perfis redutores / transição de portas: ${perfis} un`);
       }
-      else if (key === 'vinilico' || textoGeral.includes('viníl') || textoGeral.includes('vinil') || textoGeral.includes('lvt')) {
+      else if (key === 'vinilico' || (!key && (textoGeral.includes('viníl') || textoGeral.includes('vinil') || textoGeral.includes('lvt')))) {
         const margemPiso = Math.ceil(qtd * 1.08);
         const sacosMassa = Math.max(1, Math.ceil((qtd * 2.5) / 20));
         const litPrimer = Math.max(1, Math.ceil(qtd * 0.15));
@@ -3430,7 +3435,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       // ==========================================================
       // BLOCO D: PINTURA GERAL (FALLBACK)
       // ==========================================================
-      else if (key === 'pintura_geral' || textoGeral.includes('pintur') || textoGeral.includes('emassar') || textoGeral.includes('tinta')) {
+      else if (key === 'pintura_geral' || (!key && (textoGeral.includes('pintur') || textoGeral.includes('emassar') || textoGeral.includes('tinta')))) {
         const latasTinta18L = Math.floor(qtd / 130);
         const galoesTinta36L = Math.ceil((qtd % 130) / 35);
         let textoTinta = '';
@@ -3455,7 +3460,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       // ==========================================================
       // BLOCO E: ALVENARIA, REBOCO, CONTRAPISO E ESTRUTURA
       // ==========================================================
-      else if (key === 'chapisco' || textoGeral.includes('chapisco')) {
+      else if (key === 'chapisco' || (!key && textoGeral.includes('chapisco'))) {
         const sacosCimento = Math.max(1, Math.ceil((qtd * 3) / 50));
         const m3Areia = (Math.ceil(qtd * 0.008 * 10) / 10).toFixed(1);
         const litAditivo = Math.max(1, Math.ceil(qtd * 0.25));
@@ -3463,7 +3468,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Areia grossa/média lavada: ~${m3Areia} m³`);
         itens.push(`Aditivo adesivo de alto desempenho (tipo Bianco): ${litAditivo} litro(s)`);
       }
-      else if (key === 'reboco' || textoGeral.includes('reboco') || textoGeral.includes('embolso') || textoGeral.includes('emboço')) {
+      else if (key === 'reboco' || (!key && (textoGeral.includes('reboco') || textoGeral.includes('embolso') || textoGeral.includes('emboço')))) {
         const sacosCimento = Math.max(1, Math.ceil((qtd * 6) / 50));
         const sacosCal = Math.max(1, Math.ceil((qtd * 4) / 20));
         const m3Areia = (Math.ceil(qtd * 0.02 * 10) / 10).toFixed(1);
@@ -3472,7 +3477,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Areia média lavada: ~${m3Areia} m³`);
         itens.push(`Aditivo impermeabilizante para reboco (tipo Vedacit): conforme umidade`);
       }
-      else if (key === 'alvenaria' || textoGeral.includes('alvenaria') || textoGeral.includes('bloco') || textoGeral.includes('tijolo')) {
+      else if (key === 'alvenaria' || (!key && (textoGeral.includes('alvenaria') || textoGeral.includes('bloco') || textoGeral.includes('tijolo')))) {
         const unBlocos = Math.ceil(qtd * 25 * 1.05);
         const sacosCimento = Math.max(1, Math.ceil((qtd * 5) / 50));
         const sacosCal = Math.max(1, Math.ceil((qtd * 3) / 20));
@@ -3484,7 +3489,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Areia média lavada: ~${m3Areia} m³`);
         itens.push(`Barras de aço CA-50 5/16 para vergas e amarrações: ~${barrasFerro} barra(s) de 12m`);
       }
-      else if (key === 'contrapiso' || textoGeral.includes('contrapiso') || textoGeral.includes('contra-piso')) {
+      else if (key === 'contrapiso' || (!key && (textoGeral.includes('contrapiso') || textoGeral.includes('contra-piso')))) {
         const sacosCimento = Math.max(1, Math.ceil((qtd * 8) / 50));
         const m3Areia = (Math.ceil(qtd * 0.035 * 10) / 10).toFixed(1);
         itens.push(`Cimento CP II: ${sacosCimento} saco(s) de 50kg`);
@@ -3541,14 +3546,14 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Anel de vedação / Sifão / Engate flexível malha de aço: ${qtd} conjunto(s)`);
         itens.push(`Fita veda-rosca teflon 18mm e Silicone acético/PU antimofo: ${Math.max(1, Math.ceil(qtd / 2))} tubo(s)`);
       }
-      else if (key === 'hidraulica' || textoGeral.includes('hidrául') || textoGeral.includes('hidraul')) {
+      else if (key === 'hidraulica' || (!key && (textoGeral.includes('hidrául') || textoGeral.includes('hidraul')))) {
         itens.push(`Tubos e conexões de água fria soldáveis PVC (20mm, 25mm e 32mm)`);
         itens.push(`Tubos e conexões para esgoto primário e secundário (40mm, 50mm e 100mm)`);
         itens.push(`Adesivo plástico para PVC e lixa d'água 100`);
         itens.push(`Fita veda-rosca teflon de 18mm x 50m`);
         itens.push(`Registros de gaveta e pressão com acabamentos`);
       }
-      else if (key === 'eletrica_ponto' || key === 'eletrica_220' || key === 'eletrica_qdf' || key === 'eletrica_iluminacao' || key === 'eletrica' || textoGeral.includes('elétr') || textoGeral.includes('eletr')) {
+      else if (key === 'eletrica_ponto' || key === 'eletrica_220' || key === 'eletrica_qdf' || key === 'eletrica_iluminacao' || key === 'eletrica' || (!key && (textoGeral.includes('elétr') || textoGeral.includes('eletr')))) {
         if (key === 'eletrica_iluminacao') {
           itens.push(`Luminárias / Plafons / Spots ou Perfis LED (escolha do cliente): ${qtd} un`);
           itens.push(`Cabo flexível 1,5mm antichama (ligação de pontos)`);
@@ -3584,7 +3589,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Primer antiferrugem / Zarcão + Esmalte sintético para pintura da estrutura`);
         itens.push(`Eletrodos / arame MIG, discos de corte e parafusos autobrocantes com vedação`);
       }
-      else if (key === 'telhado' || textoGeral.includes('telhad') || textoGeral.includes('cobertura') || textoGeral.includes('telha')) {
+      else if (key === 'telhado' || (!key && (textoGeral.includes('telhad') || textoGeral.includes('cobertura') || textoGeral.includes('telha')))) {
         const margemTelha = Math.ceil(qtd * 1.08);
         itens.push(`Telhas (modelo a definir): quantitativo para cobrir ~${margemTelha} m²`);
         itens.push(`Madeiramento estrutural (caibros, ripas e vigas): conforme projeto`);
