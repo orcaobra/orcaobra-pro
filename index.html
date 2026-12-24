@@ -184,11 +184,23 @@
           <button onclick="adicionarServico()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow transition"><i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Adicionar Serviço</span></button>
         </div>
 
-        <!-- BOTÃO TABELA DE PREÇOS COM EFEITO PULSANTE -->
-        <div>
-          <button id="btn-tabela-precos-novo" type="button" onclick="abrirModalTabelaPrecos()" class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold p-3 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transition-all transform hover:scale-[1.01] active:scale-[0.99] border border-amber-300">
+        <!-- BOTÕES DE APOIO: TABELA DE PREÇOS & ORÇAR POR ÁUDIO IA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btn-tabela-precos-novo" type="button" onclick="abrirModalTabelaPrecos()" class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold p-3 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transition-all transform hover:scale-[1.01] active:scale-[0.99] border border-amber-300 cursor-pointer">
             <span class="text-base sm:text-lg">📊</span>
-            <span>Tabela de Referência de Preços (Mão de Obra)</span>
+            <span>Tabela de Referência de Preços</span>
+          </button>
+          <button id="btn-orcar-audio-novo" type="button" onclick="abrirModalOrcarAudio()" class="w-full bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white p-2.5 px-3.5 rounded-xl shadow-md flex items-center justify-between gap-2.5 transition-all transform hover:scale-[1.01] active:scale-[0.99] border border-indigo-400/40 cursor-pointer">
+            <span class="flex items-center gap-2.5 min-w-0 text-left">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-microphone text-sm"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-extrabold text-xs sm:text-sm leading-tight text-white">Orçar por Áudio</span>
+                <span class="block text-[10px] text-slate-300 truncate">Fale serviços, prazos e materiais</span>
+              </span>
+            </span>
+            <span class="text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-slate-950 px-2 py-0.5 rounded-full shrink-0">IA</span>
           </button>
         </div>
 
@@ -785,6 +797,100 @@
   </div>
 
   <!-- ============================================================== -->
+  <!-- MODAL: ORÇAR POR ÁUDIO COM INTELIGÊNCIA ARTIFICIAL (GEMINI) -->
+  <!-- ============================================================== -->
+  <div id="modal-orcar-audio" onclick="if(event.target === this) fecharModalOrcarAudio()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-2 border-b pb-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base"><i class="fa-solid fa-microphone"></i></span>
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-800">Orçar por Áudio (IA)</h3>
+          </div>
+          <p class="text-xs text-slate-500">Fale os serviços, medidas e valores — o app preenche o orçamento e calcula os materiais para você.</p>
+        </div>
+        <button type="button" onclick="fecharModalOrcarAudio()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <!-- Área de Gravação / Status -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-3">
+        <!-- Opção de substituir itens existentes (aparece apenas quando já há serviço preenchido) -->
+        <label id="audio-wrap-substituir" class="hidden flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+          <input type="checkbox" id="audio-chk-substituir" class="w-4 h-4 accent-emerald-600 rounded">
+          <span>Substituir os serviços atuais <span class="text-slate-400 font-normal">(desmarcado = adiciona novos itens)</span></span>
+        </label>
+
+        <!-- Estado 1: Pronto para gravar -->
+        <div id="audio-estado-pronto" class="space-y-3">
+          <button type="button" id="btn-iniciar-gravacao-audio" onclick="iniciarGravacaoAudio()" class="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-extrabold py-4 px-5 rounded-2xl shadow-lg flex items-center justify-center gap-3 text-sm sm:text-base transition active:scale-[0.98] cursor-pointer">
+            <i class="fa-solid fa-microphone text-xl"></i>
+            <span>Tocar para Gravar Áudio</span>
+          </button>
+          <p class="text-[11px] text-slate-500">Limite de até <strong>3 minutos</strong> por áudio. Permita o microfone se o navegador pedir.</p>
+        </div>
+
+        <!-- Estado 2: Gravando -->
+        <div id="audio-estado-gravando" class="hidden space-y-3">
+          <div class="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 font-extrabold px-4 py-1.5 rounded-full text-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+            <span>Gravando áudio...</span>
+            <span id="audio-timer-gravacao" class="font-mono text-sm ml-1">00:00 / 03:00</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="finalizarEEnviarAudio()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Enviar e Montar Orçamento</span>
+            </button>
+            <button type="button" onclick="cancelarGravacaoAudio()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+        <!-- Estado 3: Processando na IA -->
+        <div id="audio-estado-processando" class="hidden py-4 space-y-2.5">
+          <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mx-auto text-xl">
+            <i class="fa-solid fa-wand-magic-sparkles fa-spin"></i>
+          </div>
+          <p class="font-extrabold text-sm text-slate-800">Ouvindo áudio e calculando materiais...</p>
+          <p class="text-xs text-slate-500">Isso leva apenas alguns segundos.</p>
+        </div>
+
+        <!-- Estado 4: Erro -->
+        <div id="audio-estado-erro" class="hidden bg-red-50 border border-red-200 rounded-xl p-3 space-y-2 text-left">
+          <p class="text-xs font-extrabold text-red-800 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Não foi possível processar o áudio</p>
+          <p id="audio-erro-mensagem" class="text-xs text-red-700 leading-relaxed"></p>
+          <button type="button" onclick="resetarModalOrcarAudio()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-3 rounded-lg text-xs transition cursor-pointer">
+            Tentar Novamente
+          </button>
+        </div>
+      </div>
+
+      <!-- Dica de exemplo / Checklist ou Modo Assistente -->
+      <div id="audio-dica-inicial" class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2 text-xs text-blue-900">
+        <p class="font-extrabold flex items-center gap-1.5 text-blue-950"><i class="fa-solid fa-list-check text-blue-600"></i> O que falar para montar certinho:</p>
+        <ul class="space-y-1 text-[11px] text-blue-900 leading-snug">
+          <li><strong>👤 Cliente:</strong> Nome, WhatsApp e Endereço da obra</li>
+          <li><strong>🛠️ Cada serviço:</strong> O que fazer, metragem/qtd, valor e <strong>material</strong> <em>(só mão de obra, com material ou lista pro cliente)</em></li>
+          <li><strong>📅 Fechamento:</strong> Prazo, forma de pagamento e garantia <em>(opcional)</em></li>
+        </ul>
+        <p class="text-[11px] italic text-blue-700 bg-white/80 rounded-lg p-2 border border-blue-100">"Ex.: Orçamento pro João, 11 99999-8888, Rua das Flores 120. 45 metros de grafiato a 35 reais com lista de material pro cliente. Prazo 15 dias."</p>
+      </div>
+      <div id="audio-dica-edicao" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-1.5 text-xs text-indigo-950">
+        <p class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Modo Assistente: o app já vê seu orçamento atual!</p>
+        <p class="text-[11px] text-indigo-900 leading-relaxed">Você pode falar para <strong>alterar</strong> o que já está na tela, <strong>adicionar</strong> novos itens, <strong>remover</strong> ou mudar prazos:</p>
+        <p class="text-[11px] italic text-indigo-700 bg-white/80 rounded-lg p-2 border border-indigo-100">"Ex.: Coloca lista de material pro cliente em tudo, muda o reboco para 60 metros, adiciona 5 tomadas a 55 reais e prazo de 15 dias."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÃO FLUTUANTE DE ÁUDIO (VISÍVEL APENAS NA ABA NOVO) -->
+  <button type="button" id="fab-orcar-audio" onclick="abrirModalOrcarAudio()" title="Orçar ou Editar por Áudio (IA)" class="hidden fixed bottom-5 right-4 z-40 bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white font-extrabold px-4 py-3 rounded-full shadow-2xl border-2 border-emerald-400/80 flex items-center gap-2 text-xs sm:text-sm transition transform hover:scale-105 active:scale-95 cursor-pointer">
+    <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs"><i class="fa-solid fa-microphone"></i></span>
+    <span>Áudio IA</span>
+  </button>
+
+  <!-- ============================================================== -->
   <!-- MODAL: CENTRAL DE MENSAGENS WHATSAPP INTELIGENTE -->
   <!-- ============================================================== -->
   <div id="modal-central-mensagens" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
@@ -1265,6 +1371,7 @@
         { nome: 'Contrapiso / Regularização e Nivelamento', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 30,00 a R$ 45,00', precoMedio: 37, matKey: 'contrapiso', desc: 'Execução de contrapiso farofa sarrafeado e nivelado com mestras a laser, respeitando caimentos técnicos para ralos e áreas molhadas.' },
         { nome: 'Demolição / Quebra e Remoção de Paredes ou Pisos', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 28,00 a R$ 40,00', precoMedio: 34, matKey: 'demolicao', desc: 'Demolição controlada de alvenaria ou remoção de revestimentos antigos com limpeza grossa e ensacamento do entulho (sem caçamba inclusa).' },
         { nome: 'Vergas, Contravergas e Fechamento de Vãos', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 40,00 a R$ 65,00', precoMedio: 52, matKey: 'concreto', desc: 'Execução de vergas e contravergas armadas em concreto sobre vãos de portas e janelas para prevenção de trincas diagonais.' },
+        { nome: 'Abertura e Instalação de Nicho Embutido (Alvenaria / Banheiro)', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 180,00 a R$ 350,00', precoMedio: 260, matKey: 'nicho_alvenaria', desc: 'Recorte e abertura na parede de alvenaria, requadro nivelado com argamassa, impermeabilização do fundo, assentamento e vedação do nicho embutido (porcelanato ou pedra).' },
         { nome: 'Muro de Alvenaria / Fechamento de Terreno', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 50,00 a R$ 75,00', precoMedio: 62, matKey: 'alvenaria', desc: 'Levantamento de muro perimetral aprumado e travado com pilares e cinta superior para garantir estabilidade e resistência.' }
       ],
       'Estrutura': [
@@ -1334,7 +1441,7 @@
         { nome: 'Instalação Hidráulica Geral (Água Fria / Esgoto)', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 70,00 a R$ 110,00', precoMedio: 90, matKey: 'hidraulica', desc: 'Instalação de tubulações e conexões de água fria/esgoto com caimento técnico, conexões vedadas e teste de estanqueidade contra vazamentos.' },
         { nome: 'Ponto de Água Fria, Água Quente ou Esgoto', unidade: 'por ponto', cobranca: 'ponto', faixa: 'R$ 70,00 a R$ 115,00', precoMedio: 92, matKey: 'hidraulica', desc: 'Corte de alvenaria, instalação de tubulação PVC/PPR, joelhos, registros e teste de pressão para entrega do ponto pronto para receber louças/metais.' },
         { nome: 'Instalação de Vaso Sanitário / Caixa Acoplada', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 90,00 a R$ 140,00', precoMedio: 115, matKey: 'loucas', desc: 'Instalação de bacia sanitária com anel de vedação, parafusos de fixação, engate flexível, regulagem da caixa acoplada e vedação perimetral com silicone.' },
-        { nome: 'Instalação de Cuba, Torneira, Sifão e Gabinete', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 80,00 a R$ 130,00', precoMedio: 105, matKey: 'loucas', desc: 'Fixação de gabinete/cuba, instalação de torneira/misturador, válvula, sifão, engate flexível, vedação com PU/silicone e teste de vazamento.' },
+        { nome: 'Instalação de Pia, Cuba, Torneira, Sifão e Gabinete', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 80,00 a R$ 130,00', precoMedio: 105, matKey: 'loucas', desc: 'Fixação de pia/gabinete/cuba, instalação de torneira/misturador, válvula, sifão, engate flexível, vedação com PU/silicone e teste de vazamento.' },
         { nome: 'Instalação de Chuveiro, Ducha ou Registro / Misturador', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 65,00 a R$ 110,00', precoMedio: 85, matKey: 'loucas', desc: 'Instalação hidráulica (e elétrica quando chuveiro elétrico) com fita veda-rosca, acabamento de registro e teste de vazão e estanqueidade.' },
         { nome: 'Instalação ou Troca de Caixa d\'Água', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 250,00 a R$ 400,00', precoMedio: 325, matKey: 'hidraulica', desc: 'Posicionamento sobre base nivelada, instalação de flanges, torneira de boia, registros de manutenção, extravasor (ladrão) e limpeza final.' },
         { nome: 'Impermeabilização de Box / Áreas Molhadas (Argamassa Polimérica)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 35,00 a R$ 55,00', precoMedio: 45, matKey: 'impermeab_box', desc: 'Limpeza da base, aplicação de 3 demãos cruzadas de argamassa polimérica impermeabilizante com tela de poliéster em ralos e rodapés, e teste de lâmina d\'água.' },
@@ -1354,6 +1461,7 @@
         { nome: 'Instalação de Portas, Batentes e Fechaduras', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 140,00 a R$ 240,00', precoMedio: 185, matKey: 'portas', desc: 'Chumbamento/fixação de batentes em prumo com espuma expansiva, instalação de dobradiças, ajuste da folha da porta, fechadura e guarnições.' },
         { nome: 'Instalação de Janelas / Esquadrias', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 150,00 a R$ 260,00', precoMedio: 195, matKey: 'esquadrias', desc: 'Instalação nivelada e aprumada de janelas/esquadrias com vedação perimetral em silicone/PU contra infiltrações de chuva e teste de abertura.' },
         { nome: 'Instalação de Bancadas, Soleiras e Peitoris', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 70,00 a R$ 130,00', precoMedio: 95, matKey: 'bancadas', desc: 'Nivelamento, fixação com chumbadores/argamassa adequada, acabamento de silicone/massa plástica e conferência de esquadro em pedras e soleiras.' },
+        { nome: 'Instalação de Box de Vidro / Blindex (Banheiro)', unidade: 'unidade', cobranca: 'ponto', faixa: 'R$ 160,00 a R$ 280,00', precoMedio: 210, matKey: 'box_banheiro', desc: 'Perfuração cuidadosa em porcelanato/revestimento sem trincar, fixação de perfis e trilhos em nível, montagem das folhas de vidro temperado e vedação completa com silicone antimofo.' },
         { nome: 'Limpeza Pós-Obra / Entrega do Ambiente', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 12,00 a R$ 24,00', precoMedio: 18, matKey: 'limpeza', desc: 'Remoção de respingos de tinta, gesso e argamassa com produtos adequados sem riscar pisos/vidros, deixando o imóvel limpo para entrega.' }
       ]
     };
@@ -2227,7 +2335,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     window.atualizarTransacoesNuvem = function(dados) { transacoes = dados; if(!document.getElementById('aba-financeiro').classList.contains('hidden')) atualizarDashboardFinanceiro(); };
 
     history.replaceState({ aba: 'novo' }, '', '#novo');
-    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
+    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
 
     let servicosContador = 0; let orcamentoEditandoId = null;
 
@@ -2287,6 +2395,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if (aba === 'lista') renderizarListaOrcamentos();
       if (aba === 'clientes') renderizarListaClientes(); 
       if (aba === 'financeiro') { renderizarListaClientes(); atualizarDashboardFinanceiro(); }
+      const fabAudio = document.getElementById('fab-orcar-audio');
+      if (fabAudio) fabAudio.classList.toggle('hidden', aba !== 'novo');
       if (registrarHistorico) history.pushState({ aba: aba }, '', '#' + aba);
     }
 
@@ -2963,6 +3073,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       atualizarBotoesSeletorServico(id);
       atualizarAparenciaBotaoSugerirMateriais(id);
     }
+
     function alternarCampoTipoServico(id, focar = true, subPreSelecionado = '', ajustarCobranca = true) {
       const tipo = document.getElementById(`serv-tipo-${id}`).value;
       const boxCustom = document.getElementById(`box-tipo-custom-${id}`);
@@ -2993,6 +3104,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       atualizarBotoesSeletorServico(id);
       atualizarAparenciaBotaoSugerirMateriais(id);
     }
+
 
     function alternarSubservico(id) {
       const macro = document.getElementById(`serv-tipo-${id}`)?.value || '';
@@ -3082,6 +3194,544 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       }
       atualizarBotoesSeletorServico(id);
       atualizarAparenciaBotaoSugerirMateriais(id);
+    }
+
+    // ==============================================================
+    // ORÇAR POR ÁUDIO COM IA (CLOUDFLARE WORKER + GEMINI FLASH)
+    // ==============================================================
+    const ORCA_AUDIO_WORKER_URL = 'https://orcaobra-audio.priana2023.workers.dev';
+    let audioRecorderState = {
+      recorder: null,
+      stream: null,
+      chunks: [],
+      timerId: null,
+      segundos: 0,
+      cancelado: false,
+      mimeType: 'audio/webm',
+      empilhouHistorico: false
+    };
+
+    function setEstadoModalAudio(estado, msgErro = '') {
+      ['pronto', 'gravando', 'processando', 'erro'].forEach(est => {
+        const el = document.getElementById(`audio-estado-${est}`);
+        if (el) el.classList.toggle('hidden', est !== estado);
+      });
+      if (estado === 'erro') {
+        const errEl = document.getElementById('audio-erro-mensagem');
+        if (errEl) errEl.innerText = msgErro || 'Erro ao processar áudio.';
+      }
+    }
+
+    function resetarModalOrcarAudio() {
+      pararStreamsAudio();
+      audioRecorderState.chunks = [];
+      audioRecorderState.segundos = 0;
+      audioRecorderState.cancelado = false;
+      const timerEl = document.getElementById('audio-timer-gravacao');
+      if (timerEl) timerEl.innerText = '00:00 / 03:00';
+      setEstadoModalAudio('pronto');
+    }
+
+    function temServicoPreenchidoNoFormulario() {
+      const cards = document.querySelectorAll('[id^="card-servico-"]');
+      for (const c of cards) {
+        const id = c.id.replace('card-servico-', '');
+        const q = document.getElementById(`serv-qtd-${id}`)?.value?.trim() || '';
+        const m = document.getElementById(`serv-mat-lista-${id}`)?.value?.trim() || '';
+        if (q || m) return true;
+      }
+      return false;
+    }
+
+    function pararStreamsAudio() {
+      if (audioRecorderState.timerId) {
+        clearInterval(audioRecorderState.timerId);
+        audioRecorderState.timerId = null;
+      }
+      if (audioRecorderState.stream) {
+        try { audioRecorderState.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        audioRecorderState.stream = null;
+      }
+    }
+
+    function abrirModalOrcarAudio() {
+      const modal = document.getElementById('modal-orcar-audio');
+      if (!modal) return;
+      resetarModalOrcarAudio();
+      const wrapSub = document.getElementById('audio-wrap-substituir');
+      const chkSub = document.getElementById('audio-chk-substituir');
+      const dicaInicial = document.getElementById('audio-dica-inicial');
+      const dicaEdicao = document.getElementById('audio-dica-edicao');
+      const jaTemPreenchido = temServicoPreenchidoNoFormulario();
+      if (wrapSub) wrapSub.classList.toggle('hidden', !jaTemPreenchido);
+      if (chkSub) chkSub.checked = false;
+      if (dicaInicial) dicaInicial.classList.toggle('hidden', jaTemPreenchido);
+      if (dicaEdicao) dicaEdicao.classList.toggle('hidden', !jaTemPreenchido);
+      if (!audioRecorderState.empilhouHistorico) {
+        audioRecorderState.empilhouHistorico = true;
+        history.pushState({ modal: 'orcar-audio' }, '', '#orcar-audio');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalOrcarAudio(semHistorico = false) {
+      if (audioRecorderState.recorder && audioRecorderState.recorder.state === 'recording') {
+        audioRecorderState.cancelado = true;
+        try { audioRecorderState.recorder.stop(); } catch (e) {}
+      }
+      pararStreamsAudio();
+      const modal = document.getElementById('modal-orcar-audio');
+      if (modal) modal.classList.add('hidden');
+      if (audioRecorderState.empilhouHistorico) {
+        audioRecorderState.empilhouHistorico = false;
+        if (!semHistorico && location.hash === '#orcar-audio') {
+          history.back();
+        }
+      }
+    }
+
+    function gerarResumoCatalogoParaIA() {
+      const lista = LISTA_MACROS_SERVICOS.map(macro => {
+        const subs = (CATALOGO_SERVICOS_MACRO[macro] || []).map(s => `${s.nome} [${s.cobranca}]`).join(' | ');
+        return `- ${macro}: ${subs}`;
+      }).join('\n');
+      return lista + `\n\nDICAS DE DESAMBIGUAÇÃO:\n- "nicho" ou "nicho de banheiro" sem mencionar drywall/gesso => use Alvenaria > "Abertura e Instalação de Nicho Embutido (Alvenaria / Banheiro)" (NÃO use Drywall!).\n- "pia", "cuba", "vaso", "chuveiro", "torneira" => use Hidráulica e Impermeabilização.\n- "porta", "janela", "box", "bancada", "soleira" => use Acabamento Geral e Reformas.\n- Se o serviço falado NÃO existir no catálogo (ex: piscina, ar-condicionado, energia solar, jardinagem, marcenaria), NÃO force um serviço parecido errado: use macro: "Outros Serviços", subtipo: "" e coloque o nome do serviço em "tipoCustom".`;
+    }
+
+    async function iniciarGravacaoAudio() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        setEstadoModalAudio('erro', 'Seu navegador não suporta gravação de áudio. Tente abrir pelo Chrome ou Safari atualizado.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioRecorderState.stream = stream;
+        audioRecorderState.chunks = [];
+        audioRecorderState.segundos = 0;
+        audioRecorderState.cancelado = false;
+
+        const candidatosMime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/aac'];
+        const mimeSuportado = candidatosMime.find(t => {
+          try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; }
+        }) || '';
+
+        const recorder = mimeSuportado ? new MediaRecorder(stream, { mimeType: mimeSuportado }) : new MediaRecorder(stream);
+        audioRecorderState.recorder = recorder;
+        audioRecorderState.mimeType = (recorder.mimeType || mimeSuportado || 'audio/webm').split(';')[0];
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioRecorderState.chunks.push(ev.data);
+        };
+
+        recorder.onstop = async () => {
+          pararStreamsAudio();
+          if (audioRecorderState.cancelado) {
+            resetarModalOrcarAudio();
+            return;
+          }
+          const blob = new Blob(audioRecorderState.chunks, { type: audioRecorderState.mimeType || 'audio/webm' });
+          if (!blob || blob.size < 400) {
+            setEstadoModalAudio('erro', 'Áudio muito curto ou vazio. Fale por pelo menos 2 segundos e tente novamente.');
+            return;
+          }
+          await enviarAudioParaWorker(blob, audioRecorderState.mimeType);
+        };
+
+        recorder.start(250);
+        setEstadoModalAudio('gravando');
+        const timerEl = document.getElementById('audio-timer-gravacao');
+        audioRecorderState.timerId = setInterval(() => {
+          audioRecorderState.segundos++;
+          const m = String(Math.floor(audioRecorderState.segundos / 60)).padStart(2, '0');
+          const s = String(audioRecorderState.segundos % 60).padStart(2, '0');
+          if (timerEl) timerEl.innerText = `${m}:${s} / 03:00`;
+          if (audioRecorderState.segundos >= 180) {
+            finalizarEEnviarAudio();
+          }
+        }, 1000);
+      } catch (err) {
+        pararStreamsAudio();
+        setEstadoModalAudio('erro', 'Permissão do microfone negada ou indisponível. Libere o microfone nas configurações do navegador.');
+      }
+    }
+
+    function cancelarGravacaoAudio() {
+      audioRecorderState.cancelado = true;
+      if (audioRecorderState.recorder && audioRecorderState.recorder.state === 'recording') {
+        try { audioRecorderState.recorder.stop(); } catch (e) {}
+      } else {
+        resetarModalOrcarAudio();
+      }
+    }
+
+    function finalizarEEnviarAudio() {
+      if (!audioRecorderState.recorder || audioRecorderState.recorder.state !== 'recording') return;
+      setEstadoModalAudio('processando');
+      try { audioRecorderState.recorder.stop(); } catch (e) {
+        setEstadoModalAudio('erro', 'Não foi possível finalizar a gravação.');
+      }
+    }
+
+    function blobParaBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || '');
+          const base64 = res.includes(',') ? res.split(',')[1] : res;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Falha ao ler áudio gravado.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function coletarContextoOrcamentoAtual() {
+      const servicosAtuais = [];
+      document.querySelectorAll('#container-servicos > [id^="card-servico-"]').forEach((card, idx) => {
+        const id = card.id.replace('card-servico-', '');
+        const macro = document.getElementById(`serv-tipo-${id}`)?.value || '';
+        const subtipo = document.getElementById(`serv-subtipo-${id}`)?.value || '';
+        const tipoCustom = document.getElementById(`serv-tipo-custom-${id}`)?.value || '';
+        const cobranca = document.getElementById(`serv-cobranca-${id}`)?.value || 'm2';
+        const materialTipo = document.getElementById(`serv-mat-tipo-${id}`)?.value || 'Somente Mão de Obra';
+        const qtd = parseFloat(document.getElementById(`serv-qtd-${id}`)?.value) || 0;
+        const valUnit = parseFloat(document.getElementById(`serv-val-unit-${id}`)?.value) || 0;
+        if (qtd > 0 || valUnit > 0 || (tipoCustom && tipoCustom.trim() !== '')) {
+          servicosAtuais.push({
+            item: idx + 1,
+            cardId: id,
+            macro,
+            subtipo,
+            tipoCustom,
+            cobranca,
+            materialTipo,
+            qtd,
+            valUnit
+          });
+        }
+      });
+      return {
+        cliente: {
+          nome: document.getElementById('cli-nome')?.value?.trim() || '',
+          whats: document.getElementById('cli-whats')?.value?.trim() || '',
+          endereco: document.getElementById('cli-endereco')?.value?.trim() || ''
+        },
+        condicoes: {
+          prazo: document.getElementById('cond-prazo')?.value?.trim() || '',
+          pagto: document.getElementById('cond-pagto')?.value?.trim() || '',
+          validade: document.getElementById('cond-validade')?.value?.trim() || '',
+          garantia: document.getElementById('cond-garantia')?.value?.trim() || ''
+        },
+        servicos: servicosAtuais
+      };
+    }
+
+    async function enviarAudioParaWorker(blob, mimeType) {
+      setEstadoModalAudio('processando');
+      try {
+        const audioBase64 = await blobParaBase64(blob);
+        const contextoAtual = coletarContextoOrcamentoAtual();
+        const resp = await fetch(ORCA_AUDIO_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            audioBase64,
+            mimeType: mimeType || 'audio/webm',
+            catalogoResumo: gerarResumoCatalogoParaIA(),
+            orcamentoAtual: contextoAtual
+          })
+        });
+        const json = await resp.json();
+        if (!resp.ok || !json || !json.ok || !json.data) {
+          throw new Error((json && json.error) || `Erro HTTP ${resp.status} ao interpretar áudio.`);
+        }
+        const resumoAplicado = aplicarResultadoAudioOrcamento(json.data);
+        fecharModalOrcarAudio();
+        exibirToastFeedback(resumoAplicado.mensagem || '🎙️ Orçamento atualizado pelo áudio! Confira os valores.');
+      } catch (err) {
+        setEstadoModalAudio('erro', err.message || 'Erro de conexão com a IA. Verifique sua internet e tente novamente.');
+      }
+    }
+
+    function aplicarAlteracoesCardExistente(id, patch) {
+      if (!id || !patch) return false;
+      let alterado = false;
+      const selMacro = document.getElementById(`serv-tipo-${id}`);
+      const selSub = document.getElementById(`serv-subtipo-${id}`);
+      if (!selMacro) return false;
+
+      if (patch.macro && (patch.macro === 'Outros Serviços' || CATALOGO_SERVICOS_MACRO[patch.macro])) {
+        if (selMacro.value !== patch.macro) {
+          selMacro.value = patch.macro;
+          alternarCampoTipoServico(id, false, patch.subtipo || '', true);
+          alterado = true;
+        } else if (patch.subtipo && selSub && selSub.value !== patch.subtipo) {
+          selSub.value = patch.subtipo;
+          alternarSubservico(id);
+          alterado = true;
+        }
+      } else if (patch.subtipo && selSub && selSub.value !== patch.subtipo) {
+        const listaMacro = CATALOGO_SERVICOS_MACRO[selMacro.value] || [];
+        if (listaMacro.some(s => s.nome === patch.subtipo)) {
+          selSub.value = patch.subtipo;
+          alternarSubservico(id);
+          alterado = true;
+        }
+      }
+
+      const cobrancasValidas = ['m2', 'm3', 'ml', 'ponto', 'diaria', 'empreita'];
+      if (patch.cobranca && cobrancasValidas.includes(patch.cobranca)) {
+        const selCob = document.getElementById(`serv-cobranca-${id}`);
+        if (selCob && selCob.value !== patch.cobranca) {
+          selCob.value = patch.cobranca;
+          alternarCamposCobranca(id);
+          alterado = true;
+        }
+      }
+
+      let qtdMudou = false;
+      const qtdNum = parseFloat(patch.qtd);
+      if (!isNaN(qtdNum) && qtdNum > 0) {
+        const qtdEl = document.getElementById(`serv-qtd-${id}`);
+        if (qtdEl && parseFloat(qtdEl.value) !== qtdNum) {
+          qtdEl.value = qtdNum;
+          qtdMudou = true;
+          alterado = true;
+        }
+      }
+
+      const valNum = parseFloat(patch.valUnit);
+      if (!isNaN(valNum) && valNum > 0) {
+        const valEl = document.getElementById(`serv-val-unit-${id}`);
+        if (valEl) {
+          valEl.value = valNum;
+          alterado = true;
+        }
+      }
+
+      const matValido = ['Somente Mão de Obra', 'Mão de Obra + Material', 'Mão de Obra + Lista para o cliente'];
+      if (patch.materialTipo && matValido.includes(patch.materialTipo)) {
+        const selMat = document.getElementById(`serv-mat-tipo-${id}`);
+        if (selMat && selMat.value !== patch.materialTipo) {
+          selMat.value = patch.materialTipo;
+          alterado = true;
+        }
+      }
+
+      alternarCaixaMaterial(id);
+      const tM = document.getElementById(`serv-mat-tipo-${id}`)?.value;
+      if ((tM === 'Mão de Obra + Lista para o cliente' || tM === 'Mão de Obra + Material') && (qtdMudou || patch.subtipo || patch.macro)) {
+        calcularESugerirMateriais(id, false);
+      }
+
+      if (patch.obs && String(patch.obs).trim() !== '') {
+        const obsEl = document.getElementById(`serv-obs-${id}`);
+        if (obsEl) {
+          obsEl.value = String(patch.obs).trim();
+          alterado = true;
+        }
+      }
+
+      atualizarBotoesSeletorServico(id);
+      atualizarAparenciaBotaoSugerirMateriais(id);
+      return alterado;
+    }
+
+    function aplicarResultadoAudioOrcamento(data) {
+      if (!data || typeof data !== 'object') return { criados: 0, atualizados: 0, removidos: 0, mensagem: '' };
+
+      // 1. Cliente (preenche se vazio OU se vier preenchido no modo edição por voz)
+      if (data.cliente) {
+        const cliNomeEl = document.getElementById('cli-nome');
+        const cliWhatsEl = document.getElementById('cli-whats');
+        const cliEndEl = document.getElementById('cli-endereco');
+        if (cliNomeEl && data.cliente.nome && String(data.cliente.nome).trim()) {
+          if (!cliNomeEl.value.trim() || data.atualizarCliente) cliNomeEl.value = String(data.cliente.nome).trim();
+        }
+        if (cliWhatsEl && data.cliente.whats && String(data.cliente.whats).trim()) {
+          if (!cliWhatsEl.value.trim() || data.atualizarCliente) cliWhatsEl.value = String(data.cliente.whats).trim();
+        }
+        if (cliEndEl && data.cliente.endereco && String(data.cliente.endereco).trim()) {
+          if (!cliEndEl.value.trim() || data.atualizarCliente) cliEndEl.value = String(data.cliente.endereco).trim();
+        }
+      }
+
+      // 2. Prazos, Pagamento, Validade e Garantia
+      if (data.condicoes && typeof data.condicoes === 'object') {
+        const mapaCond = {
+          prazo: 'cond-prazo',
+          pagto: 'cond-pagto',
+          validade: 'cond-validade',
+          garantia: 'cond-garantia'
+        };
+        Object.keys(mapaCond).forEach(k => {
+          const val = data.condicoes[k];
+          if (val && String(val).trim() !== '') {
+            const el = document.getElementById(mapaCond[k]);
+            if (el) el.value = String(val).trim();
+          }
+        });
+      }
+
+      const cardsVisuaisAntes = Array.from(document.querySelectorAll('#container-servicos > [id^="card-servico-"]'));
+      const matTiposValidos = ['Somente Mão de Obra', 'Mão de Obra + Material', 'Mão de Obra + Lista para o cliente'];
+      let atualizados = 0;
+      let removidos = 0;
+
+      // 3. Remover itens solicitados por voz (ex: "remove o item 1")
+      if (Array.isArray(data.removerItens) && data.removerItens.length > 0) {
+        data.removerItens.forEach(numItem => {
+          const idx = parseInt(numItem, 10) - 1;
+          const cardAlvo = cardsVisuaisAntes[idx];
+          if (cardAlvo && cardAlvo.parentNode) {
+            cardAlvo.remove();
+            removidos++;
+          }
+        });
+      }
+
+      // 4. Atualizar itens existentes por voz (ex: "muda o item 2 para 60 metros", "coloca lista para o cliente em tudo")
+      if (Array.isArray(data.atualizarItens) && data.atualizarItens.length > 0) {
+        data.atualizarItens.forEach(patch => {
+          if (!patch) return;
+          if (String(patch.item).toLowerCase() === 'todos') {
+            document.querySelectorAll('#container-servicos > [id^="card-servico-"]').forEach(c => {
+              const cid = c.id.replace('card-servico-', '');
+              if (aplicarAlteracoesCardExistente(cid, patch)) atualizados++;
+            });
+          } else {
+            const idx = parseInt(patch.item, 10) - 1;
+            const cardAlvo = cardsVisuaisAntes[idx];
+            if (cardAlvo && cardAlvo.parentNode) {
+              const cid = cardAlvo.id.replace('card-servico-', '');
+              if (aplicarAlteracoesCardExistente(cid, patch)) atualizados++;
+            }
+          }
+        });
+      }
+
+      // Fallback para atualizarMaterialTipo global
+      if (data.atualizarMaterialTipo && matTiposValidos.includes(data.atualizarMaterialTipo)) {
+        document.querySelectorAll('#container-servicos > [id^="card-servico-"]').forEach(card => {
+          const id = card.id.replace('card-servico-', '');
+          if (aplicarAlteracoesCardExistente(id, { materialTipo: data.atualizarMaterialTipo })) atualizados++;
+        });
+      }
+
+      // 5. Novos serviços a adicionar (suporta tanto data.adicionarServicos quanto data.servicos)
+      const listaNovos = Array.isArray(data.adicionarServicos)
+        ? data.adicionarServicos
+        : (Array.isArray(data.servicos) ? data.servicos : []);
+
+      // Substitui cards atuais apenas se o usuário marcou a caixinha "Substituir" ou se só havia 1 card inicial vazio
+      const cardsAtuais = document.querySelectorAll('#container-servicos > [id^="card-servico-"]');
+      const deveSubstituir = document.getElementById('audio-chk-substituir')?.checked;
+      if (listaNovos.length > 0) {
+        if (deveSubstituir && temServicoPreenchidoNoFormulario()) {
+          document.getElementById('container-servicos').innerHTML = '';
+          servicosContador = 0;
+        } else if (cardsAtuais.length === 1) {
+          const idUnico = cardsAtuais[0].id.replace('card-servico-', '');
+          const qtdUnico = document.getElementById(`serv-qtd-${idUnico}`)?.value?.trim() || '';
+          const matUnico = document.getElementById(`serv-mat-lista-${idUnico}`)?.value?.trim() || '';
+          if (!qtdUnico && !matUnico) {
+            cardsAtuais[0].remove();
+          }
+        }
+      }
+
+      let criados = 0;
+      listaNovos.forEach(s => {
+        adicionarServico();
+        const id = servicosContador;
+        criados++;
+
+        let macro = s.macro || 'Outros Serviços';
+        let subtipo = s.subtipo || '';
+        let tipoCustom = s.tipoCustom || '';
+
+        if (macro !== 'Outros Serviços' && !CATALOGO_SERVICOS_MACRO[macro]) {
+          const compat = MAPA_COMPAT_SERVICOS_ANTIGOS[macro];
+          if (compat) {
+            macro = compat.macro;
+            if (!subtipo) subtipo = compat.subtipo;
+          } else {
+            tipoCustom = tipoCustom || subtipo || macro;
+            macro = 'Outros Serviços';
+          }
+        } else if (macro !== 'Outros Serviços' && CATALOGO_SERVICOS_MACRO[macro] && subtipo) {
+          const listaMacro = CATALOGO_SERVICOS_MACRO[macro];
+          const matchSub = listaMacro.find(item => item.nome.toLowerCase() === String(subtipo).trim().toLowerCase());
+          if (matchSub) {
+            subtipo = matchSub.nome;
+          } else {
+            // Se a IA inventou um subtipo fora do catálogo, joga direto para Outros Serviços na caixinha azul
+            tipoCustom = tipoCustom || subtipo;
+            macro = 'Outros Serviços';
+            subtipo = '';
+          }
+        }
+
+        const selMacro = document.getElementById(`serv-tipo-${id}`);
+        if (selMacro) selMacro.value = macro;
+        if (macro === 'Outros Serviços') {
+          const customEl = document.getElementById(`serv-tipo-custom-${id}`);
+          if (customEl) customEl.value = tipoCustom || s.subtipo || 'Serviço Personalizado';
+          alternarCampoTipoServico(id, false);
+        } else {
+          alternarCampoTipoServico(id, false, subtipo, true);
+        }
+
+        const cobrancasValidas = ['m2', 'm3', 'ml', 'ponto', 'diaria', 'empreita'];
+        if (s.cobranca && cobrancasValidas.includes(s.cobranca)) {
+          const selCob = document.getElementById(`serv-cobranca-${id}`);
+          if (selCob && selCob.value !== s.cobranca) {
+            selCob.value = s.cobranca;
+            alternarCamposCobranca(id);
+          }
+        }
+
+        const qtdNum = parseFloat(s.qtd);
+        if (!isNaN(qtdNum) && qtdNum > 0) {
+          const qtdEl = document.getElementById(`serv-qtd-${id}`);
+          if (qtdEl) qtdEl.value = qtdNum;
+        }
+
+        const valNum = parseFloat(s.valUnit);
+        if (!isNaN(valNum) && valNum > 0) {
+          const valEl = document.getElementById(`serv-val-unit-${id}`);
+          if (valEl) valEl.value = valNum;
+        }
+
+        if (s.materialTipo && matTiposValidos.includes(s.materialTipo)) {
+          const selMat = document.getElementById(`serv-mat-tipo-${id}`);
+          if (selMat) selMat.value = s.materialTipo;
+        }
+        alternarCaixaMaterial(id);
+
+        if (s.obs && String(s.obs).trim() !== '') {
+          const obsEl = document.getElementById(`serv-obs-${id}`);
+          if (obsEl) obsEl.value = String(s.obs).trim();
+        }
+
+        atualizarBotoesSeletorServico(id);
+        atualizarAparenciaBotaoSugerirMateriais(id);
+      });
+
+      calcularTotalGeral();
+
+      const partesMsg = [];
+      if (criados > 0) partesMsg.push(`${criados} adicionado(s)`);
+      if (atualizados > 0) partesMsg.push(`${atualizados} atualizado(s)`);
+      if (removidos > 0) partesMsg.push(`${removidos} removido(s)`);
+      const mensagem = partesMsg.length > 0
+        ? `🎙️ Orçamento atualizado por áudio (${partesMsg.join(', ')})!`
+        : '🎙️ Dados do orçamento atualizados pelo áudio!';
+
+      return { criados, atualizados, removidos, mensagem };
     }
 
     function aoDigitarQtdServico(id) {
@@ -3601,6 +4251,18 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`${key === 'portas' ? 'Kits porta (folha, batente, guarnições, dobradiças e fechadura)' : 'Janelas / Esquadrias (conforme vãos)'}: ${qtd} un`);
         itens.push(`Espuma expansiva de poliuretano para fixação: ${Math.max(1, Math.ceil(qtd / 2))} lata(s)`);
         itens.push(`Silicone / Selante PU para vedação perimetral: ${Math.max(1, Math.ceil(qtd / 3))} tubo(s)`);
+      }
+      else if (key === 'nicho_alvenaria') {
+        const sacosArg = Math.max(1, Math.ceil(qtd / 2));
+        itens.push(`Nicho embutido (porcelanato, mármore ou granito — escolha do cliente): ${qtd} un`);
+        itens.push(`Argamassa AC-III (para chumbamento e requadro): ${sacosArg} saco(s) de 20kg`);
+        itens.push(`Argamassa polimérica impermeabilizante (fundo do nicho): 1 caixa de 4kg`);
+        itens.push(`Silicone PU / Selante antimofo e Rejunte flexível: ${Math.max(1, Math.ceil(qtd / 2))} tubo(s)`);
+      }
+      else if (key === 'box_banheiro') {
+        itens.push(`Kit Box de Vidro Temperado 8mm (vidros + trilhos/ferragens — escolha do cliente): ${qtd} conjunto(s)`);
+        itens.push(`Silicone acético antimofo transparente (vedação completa): ${Math.max(1, qtd)} tubo(s)`);
+        itens.push(`Buchas S6/S8 e parafusos de aço inox (inclusos ou reforço)`);
       }
       else if (key === 'bancadas') {
         itens.push(`Pedras / Bancadas / Soleiras sob medida: ~${qtd} metros lineares`);
