@@ -2350,7 +2350,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     }
         // ===== COMPARTILHAR PDF (início) =====
     function baixarBlobPDF(blob, nomeArquivo) {
-      const url = URL.createObjectURL(blob);
+      const pdfBlob = (blob && blob.type === 'application/pdf') ? blob : new Blob([blob], { type: 'application/pdf' });
+      const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url; a.download = nomeArquivo;
       document.body.appendChild(a); a.click(); a.remove();
@@ -2369,7 +2370,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       const limpar = () => document.querySelectorAll('.html2pdf__overlay').forEach(e => e.remove());
       limpar();
       const numero = String(orcamento.numero || 0).padStart(4, '0');
-      const nomeArquivo = `Orcamento_${orcamento.cliente.nome.replace(/\s+/g, '_')}_${numero}.pdf`;
+      const nomeLimpo = (orcamento.cliente.nome || 'Cliente').replace(/[^a-zA-Z0-9À-ÿ\s_-]/g, '').trim().replace(/\s+/g, '_');
+      const nomeArquivo = `Orcamento_${nomeLimpo || 'Cliente'}_${numero}.pdf`;
       let blob = null;
       try {
         popularTemplatePDF(orcamento);
@@ -2809,8 +2811,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         <p class="text-xs font-bold text-blue-900">Total: R$ 1.575,00</p>
         <div class="flex items-center gap-2 pt-1 flex-wrap">
           <span class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1"><i class="fa-solid fa-file-pdf text-red-400"></i> Orçamento</span>
-          <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1"><i class="fa-solid fa-share-nodes"></i> Compartilhar</span>
-          <span class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Whats</span>
+          <span class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i> Compartilhar</span>
         </div>
       `;
       container.prepend(exemplo);
@@ -5996,8 +5997,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
           ${item.status === 'Pendente' ? `<button onclick="editarOrcamento(${item.id})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1 shadow"><i class="fa-solid fa-pen"></i> Editar</button>` : ''}
           <button onclick="gerarPDF(${item.id})" class="bg-slate-800 hover:bg-black text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1 shadow"><i class="fa-solid fa-file-pdf text-red-400"></i> Orçamento</button>
           ${item.status === 'Aprovado' ? `<button onclick="abrirModalEditarContrato(${item.id})" class="bg-blue-800 hover:bg-blue-900 text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1 shadow"><i class="fa-solid fa-file-contract text-amber-300"></i> Contrato</button>` : ''}
-                    <button onclick="compartilharPDF(${item.id})" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1 shadow"><i class="fa-solid fa-share-nodes"></i> Compartilhar</button>
-          <button onclick="enviarWhatsApp(${item.id})" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1 shadow"><i class="fa-brands fa-whatsapp"></i> Whats</button>
+                    <button onclick="compartilharPDF(${item.id})" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow"><i class="fa-brands fa-whatsapp text-sm"></i> Compartilhar</button>
           <button onclick="excluirOrcamento(${item.id})" class="text-slate-400 hover:text-red-600 p-2 text-xs"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>
