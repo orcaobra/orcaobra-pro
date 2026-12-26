@@ -412,10 +412,11 @@
 
     <!-- ABA 4: FINANCEIRO -->
     <section id="aba-financeiro" class="bg-slate-50 p-4 sm:p-6 rounded-b-2xl shadow-sm border border-slate-200 hidden space-y-5">
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-        <button onclick="abrirModalTransacao('entrada')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 transition"><i class="fa-solid fa-arrow-down"></i> Nova Entrada</button>
-        <button onclick="abrirModalTransacao('saida')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 transition"><i class="fa-solid fa-arrow-up"></i> Nova Saída</button>
-        <button onclick="gerarPDFFinanceiro()" class="col-span-2 md:col-span-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 transition"><i class="fa-solid fa-file-pdf text-red-400"></i> Relatório PDF</button>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <button onclick="abrirModalTransacao('entrada')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 transition cursor-pointer"><i class="fa-solid fa-arrow-down"></i> Nova Entrada</button>
+        <button onclick="abrirModalTransacao('saida')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 transition cursor-pointer"><i class="fa-solid fa-arrow-up"></i> Nova Saída</button>
+        <button id="btn-audio-financeiro" type="button" onclick="abrirModalOrcarAudio('financeiro')" class="bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 border border-emerald-400/50 transition cursor-pointer"><i class="fa-solid fa-microphone text-emerald-400"></i> Lançar por Áudio</button>
+        <button onclick="gerarPDFFinanceiro()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2 transition cursor-pointer"><i class="fa-solid fa-file-pdf text-red-400"></i> Relatório PDF</button>
       </div>
 
       <div class="flex gap-2 mb-4 bg-white p-2 rounded-xl shadow-sm border border-slate-200">
@@ -850,9 +851,9 @@
         <div class="space-y-0.5">
           <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base"><i class="fa-solid fa-microphone"></i></span>
-            <h3 class="font-extrabold text-base sm:text-lg text-slate-800">Orçar por Áudio (IA)</h3>
+            <h3 id="modal-audio-titulo" class="font-extrabold text-base sm:text-lg text-slate-800">Orçar por Áudio (IA)</h3>
           </div>
-          <p class="text-xs text-slate-500">Fale os serviços, medidas e valores — o app preenche o orçamento e calcula os materiais para você.</p>
+          <p id="modal-audio-subtitulo" class="text-xs text-slate-500">Fale os serviços, medidas e valores — o app preenche o orçamento e calcula os materiais para você.</p>
         </div>
         <button type="button" onclick="fecharModalOrcarAudio()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
@@ -925,6 +926,15 @@
         <p class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Modo Assistente: o app já vê seu orçamento atual!</p>
         <p class="text-[11px] text-indigo-900 leading-relaxed">Você pode falar para <strong>alterar</strong> o que já está na tela, <strong>adicionar</strong> novos itens, <strong>remover</strong> ou mudar prazos:</p>
         <p class="text-[11px] italic text-indigo-700 bg-white/80 rounded-lg p-2 border border-indigo-100">"Ex.: Coloca lista de material pro cliente em tudo, muda o reboco para 60 metros, adiciona 5 tomadas a 55 reais e prazo de 15 dias."</p>
+      </div>
+      <div id="audio-dica-financeiro" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs text-emerald-950">
+        <p class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-wallet text-emerald-600"></i> Como lançar no Financeiro por áudio:</p>
+        <ul class="space-y-1 text-[11px] text-emerald-900 leading-snug">
+          <li><strong>💵 Tipo e Valor:</strong> Diga se entrou ou saiu dinheiro e o valor (R$)</li>
+          <li><strong>🏷️ Categoria:</strong> Ex.: Sinal / Entrada, Parcela, Serviço Fechado, Material de Construção, Combustível ou Ajudante</li>
+          <li><strong>👤 Cliente e Data:</strong> Nome do cliente (se houver) e a data (ex.: hoje, ontem)</li>
+        </ul>
+        <p class="text-[11px] italic text-emerald-800 bg-white/80 rounded-lg p-2 border border-emerald-100">"Ex.: Entrou 800 reais de sinal do cliente João hoje" ou "Gastei 240 reais de material de construção ontem."</p>
       </div>
     </div>
   </div>
@@ -1613,6 +1623,16 @@
     ];
 
     let dadosRegiaoAtiva = null;
+    const INDICES_SINAPI_ESTADO = {
+      SP: 1.12, RJ: 1.10, DF: 1.11, SC: 1.09, RS: 1.07, PR: 1.05, ES: 1.02, MG: 1.00,
+      GO: 0.99, MS: 1.01, MT: 1.03, BA: 0.94, PE: 0.94, CE: 0.92, RN: 0.93, PB: 0.91,
+      AL: 0.92, SE: 0.92, MA: 0.91, PI: 0.90, PA: 0.96, AM: 0.99, RO: 0.97, AC: 0.98,
+      AP: 0.99, RR: 0.99, TO: 0.95
+    };
+
+    function obterIndiceEstadoFallback(uf) {
+      return INDICES_SINAPI_ESTADO[String(uf || '').trim().toUpperCase()] || 1.0;
+    }
 
     function normalizarChaveRegiao(uf, cidade) {
       const ufClean = String(uf || '').trim().toLowerCase().replace(/[^a-z]/g, '');
@@ -1629,14 +1649,16 @@
     function aplicarPrecosRegionaisNaTabela() {
       const badgeEl = document.getElementById('badge-regiao-tabela-precos');
       const subEl = document.getElementById('subtitulo-regiao-tabela-precos');
+      const temPerfilCidade = !!(perfil && perfil.uf && perfil.cidade && String(perfil.cidade).trim() !== '');
       const fatores = (dadosRegiaoAtiva && dadosRegiaoAtiva.fatoresMaoObra) || null;
+      const fatorEstadoFallback = temPerfilCidade ? obterIndiceEstadoFallback(perfil.uf) : 1.0;
 
       TABELA_REFERENCIA_PRECOS.forEach(item => {
         const baseMed = item.precoMedioBase || item.precoMedio;
-        const rawFator = fatores ? Number(fatores[item.cat] || fatores.geral || 1) : 1;
+        const rawFator = fatores ? Number(fatores[item.cat] || fatores.geral || fatorEstadoFallback) : fatorEstadoFallback;
         const fator = Math.min(1.65, Math.max(0.65, isNaN(rawFator) ? 1 : rawFator));
 
-        if (!fatores || Math.abs(fator - 1) < 0.01) {
+        if (!temPerfilCidade && (!fatores || Math.abs(fator - 1) < 0.01)) {
           item.precoMedio = baseMed;
           item.faixa = item.faixaBase || item.faixa;
         } else {
@@ -1655,7 +1677,11 @@
       if (dadosRegiaoAtiva && dadosRegiaoAtiva.cidade && dadosRegiaoAtiva.uf) {
         const refLabel = dadosRegiaoAtiva.cidadeReferencia || `${dadosRegiaoAtiva.cidade} / ${dadosRegiaoAtiva.uf}`;
         if (badgeEl) badgeEl.innerText = `📍 ${refLabel}`;
-        if (subEl) subEl.innerText = `Valores ajustados para ${refLabel} (base regional — podem variar conforme complexidade da obra).`;
+        if (subEl) subEl.innerText = `Preços de referência ajustados para ${refLabel} (podem variar conforme complexidade da obra).`;
+      } else if (temPerfilCidade) {
+        const refPerfil = `${String(perfil.cidade).trim()} / ${String(perfil.uf).trim().toUpperCase()}`;
+        if (badgeEl) badgeEl.innerText = `📍 ${refPerfil}`;
+        if (subEl) subEl.innerText = `Preços de referência ajustados para a região de ${refPerfil} (base estadual ${perfil.uf.toUpperCase()}).`;
       } else {
         if (badgeEl) badgeEl.innerText = '📍 Média Nacional';
         if (subEl) subEl.innerText = 'Média de preços cobrados no Brasil para apoiar sua visita técnica e orçamentos.';
@@ -1671,9 +1697,9 @@
         const salvo = JSON.parse(localStorage.getItem('orca_precos_regiao_v1') || 'null');
         if (salvo && salvo.chave) {
           dadosRegiaoAtiva = salvo;
-          aplicarPrecosRegionaisNaTabela();
         }
       } catch (e) {}
+      aplicarPrecosRegionaisNaTabela();
     }
 
     function listaMateriaisFechadaParaPesquisaIA() {
@@ -1759,7 +1785,22 @@
         if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Preços ajustados e salvos para <strong>${payloadRegiao.cidadeReferencia}</strong>!</span>`;
       } catch (err) {
         console.warn('Erro ao pesquisar região:', err);
-        if (statusEl) statusEl.innerHTML = `<span class="text-amber-700">⚠️ Cidade salva (${cidade}/${uf}). Usando média nacional até a próxima sincronização.</span>`;
+        const ufUpper = String(uf).trim().toUpperCase();
+        const fatorUf = obterIndiceEstadoFallback(ufUpper);
+        const fallbackRegiao = {
+          chave,
+          uf: ufUpper,
+          cidade: String(cidade).trim(),
+          cidadeReferencia: `${String(cidade).trim()} / ${ufUpper}`,
+          nivel: 'estado_fallback',
+          fatoresMaoObra: { geral: fatorUf },
+          fatorMateriaisGeral: fatorUf,
+          materiais: {}
+        };
+        dadosRegiaoAtiva = fallbackRegiao;
+        localStorage.setItem('orca_precos_regiao_v1', JSON.stringify(fallbackRegiao));
+        aplicarPrecosRegionaisNaTabela();
+        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Preços ajustados para <strong>${fallbackRegiao.cidadeReferencia}</strong> (base estadual ${ufUpper}).</span>`;
       }
     }
 
@@ -1780,6 +1821,10 @@
     function abrirModalTabelaPrecos() {
       localStorage.setItem('orca_tabela_precos_vista', 'true');
       verificarStatusBotaoTabelaPrecos();
+      aplicarPrecosRegionaisNaTabela();
+      if (perfil && perfil.uf && perfil.cidade && (!dadosRegiaoAtiva || dadosRegiaoAtiva.nivel === 'estado_fallback')) {
+        carregarOuPesquisarRegiao(perfil.uf, perfil.cidade);
+      }
       history.pushState({ modal: true }, '', '#tabela-precos');
       const modal = document.getElementById('modal-tabela-precos');
       if (modal) {
@@ -2558,10 +2603,9 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     window.atualizarClientesNuvem = function(dados) { clientesBD = dados; if(!document.getElementById('aba-clientes').classList.contains('hidden')) renderizarListaClientes(); };
     window.atualizarTransacoesNuvem = function(dados) { transacoes = dados; if(!document.getElementById('aba-financeiro').classList.contains('hidden')) atualizarDashboardFinanceiro(); };
 
+    let servicosContador = 0; let orcamentoEditandoId = null; let abaAtivaAtual = 'novo';
     history.replaceState({ aba: 'novo' }, '', '#novo');
-    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba('novo', false); } });
-
-    let servicosContador = 0; let orcamentoEditandoId = null;
+    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba(abaAtivaAtual || 'novo', false); } });
 
     function inicializarAppGeral() {
       try { localStorage.setItem('orca_ja_acessou_v1', '1'); } catch (e) {}
@@ -2872,6 +2916,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     }
 
     function mudarAba(aba, registrarHistorico = true) {
+      abaAtivaAtual = aba;
       const abas = ['novo', 'lista', 'clientes', 'financeiro'];
       abas.forEach(id => {
         const btn = document.getElementById('tab-btn-' + id); const section = document.getElementById('aba-' + id);
@@ -3687,6 +3732,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     // ==============================================================
     const ORCA_AUDIO_WORKER_URL = 'https://orcaobra-audio.priana2023.workers.dev';
     let audioRecorderState = {
+      modo: 'orcamento', // 'orcamento' | 'financeiro'
       recorder: null,
       stream: null,
       chunks: [],
@@ -3740,22 +3786,41 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       }
     }
 
-    function abrirModalOrcarAudio() {
+    function abrirModalOrcarAudio(modo = 'orcamento') {
       const modal = document.getElementById('modal-orcar-audio');
       if (!modal) return;
+      audioRecorderState.modo = (modo === 'financeiro') ? 'financeiro' : 'orcamento';
       resetarModalOrcarAudio();
+
+      const tituloEl = document.getElementById('modal-audio-titulo');
+      const subEl = document.getElementById('modal-audio-subtitulo');
       const wrapSub = document.getElementById('audio-wrap-substituir');
       const chkSub = document.getElementById('audio-chk-substituir');
       const dicaInicial = document.getElementById('audio-dica-inicial');
       const dicaEdicao = document.getElementById('audio-dica-edicao');
-      const jaTemPreenchido = temServicoPreenchidoNoFormulario();
-      if (wrapSub) wrapSub.classList.toggle('hidden', !jaTemPreenchido);
-      if (chkSub) chkSub.checked = false;
-      if (dicaInicial) dicaInicial.classList.toggle('hidden', jaTemPreenchido);
-      if (dicaEdicao) dicaEdicao.classList.toggle('hidden', !jaTemPreenchido);
+      const dicaFin = document.getElementById('audio-dica-financeiro');
+
+      if (audioRecorderState.modo === 'financeiro') {
+        if (tituloEl) tituloEl.innerText = 'Lançar no Financeiro por Áudio (IA)';
+        if (subEl) subEl.innerText = 'Fale se entrou ou saiu dinheiro, o valor, categoria, cliente e data.';
+        if (wrapSub) wrapSub.classList.add('hidden');
+        if (dicaInicial) dicaInicial.classList.add('hidden');
+        if (dicaEdicao) dicaEdicao.classList.add('hidden');
+        if (dicaFin) dicaFin.classList.remove('hidden');
+      } else {
+        if (tituloEl) tituloEl.innerText = 'Orçar por Áudio (IA)';
+        if (subEl) subEl.innerText = 'Fale os serviços, medidas e valores — o app preenche o orçamento e calcula os materiais para você.';
+        const jaTemPreenchido = temServicoPreenchidoNoFormulario();
+        if (wrapSub) wrapSub.classList.toggle('hidden', !jaTemPreenchido);
+        if (chkSub) chkSub.checked = false;
+        if (dicaInicial) dicaInicial.classList.toggle('hidden', jaTemPreenchido);
+        if (dicaEdicao) dicaEdicao.classList.toggle('hidden', !jaTemPreenchido);
+        if (dicaFin) dicaFin.classList.add('hidden');
+      }
+
       if (!audioRecorderState.empilhouHistorico) {
         audioRecorderState.empilhouHistorico = true;
-        history.pushState({ modal: 'orcar-audio' }, '', '#orcar-audio');
+        history.pushState({ modal: 'orcar-audio', aba: abaAtivaAtual }, '', '#orcar-audio');
       }
       modal.classList.remove('hidden');
     }
@@ -3915,10 +3980,81 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       };
     }
 
+    function coletarClientesParaFinanceiroIA() {
+      const nomes = new Set();
+      (clientesBD || []).forEach(c => { if (c && c.nome) nomes.add(c.nome.trim()); });
+      (orcamentos || []).forEach(o => { if (o && o.cliente && o.cliente.nome) nomes.add(o.cliente.nome.trim()); });
+      return Array.from(nomes);
+    }
+
+    function aplicarResultadoAudioFinanceiro(data) {
+      if (!data || typeof data !== 'object') return false;
+      const tipo = (data.tipo === 'saida') ? 'saida' : 'entrada';
+      abrirModalTransacao(tipo);
+
+      const catSelect = document.getElementById('trans-categoria');
+      if (catSelect && data.categoria) {
+        const opcoes = Array.from(catSelect.options).map(o => o.value);
+        const matchExato = opcoes.find(v => v.toLowerCase() === String(data.categoria).trim().toLowerCase());
+        catSelect.value = matchExato || 'Outros';
+      }
+
+      const valNum = parseFloat(data.valor);
+      if (!isNaN(valNum) && valNum > 0) {
+        document.getElementById('trans-valor').value = valNum.toFixed(2);
+      }
+
+      if (data.data && /^\d{4}-\d{2}-\d{2}$/.test(String(data.data).trim())) {
+        document.getElementById('trans-data').value = String(data.data).trim();
+      }
+
+      if (data.cliente && String(data.cliente).trim() !== '') {
+        const cliSelect = document.getElementById('trans-cliente');
+        if (cliSelect) {
+          const alvoLower = String(data.cliente).trim().toLowerCase();
+          const opMatch = Array.from(cliSelect.options).find(o =>
+            o.value && (o.value.toLowerCase() === alvoLower || o.value.toLowerCase().includes(alvoLower))
+          );
+          if (opMatch) {
+            cliSelect.value = opMatch.value;
+            atualizarOrcamentosDaTransacao();
+          }
+        }
+      }
+
+      if (data.obs && String(data.obs).trim() !== '') {
+        document.getElementById('trans-obs').value = String(data.obs).trim();
+      }
+      return true;
+    }
+
     async function enviarAudioParaWorker(blob, mimeType) {
       setEstadoModalAudio('processando');
       try {
         const audioBase64 = await blobParaBase64(blob);
+        if (audioRecorderState.modo === 'financeiro') {
+          const dataHoje = new Date().toISOString().split('T')[0];
+          const respFin = await fetch(ORCA_AUDIO_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'financeiro_audio',
+              audioBase64,
+              mimeType: mimeType || 'audio/webm',
+              dataHoje,
+              clientesLista: coletarClientesParaFinanceiroIA()
+            })
+          });
+          const jsonFin = await respFin.json();
+          if (!respFin.ok || !jsonFin || !jsonFin.ok || !jsonFin.data) {
+            throw new Error((jsonFin && jsonFin.error) || `Erro HTTP ${respFin.status} ao interpretar áudio financeiro.`);
+          }
+          fecharModalOrcarAudio(true);
+          aplicarResultadoAudioFinanceiro(jsonFin.data);
+          exibirToastFeedback('🎙️ Lançamento preenchido pelo áudio! Confira e clique em Salvar.');
+          return;
+        }
+
         const contextoAtual = coletarContextoOrcamentoAtual();
         const resp = await fetch(ORCA_AUDIO_WORKER_URL, {
           method: 'POST',
