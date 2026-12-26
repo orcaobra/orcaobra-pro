@@ -140,13 +140,22 @@
     <div id="form-auth-login" class="space-y-3 text-xs">
       <div><label class="block font-semibold mb-1 text-slate-600">E-mail</label><input type="email" id="auth-email-login" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
       <div><label class="block font-semibold mb-1 text-slate-600">Senha</label><input type="password" id="auth-senha-login" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
-      <button onclick="executarLogin()" class="w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow transition text-sm">Entrar no Aplicativo</button>
+      <button onclick="executarLogin()" class="w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow transition text-sm cursor-pointer">Entrar no Aplicativo</button>
     </div>
     <div id="form-auth-cad" class="space-y-3 text-xs hidden">
-      <div><label class="block font-semibold mb-1 text-slate-600">Seu Nome / Empresa</label><input type="text" id="auth-nome-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
-      <div><label class="block font-semibold mb-1 text-slate-600">E-mail</label><input type="email" id="auth-email-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
-      <div><label class="block font-semibold mb-1 text-slate-600">Senha (Mín. 6)</label><input type="password" id="auth-senha-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"></div>
-      <button onclick="executarCadastro()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm">Criar Conta e Acessar</button>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-[11px] text-blue-900 leading-snug">
+        <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
+        <strong>Primeiro acesso?</strong> Preencha abaixo usando o <strong>mesmo e-mail da compra</strong> e crie uma senha de pelo menos 6 dígitos.
+      </div>
+      <div><label class="block font-semibold mb-1 text-slate-600">Seu Nome / Empresa</label><input type="text" id="auth-nome-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ex: João Silva Reformas"></div>
+      <div><label class="block font-semibold mb-1 text-slate-600">E-mail cadastrado na compra *</label><input type="email" id="auth-email-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" placeholder="seu@email.com"></div>
+      <div><label class="block font-semibold mb-1 text-slate-600">Crie uma Senha (mín. 6 dígitos ou letras) *</label><input type="password" id="auth-senha-cad" class="w-full border rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ex: 123456"></div>
+      <button onclick="executarCadastro()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow transition text-sm cursor-pointer">Criar Conta e Acessar</button>
+    </div>
+    <div class="border-t pt-3 text-center">
+      <a href="https://wa.me/639203621204?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20para%20acessar%20o%20Or%C3%A7aObra%20Pro" target="_blank" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+        <i class="fa-brands fa-whatsapp text-base text-green-600"></i> Precisa de ajuda? Fale com o Suporte
+      </a>
     </div>
   </div>
 
@@ -487,6 +496,38 @@
         <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 uppercase">Chave Pix para Sinal</label><input type="text" id="prof-pix" class="w-full border rounded-xl p-2.5 text-sm"></div>
         <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 uppercase">Nome do Titular da Conta Pix</label><input type="text" id="prof-pix-titular" class="w-full border rounded-xl p-2.5 text-sm" placeholder="Ex: João da Silva / Banco X"></div>
       </div>
+      <div id="box-regiao-perfil" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-bold text-slate-700 uppercase flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot text-blue-600"></i> Sua Região (Preços Locais)
+          </label>
+          <button type="button" id="btn-alterar-cidade-perfil" onclick="desbloquearCidadePerfil()" class="hidden text-[11px] font-bold text-blue-700 hover:underline cursor-pointer">
+            Alterar cidade
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Estado (UF)</label>
+            <select id="prof-uf" class="w-full border rounded-xl p-2 text-sm bg-white">
+              <option value="">UF</option>
+              <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option>
+              <option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option>
+              <option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+              <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option>
+              <option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option>
+              <option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+              <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Cidade</label>
+            <input type="text" id="prof-cidade" class="w-full border rounded-xl p-2 text-sm bg-white" placeholder="Ex: Porto Alegre">
+          </div>
+        </div>
+        <p id="status-regiao-perfil" class="text-[11px] text-slate-500 leading-snug">
+          Informe sua cidade para ajustar a Tabela de Preços e a Lista de Compras à sua região.
+        </p>
+      </div>
       <div class="space-y-2 border-t pt-3">
         <h4 class="text-xs font-bold text-slate-700 uppercase">Valores Padrão de Mão de Obra (R$)</h4>
         <div class="grid grid-cols-3 gap-2">
@@ -495,7 +536,10 @@
           <div><label class="block text-[11px] font-semibold text-slate-500">Por Diária</label><input type="number" id="prof-padrao-diaria" class="w-full border rounded-xl p-2 text-sm" placeholder="0.00"></div>
         </div>
       </div>
-      <button onclick="salvarPerfil()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition text-sm">Salvar Alterações</button>
+      <button id="btn-salvar-perfil" onclick="salvarPerfil()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow transition text-sm cursor-pointer">Salvar Alterações</button>
+      <button type="button" id="btn-rever-tutorial-perfil" onclick="toggleModalPerfil(); iniciarTutorialGuiado(true);" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+        <i class="fa-solid fa-route"></i> Rever Tutorial Guiado do Aplicativo
+      </button>
 
       <!-- SEÇÃO DE PLANOS E RENOVAÇÃO NO PERFIL -->
       <div class="border-t pt-4 mt-3 space-y-3">
@@ -699,11 +743,12 @@
       <!-- Cabeçalho -->
       <div class="flex justify-between items-start border-b pb-3 shrink-0">
         <div class="space-y-0.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xl">📊</span>
             <h3 class="font-extrabold text-base sm:text-lg text-slate-800">Tabela de Referência de Mão de Obra</h3>
+            <span id="badge-regiao-tabela-precos" class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">📍 Média Nacional</span>
           </div>
-          <p class="text-xs text-slate-500">Média de preços cobrados no Brasil para apoiar sua visita técnica e orçamentos.</p>
+          <p id="subtitulo-regiao-tabela-precos" class="text-xs text-slate-500">Média de preços cobrados no Brasil para apoiar sua visita técnica e orçamentos.</p>
         </div>
         <button onclick="fecharModalTabelaPrecos()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
@@ -889,6 +934,26 @@
     <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs"><i class="fa-solid fa-microphone"></i></span>
     <span>Áudio IA</span>
   </button>
+
+  <!-- ============================================================== -->
+  <!-- CARD FLUTUANTE: TUTORIAL GUIADO PASSO A PASSO -->
+  <!-- ============================================================== -->
+  <div id="tutorial-guiado-card" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[80] w-[95%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border-2 border-amber-400 p-4 space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <span id="tut-badge-etapa" class="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">Passo 1 de 9</span>
+      <button type="button" onclick="encerrarTutorialGuiado()" class="text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">Pular tutorial ✕</button>
+    </div>
+    <h4 id="tut-titulo" class="font-extrabold text-sm sm:text-base text-amber-300 leading-snug"></h4>
+    <p id="tut-texto" class="text-xs text-slate-200 leading-relaxed"></p>
+    <div class="flex items-center justify-between gap-2 pt-1">
+      <button type="button" id="tut-btn-voltar" onclick="navegarTutorialGuiado(-1)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer">
+        ← Anterior
+      </button>
+      <button type="button" id="tut-btn-proximo" onclick="navegarTutorialGuiado(1)" class="flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+        Próximo →
+      </button>
+    </div>
+  </div>
 
   <!-- ============================================================== -->
   <!-- MODAL: CENTRAL DE MENSAGENS WHATSAPP INTELIGENTE -->
@@ -1258,6 +1323,9 @@
       } else {
         if (typeof unsubscribeAssinatura === 'function') { unsubscribeAssinatura(); unsubscribeAssinatura = null; }
         usuarioAtual = null; document.getElementById('screen-auth').classList.remove('hidden'); document.getElementById('app-main-content').classList.add('hidden'); document.getElementById('btn-perfil').classList.add('hidden'); document.getElementById('btn-logout').classList.add('hidden'); document.getElementById('user-status-badge').innerText = ''; document.getElementById('banner-assinatura-bloqueada').classList.add('hidden');
+        if (!localStorage.getItem('orca_ja_acessou_v1') && typeof window.mudarAbaAuth === 'function') {
+          window.mudarAbaAuth('cad');
+        }
       }
     });
 
@@ -1351,11 +1419,12 @@
       }
     }
     window.verificarAssinaturaUsuario = verificarAssinaturaUsuario;
-    window.mudarAbaAuth = function(aba) { if (aba === 'login') { document.getElementById('form-auth-login').classList.remove('hidden'); document.getElementById('form-auth-cad').classList.add('hidden'); document.getElementById('tab-auth-login').className = "flex-1 py-2 border-b-2 border-blue-800 text-blue-800"; document.getElementById('tab-auth-cad').className = "flex-1 py-2 border-b-2 border-transparent text-slate-400"; } else { document.getElementById('form-auth-cad').classList.remove('hidden'); document.getElementById('form-auth-login').classList.add('hidden'); document.getElementById('tab-auth-cad').className = "flex-1 py-2 border-b-2 border-blue-800 text-blue-800"; document.getElementById('tab-auth-login').className = "flex-1 py-2 border-b-2 border-transparent text-slate-400"; } };
   </script>
 
   <!-- LÓGICA DO APLICATIVO -->
   <script>
+    window.mudarAbaAuth = function(aba) { if (aba === 'login') { document.getElementById('form-auth-login').classList.remove('hidden'); document.getElementById('form-auth-cad').classList.add('hidden'); document.getElementById('tab-auth-login').className = "flex-1 py-2 border-b-2 border-blue-800 text-blue-800"; document.getElementById('tab-auth-cad').className = "flex-1 py-2 border-b-2 border-transparent text-slate-400"; } else { document.getElementById('form-auth-cad').classList.remove('hidden'); document.getElementById('form-auth-login').classList.add('hidden'); document.getElementById('tab-auth-cad').className = "flex-1 py-2 border-b-2 border-blue-800 text-blue-800"; document.getElementById('tab-auth-login').className = "flex-1 py-2 border-b-2 border-transparent text-slate-400"; } };
+    try { if (!localStorage.getItem('orca_ja_acessou_v1')) window.mudarAbaAuth('cad'); } catch(e) {}
      // ===== FUNÇÕES NOVAS (início) =====
     // ===== BÔNUS 5 & 6: TABELA DE PREÇOS & CENTRAL WHATSAPP (início) =====
     // ==============================================================
@@ -1530,16 +1599,169 @@
           unidade: sub.unidade,
           cobranca: sub.cobranca,
           faixa: sub.faixa,
+          faixaBase: sub.faixa,
           precoMedio: sub.precoMedio,
+          precoMedioBase: sub.precoMedio,
           obs: sub.desc
         }))
       ),
       // Diárias e Gestão de Equipe
-      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Mestre de Obras / Encarregado", unidade: "diária", cobranca: "diaria", faixa: "R$ 220,00 a R$ 320,00", precoMedio: 270, obs: "Gestão e fiscalização da obra (8 horas)" },
-      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Pedreiro Especialista / Azulejista Fino", unidade: "diária", cobranca: "diaria", faixa: "R$ 180,00 a R$ 250,00", precoMedio: 215, obs: "Acabamento e cortes técnicos (8 horas)" },
-      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Pedreiro Padrão / Eletricista / Pintor", unidade: "diária", cobranca: "diaria", faixa: "R$ 150,00 a R$ 200,00", precoMedio: 175, obs: "Produção diária (8 horas)" },
-      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Ajudante de Obra / Servente", unidade: "diária", cobranca: "diaria", faixa: "R$ 90,00 a R$ 130,00", precoMedio: 110, obs: "Carregamento, massas e limpeza (8 horas)" }
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Mestre de Obras / Encarregado", unidade: "diária", cobranca: "diaria", faixa: "R$ 220,00 a R$ 320,00", faixaBase: "R$ 220,00 a R$ 320,00", precoMedio: 270, precoMedioBase: 270, obs: "Gestão e fiscalização da obra (8 horas)" },
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Pedreiro Especialista / Azulejista Fino", unidade: "diária", cobranca: "diaria", faixa: "R$ 180,00 a R$ 250,00", faixaBase: "R$ 180,00 a R$ 250,00", precoMedio: 215, precoMedioBase: 215, obs: "Acabamento e cortes técnicos (8 horas)" },
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Pedreiro Padrão / Eletricista / Pintor", unidade: "diária", cobranca: "diaria", faixa: "R$ 150,00 a R$ 200,00", faixaBase: "R$ 150,00 a R$ 200,00", precoMedio: 175, precoMedioBase: 175, obs: "Produção diária (8 horas)" },
+      { cat: "Diárias e Gestão", macro: "Outros Serviços", subtipo: "", nome: "Diária: Ajudante de Obra / Servente", unidade: "diária", cobranca: "diaria", faixa: "R$ 90,00 a R$ 130,00", faixaBase: "R$ 90,00 a R$ 130,00", precoMedio: 110, precoMedioBase: 110, obs: "Carregamento, massas e limpeza (8 horas)" }
     ];
+
+    let dadosRegiaoAtiva = null;
+
+    function normalizarChaveRegiao(uf, cidade) {
+      const ufClean = String(uf || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+      const cidClean = String(cidade || '').trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      return (ufClean && cidClean) ? `${ufClean}_${cidClean}` : '';
+    }
+
+    function formatarReaisSimples(val) {
+      return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',');
+    }
+
+    function aplicarPrecosRegionaisNaTabela() {
+      const badgeEl = document.getElementById('badge-regiao-tabela-precos');
+      const subEl = document.getElementById('subtitulo-regiao-tabela-precos');
+      const fatores = (dadosRegiaoAtiva && dadosRegiaoAtiva.fatoresMaoObra) || null;
+
+      TABELA_REFERENCIA_PRECOS.forEach(item => {
+        const baseMed = item.precoMedioBase || item.precoMedio;
+        const rawFator = fatores ? Number(fatores[item.cat] || fatores.geral || 1) : 1;
+        const fator = Math.min(1.65, Math.max(0.65, isNaN(rawFator) ? 1 : rawFator));
+
+        if (!fatores || Math.abs(fator - 1) < 0.01) {
+          item.precoMedio = baseMed;
+          item.faixa = item.faixaBase || item.faixa;
+        } else {
+          item.precoMedio = Math.round(baseMed * fator);
+          const nums = String(item.faixaBase || '').match(/(\d+(?:,\d+)?)/g);
+          if (nums && nums.length >= 2) {
+            const minB = parseFloat(nums[0].replace(',', '.'));
+            const maxB = parseFloat(nums[1].replace(',', '.'));
+            item.faixa = `${formatarReaisSimples(Math.round(minB * fator))} a ${formatarReaisSimples(Math.round(maxB * fator))}`;
+          } else {
+            item.faixa = `${formatarReaisSimples(Math.round(item.precoMedio * 0.85))} a ${formatarReaisSimples(Math.round(item.precoMedio * 1.15))}`;
+          }
+        }
+      });
+
+      if (dadosRegiaoAtiva && dadosRegiaoAtiva.cidade && dadosRegiaoAtiva.uf) {
+        const refLabel = dadosRegiaoAtiva.cidadeReferencia || `${dadosRegiaoAtiva.cidade} / ${dadosRegiaoAtiva.uf}`;
+        if (badgeEl) badgeEl.innerText = `📍 ${refLabel}`;
+        if (subEl) subEl.innerText = `Valores ajustados para ${refLabel} (base regional — podem variar conforme complexidade da obra).`;
+      } else {
+        if (badgeEl) badgeEl.innerText = '📍 Média Nacional';
+        if (subEl) subEl.innerText = 'Média de preços cobrados no Brasil para apoiar sua visita técnica e orçamentos.';
+      }
+
+      if (!document.getElementById('modal-tabela-precos')?.classList.contains('hidden')) {
+        renderizarItensTabelaPrecos();
+      }
+    }
+
+    function carregarPrecosRegiaoDoCache() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem('orca_precos_regiao_v1') || 'null');
+        if (salvo && salvo.chave) {
+          dadosRegiaoAtiva = salvo;
+          aplicarPrecosRegionaisNaTabela();
+        }
+      } catch (e) {}
+    }
+
+    function listaMateriaisFechadaParaPesquisaIA() {
+      return [
+        'cimento_cp2_50kg', 'cal_hidratada_20kg', 'areia_lavada_m3',
+        'argamassa_ac2_20kg', 'argamassa_ac3_20kg', 'rejunte_flexivel_kg',
+        'tinta_acrilica_18l', 'tinta_acrilica_3_6l', 'selador_acrilico_3_6l',
+        'massa_corrida_25kg', 'grafiato_textura_25kg', 'chapa_drywall_st',
+        'chapa_drywall_ru', 'perfil_drywall_metro', 'gesso_po_40kg',
+        'bloco_ceramico_un', 'barra_aco_ca50_12m', 'manta_asfaltica_10m2',
+        'argamassa_polimerica_18kg', 'kit_laje_m2', 'concreto_usinado_m3'
+      ];
+    }
+
+    async function carregarOuPesquisarRegiao(uf, cidade) {
+      const chave = normalizarChaveRegiao(uf, cidade);
+      if (!chave) return;
+      const statusEl = document.getElementById('status-regiao-perfil');
+      if (statusEl) statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1"></i> Buscando referências de preços para <strong>${cidade} / ${uf}</strong>...`;
+
+      try {
+        // 1. Tenta buscar primeiro no cache compartilhado do Firebase (custo zero de API!)
+        if (window.db && window.doc && window.getDoc) {
+          try {
+            const snap = await window.getDoc(window.doc(window.db, 'precos_regiao', chave));
+            if (snap && snap.exists()) {
+              const docData = snap.data();
+              if (docData && docData.fatoresMaoObra) {
+                dadosRegiaoAtiva = { ...docData, chave };
+                localStorage.setItem('orca_precos_regiao_v1', JSON.stringify(dadosRegiaoAtiva));
+                aplicarPrecosRegionaisNaTabela();
+                if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Preços regionais carregados para <strong>${docData.cidadeReferencia || `${cidade}/${uf}`}</strong>.</span>`;
+                return;
+              }
+            }
+          } catch (fbReadErr) {
+            console.warn('Cache Firebase precos_regiao indisponível (leitura):', fbReadErr);
+          }
+        }
+
+        // 2. Se ainda não existe no Firebase, faz UMA única pesquisa no Worker (Gemini + Google Search)
+        const resp = await fetch(ORCA_AUDIO_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'pesquisa_regiao',
+            uf: String(uf).trim().toUpperCase(),
+            cidade: String(cidade).trim(),
+            areasMaoObra: [...LISTA_MACROS_SERVICOS, 'Diárias e Gestão'],
+            listaMateriais: listaMateriaisFechadaParaPesquisaIA()
+          })
+        });
+        const json = await resp.json();
+        if (!resp.ok || !json || !json.ok || !json.data) {
+          throw new Error((json && json.error) || 'Não foi possível consultar preços da região.');
+        }
+
+        const payloadRegiao = {
+          chave,
+          uf: String(uf).trim().toUpperCase(),
+          cidade: String(cidade).trim(),
+          cidadeReferencia: json.data.cidadeReferencia || `${String(cidade).trim()} / ${String(uf).trim().toUpperCase()}`,
+          nivel: json.data.nivel || 'cidade',
+          fatoresMaoObra: json.data.fatoresMaoObra || {},
+          fatorMateriaisGeral: Number(json.data.fatorMateriaisGeral) || 1,
+          materiais: json.data.materiais || {},
+          atualizadoEm: new Date().toISOString()
+        };
+
+        dadosRegiaoAtiva = payloadRegiao;
+        localStorage.setItem('orca_precos_regiao_v1', JSON.stringify(payloadRegiao));
+        aplicarPrecosRegionaisNaTabela();
+
+        // Salva no cache compartilhado do Firebase para os próximos profissionais da mesma cidade
+        if (window.db && window.doc && window.setDoc) {
+          try {
+            await window.setDoc(window.doc(window.db, 'precos_regiao', chave), payloadRegiao, { merge: true });
+          } catch (fbWriteErr) {
+            console.warn('Cache Firebase precos_regiao indisponível (escrita):', fbWriteErr);
+          }
+        }
+
+        if (statusEl) statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Preços ajustados e salvos para <strong>${payloadRegiao.cidadeReferencia}</strong>!</span>`;
+      } catch (err) {
+        console.warn('Erro ao pesquisar região:', err);
+        if (statusEl) statusEl.innerHTML = `<span class="text-amber-700">⚠️ Cidade salva (${cidade}/${uf}). Usando média nacional até a próxima sincronização.</span>`;
+      }
+    }
 
     let categoriaTabelaAtiva = 'Todos';
 
@@ -2340,22 +2562,81 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
     let servicosContador = 0; let orcamentoEditandoId = null;
 
     function inicializarAppGeral() {
+      try { localStorage.setItem('orca_ja_acessou_v1', '1'); } catch (e) {}
+      carregarPrecosRegiaoDoCache();
       atualizarCabecalhoEmpresa(); carregarPerfilForm();
       if(document.querySelectorAll('[id^="card-servico-"]').length === 0) adicionarServico();
       mudarTempoFin('total'); 
       verificarStatusBotaoTabelaPrecos();
+      if (!localStorage.getItem('orca_tutorial_guiado_visto_v1')) {
+        setTimeout(() => {
+          const appMain = document.getElementById('app-main-content');
+          if (appMain && !appMain.classList.contains('hidden')) {
+            iniciarTutorialGuiado(false);
+          }
+        }, 650);
+      }
     }
 
     function toggleModalPerfil(forceClose = false) { 
       const modal = document.getElementById('modal-perfil'); 
       if(forceClose) { modal.classList.add('hidden'); return; } 
-      if (modal.classList.contains('hidden')) { history.pushState({ modal: true }, '', '#perfil'); modal.classList.remove('hidden'); } 
+      if (modal.classList.contains('hidden')) { history.pushState({ modal: true }, '', '#perfil'); carregarPerfilForm(); modal.classList.remove('hidden'); } 
       else { modal.classList.add('hidden'); if(location.hash === '#perfil') history.back(); }
     }
 
     function fecharModalContrato() { document.getElementById('modal-editar-contrato').classList.add('hidden'); if(location.hash === '#contrato') history.back(); }
     function atualizarCabecalhoEmpresa() { const b = document.getElementById('header-logo-container'); const i = document.getElementById('header-logo-img'); if(perfil.logo) { i.src = perfil.logo; b.classList.remove('hidden'); } else { b.classList.add('hidden'); } }
-    function carregarPerfilForm() { document.getElementById('prof-nome').value=perfil.nome||''; document.getElementById('prof-whats').value=perfil.whats||''; document.getElementById('prof-doc').value=perfil.doc||''; document.getElementById('prof-pix').value=perfil.pix||''; document.getElementById('prof-pix-titular').value=perfil.pixTitular||''; document.getElementById('prof-padrao-m2').value=perfil.m2||''; document.getElementById('prof-padrao-ponto').value=perfil.ponto||''; document.getElementById('prof-padrao-diaria').value=perfil.diaria||''; if(perfil.logo){ document.getElementById('preview-logo-img').src=perfil.logo; document.getElementById('preview-logo-img').classList.remove('hidden'); document.getElementById('preview-logo-icon').classList.add('hidden'); document.getElementById('btn-remover-logo').classList.remove('hidden'); } }
+    function atualizarLockCidadePerfil(travar) {
+      const ufEl = document.getElementById('prof-uf');
+      const cidEl = document.getElementById('prof-cidade');
+      const btnAlt = document.getElementById('btn-alterar-cidade-perfil');
+      if (!ufEl || !cidEl) return;
+      if (travar && ufEl.value && cidEl.value.trim()) {
+        ufEl.disabled = true;
+        cidEl.disabled = true;
+        ufEl.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+        cidEl.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+        if (btnAlt) btnAlt.classList.remove('hidden');
+      } else {
+        ufEl.disabled = false;
+        cidEl.disabled = false;
+        ufEl.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+        cidEl.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+        if (btnAlt) btnAlt.classList.add('hidden');
+      }
+    }
+    function desbloquearCidadePerfil() {
+      atualizarLockCidadePerfil(false);
+      const cidEl = document.getElementById('prof-cidade');
+      if (cidEl) cidEl.focus();
+    }
+    function carregarPerfilForm() {
+      document.getElementById('prof-nome').value=perfil.nome||'';
+      document.getElementById('prof-whats').value=perfil.whats||'';
+      document.getElementById('prof-doc').value=perfil.doc||'';
+      document.getElementById('prof-pix').value=perfil.pix||'';
+      document.getElementById('prof-pix-titular').value=perfil.pixTitular||'';
+      document.getElementById('prof-padrao-m2').value=perfil.m2||'';
+      document.getElementById('prof-padrao-ponto').value=perfil.ponto||'';
+      document.getElementById('prof-padrao-diaria').value=perfil.diaria||'';
+      const ufEl = document.getElementById('prof-uf');
+      const cidEl = document.getElementById('prof-cidade');
+      const statusEl = document.getElementById('status-regiao-perfil');
+      if (ufEl) ufEl.value = perfil.uf || '';
+      if (cidEl) cidEl.value = perfil.cidade || '';
+      atualizarLockCidadePerfil(!!(perfil.uf && perfil.cidade));
+      if (statusEl) {
+        if (dadosRegiaoAtiva && dadosRegiaoAtiva.cidadeReferencia) {
+          statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Preços ajustados para <strong>${dadosRegiaoAtiva.cidadeReferencia}</strong>.</span>`;
+        } else if (perfil.uf && perfil.cidade) {
+          statusEl.innerHTML = `Região salva: <strong>${perfil.cidade} / ${perfil.uf}</strong>.`;
+        } else {
+          statusEl.innerText = 'Informe sua cidade para ajustar a Tabela de Preços e a Lista de Compras à sua região.';
+        }
+      }
+      if(perfil.logo){ document.getElementById('preview-logo-img').src=perfil.logo; document.getElementById('preview-logo-img').classList.remove('hidden'); document.getElementById('preview-logo-icon').classList.add('hidden'); document.getElementById('btn-remover-logo').classList.remove('hidden'); }
+    }
        function carregarLogoEmBase64(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2383,7 +2664,211 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       reader.readAsDataURL(file);
     }
     function removerLogo() { perfil.logo=''; document.getElementById('preview-logo-img').src=''; document.getElementById('preview-logo-img').classList.add('hidden'); document.getElementById('preview-logo-icon').classList.remove('hidden'); document.getElementById('btn-remover-logo').classList.add('hidden'); document.getElementById('input-logo-file').value=''; }
-    function salvarPerfil() { perfil.nome=document.getElementById('prof-nome').value; perfil.whats=document.getElementById('prof-whats').value; perfil.doc=document.getElementById('prof-doc').value; perfil.pix=document.getElementById('prof-pix').value; perfil.pixTitular=document.getElementById('prof-pix-titular').value; perfil.m2=parseFloat(document.getElementById('prof-padrao-m2').value)||0; perfil.ponto=parseFloat(document.getElementById('prof-padrao-ponto').value)||0; perfil.diaria=parseFloat(document.getElementById('prof-padrao-diaria').value)||0; localStorage.setItem('orca_perfil_v2',JSON.stringify(perfil)); atualizarCabecalhoEmpresa(); toggleModalPerfil(); alert('Perfil atualizado com sucesso!'); }
+    async function salvarPerfil() {
+      perfil.nome=document.getElementById('prof-nome').value;
+      perfil.whats=document.getElementById('prof-whats').value;
+      perfil.doc=document.getElementById('prof-doc').value;
+      perfil.pix=document.getElementById('prof-pix').value;
+      perfil.pixTitular=document.getElementById('prof-pix-titular').value;
+      perfil.m2=parseFloat(document.getElementById('prof-padrao-m2').value)||0;
+      perfil.ponto=parseFloat(document.getElementById('prof-padrao-ponto').value)||0;
+      perfil.diaria=parseFloat(document.getElementById('prof-padrao-diaria').value)||0;
+
+      const ufVal = (document.getElementById('prof-uf')?.value || '').trim().toUpperCase();
+      const cidVal = (document.getElementById('prof-cidade')?.value || '').trim();
+      const chaveNova = normalizarChaveRegiao(ufVal, cidVal);
+      const mudouRegiao = !!(chaveNova && (!dadosRegiaoAtiva || dadosRegiaoAtiva.chave !== chaveNova));
+
+      perfil.uf = ufVal;
+      perfil.cidade = cidVal;
+      localStorage.setItem('orca_perfil_v2', JSON.stringify(perfil));
+      atualizarLockCidadePerfil(!!(ufVal && cidVal));
+      atualizarCabecalhoEmpresa();
+
+      if (mudouRegiao) {
+        await carregarOuPesquisarRegiao(ufVal, cidVal);
+      }
+
+      toggleModalPerfil();
+      exibirToastFeedback('✅ Perfil atualizado com sucesso!');
+    }
+
+    // ==============================================================
+    // TUTORIAL GUIADO PASSO A PASSO (PRIMEIRO ACESSO & REVISÃO)
+    // ==============================================================
+    const PASSOS_TUTORIAL_GUIADO = [
+      {
+        titulo: '1. Seu Perfil e Logo da Empresa',
+        texto: 'Aqui no Perfil você envia o logo da sua empresa, preenche nome, WhatsApp e sua chave Pix para sair tudo profissional no PDF do cliente.',
+        acao: () => {
+          const m = document.getElementById('modal-perfil');
+          if (m && m.classList.contains('hidden')) toggleModalPerfil();
+          return document.getElementById('prof-nome');
+        }
+      },
+      {
+        titulo: '2. Sua Cidade (Preços da Região)',
+        texto: 'Informe seu Estado e Cidade uma única vez. O app pesquisa os preços médios da sua região e já ajusta a Tabela de Referência e a Lista de Compras (depois fica travado para sua segurança).',
+        acao: () => {
+          const m = document.getElementById('modal-perfil');
+          if (m && m.classList.contains('hidden')) toggleModalPerfil();
+          return document.getElementById('box-regiao-perfil');
+        }
+      },
+      {
+        titulo: '3. Dados do Cliente e Obra',
+        texto: 'Na tela principal, comece preenchendo Nome, WhatsApp e Endereço do cliente. (Dica: se preferir falar por áudio, você não precisa nem digitar aqui!)',
+        acao: () => {
+          toggleModalPerfil(true);
+          mudarAba('novo', false);
+          return document.getElementById('cli-nome');
+        }
+      },
+      {
+        titulo: '4. Tabela Regional & Orçar por Áudio (IA)',
+        texto: 'Toque na Tabela de Referência para ver os preços da sua região. Ou toque em "Orçar por Áudio" (e também no botão flutuante Áudio IA aqui embaixo!) e fale cliente, serviços, medidas, valores e prazos — a IA preenche tudo sozinha!',
+        acao: () => {
+          mudarAba('novo', false);
+          return document.getElementById('btn-orcar-audio-novo');
+        }
+      },
+      {
+        titulo: '5. Serviços e Lista de Materiais',
+        texto: 'Aqui você escolhe Área, Especificação, Cobrança e se o material é com o cliente. Ao colocar a metragem, o app calcula automaticamente a lista de compras com estimativa mínima e máxima.',
+        acao: () => {
+          mudarAba('novo', false);
+          return document.getElementById('container-servicos');
+        }
+      },
+      {
+        titulo: '6. Prazos, Caixinhas e Gerar Orçamento',
+        texto: 'Configure prazo, pagamento e garantia (que também podem ser falados por áudio!), marque as caixinhas de Desconto, NF ou Ocultar Valores se precisar e clique em "Salvar e Gerar Orçamento".',
+        acao: () => {
+          mudarAba('novo', false);
+          return document.getElementById('btn-salvar-orc');
+        }
+      },
+      {
+        titulo: '7. Histórico e Envio do PDF no WhatsApp',
+        texto: 'Seus orçamentos salvos ficam aqui! Basta tocar em "Orçamento" para baixar o PDF ou em "Compartilhar" / "Whats" para enviar direto para o cliente pelo WhatsApp.',
+        acao: () => {
+          mudarAba('lista', false);
+          mostrarCardExemploTutorialLista(true);
+          return document.getElementById('card-exemplo-tutorial-lista') || document.getElementById('lista-orcamentos-container');
+        }
+      },
+      {
+        titulo: '8. Gestão Financeira e Recibos',
+        texto: 'Na aba Financeiro você acompanha Entradas, Saídas e Lucro das suas obras, e pode emitir Recibos em PDF com 1 clique.',
+        acao: () => {
+          mostrarCardExemploTutorialLista(false);
+          mudarAba('financeiro', false);
+          return document.getElementById('aba-financeiro');
+        }
+      },
+      {
+        titulo: '9. Ficha Completa do Cliente',
+        texto: 'Na aba Clientes ficam salvos todos os contatos com endereço, CPF/CNPJ, histórico de orçamentos e edição rápida. Quando quiser rever este guia, clique em "Rever Tutorial Guiado" no Perfil!',
+        acao: () => {
+          mudarAba('clientes', false);
+          return document.getElementById('aba-clientes');
+        }
+      }
+    ];
+
+    let tutorialPassoAtual = -1;
+    let tutorialHighlightEl = null;
+
+    function limparDestaqueTutorial() {
+      if (tutorialHighlightEl) {
+        tutorialHighlightEl.classList.remove('ring-4', 'ring-amber-400', 'ring-offset-2', 'rounded-xl');
+        tutorialHighlightEl = null;
+      }
+    }
+
+    function mostrarCardExemploTutorialLista(mostrar) {
+      const id = 'card-exemplo-tutorial-lista';
+      const existente = document.getElementById(id);
+      if (!mostrar) {
+        if (existente) existente.remove();
+        return;
+      }
+      if (orcamentos.length > 0) return;
+      const container = document.getElementById('lista-orcamentos-container');
+      if (!container || existente) return;
+      const exemplo = document.createElement('div');
+      exemplo.id = id;
+      exemplo.className = 'bg-amber-50 p-4 rounded-xl border-2 border-dashed border-amber-400 space-y-2 shadow-sm';
+      exemplo.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-black uppercase bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">Exemplo Simulado</span>
+          <span class="text-xs text-slate-500">Hoje</span>
+        </div>
+        <p class="font-bold text-slate-800 text-sm">Cliente Exemplo — Nº 0001</p>
+        <p class="text-xs text-slate-600">Pintura — Aplicação de Grafiato (45 m²)</p>
+        <p class="text-xs font-bold text-blue-900">Total: R$ 1.575,00</p>
+        <div class="flex items-center gap-2 pt-1 flex-wrap">
+          <span class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1"><i class="fa-solid fa-file-pdf text-red-400"></i> Orçamento</span>
+          <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1"><i class="fa-solid fa-share-nodes"></i> Compartilhar</span>
+          <span class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Whats</span>
+        </div>
+      `;
+      container.prepend(exemplo);
+    }
+
+    function iniciarTutorialGuiado(forcado = false) {
+      if (!forcado && localStorage.getItem('orca_tutorial_guiado_visto_v1')) return;
+      tutorialPassoAtual = 0;
+      renderizarPassoTutorialGuiado();
+    }
+
+    function navegarTutorialGuiado(delta) {
+      const prox = tutorialPassoAtual + delta;
+      if (prox < 0) return;
+      if (prox >= PASSOS_TUTORIAL_GUIADO.length) {
+        encerrarTutorialGuiado();
+        return;
+      }
+      tutorialPassoAtual = prox;
+      renderizarPassoTutorialGuiado();
+    }
+
+    function renderizarPassoTutorialGuiado() {
+      const passo = PASSOS_TUTORIAL_GUIADO[tutorialPassoAtual];
+      const card = document.getElementById('tutorial-guiado-card');
+      if (!passo || !card) return;
+
+      limparDestaqueTutorial();
+      const alvo = passo.acao();
+      if (alvo) {
+        tutorialHighlightEl = alvo;
+        alvo.classList.add('ring-4', 'ring-amber-400', 'ring-offset-2', 'rounded-xl');
+        try { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+
+      document.getElementById('tut-badge-etapa').innerText = `Passo ${tutorialPassoAtual + 1} de ${PASSOS_TUTORIAL_GUIADO.length}`;
+      document.getElementById('tut-titulo').innerText = passo.titulo;
+      document.getElementById('tut-texto').innerText = passo.texto;
+
+      const btnVoltar = document.getElementById('tut-btn-voltar');
+      const btnProx = document.getElementById('tut-btn-proximo');
+      if (btnVoltar) btnVoltar.classList.toggle('hidden', tutorialPassoAtual === 0);
+      if (btnProx) {
+        btnProx.innerText = (tutorialPassoAtual === PASSOS_TUTORIAL_GUIADO.length - 1) ? 'Concluir ✓' : 'Próximo →';
+      }
+      card.classList.remove('hidden');
+    }
+
+    function encerrarTutorialGuiado() {
+      limparDestaqueTutorial();
+      mostrarCardExemploTutorialLista(false);
+      toggleModalPerfil(true);
+      mudarAba('novo', false);
+      const card = document.getElementById('tutorial-guiado-card');
+      if (card) card.classList.add('hidden');
+      try { localStorage.setItem('orca_tutorial_guiado_visto_v1', '1'); } catch (e) {}
+      tutorialPassoAtual = -1;
+    }
 
     function mudarAba(aba, registrarHistorico = true) {
       const abas = ['novo', 'lista', 'clientes', 'financeiro'];
@@ -4882,6 +5367,13 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             continue;
           }
         }
+      }
+
+      // Aplica ajuste regional nos materiais quando houver cidade configurada
+      if (dadosRegiaoAtiva && Number(dadosRegiaoAtiva.fatorMateriaisGeral) > 0) {
+        const fMat = Math.min(1.5, Math.max(0.7, Number(dadosRegiaoAtiva.fatorMateriaisGeral)));
+        minTotal *= fMat;
+        maxTotal *= fMat;
       }
 
       return {
