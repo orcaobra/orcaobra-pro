@@ -1089,17 +1089,17 @@
   </div>
 
   <div class="hidden">
-    <div id="contrato-template" class="pdf-page-container p-8 text-slate-900 space-y-5 text-[12px] leading-relaxed">
-      <div class="text-center border-b-2 border-slate-800 pb-3 avoid-break"><div id="contrato-logo-container" class="hidden mb-2"><img id="contrato-logo-img" src="" alt="Logo" class="max-h-16 mx-auto object-contain"></div><h1 class="text-sm font-black uppercase text-slate-900 tracking-wide">CONTRATO DE EXECUÇÃO DE PRESTAÇÃO DE SERVIÇOS </h1></div>
-      <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-300 avoid-break"><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[11px] mb-2">CONTRATADA (Prestador)</h2><p><strong>Empresa/Nome:</strong> <span id="ctr-prof-nome"></span></p><p><strong>CPF/CNPJ:</strong> <span id="ctr-prof-doc"></span> | <strong>Whats:</strong> <span id="ctr-prof-whats"></span></p></div><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[11px] mb-2">CONTRATANTE (Cliente)</h2><p><strong>Cliente:</strong> <span id="ctr-cli-nome"></span> | <strong>Whats:</strong> <span id="ctr-cli-whats"></span></p><p id="ctr-cli-doc-linha" class="hidden"><strong id="ctr-cli-doc-label">CPF:</strong> <span id="ctr-cli-doc"></span></p><p><strong>Endereço:</strong> <span id="ctr-cli-endereco"></span></p></div></div>
-      <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 1 – DO OBJETO E SERVIÇOS PRESTADOS</h3><p id="out-ctr-c1" class="whitespace-pre-line text-justify"></p></div>
-      <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 2 – DA RESPONSABILIDADE DOS MATERIAIS</h3><p id="out-ctr-c2" class="whitespace-pre-line text-justify"></p></div>
-      <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 3 – DOS PRAZOS</h3><p id="out-ctr-c3" class="whitespace-pre-line text-justify"></p></div>
-      <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 4 – VALORES E FLUXO FINANCEIRO</h3><p id="out-ctr-c4" class="whitespace-pre-line text-justify mb-2"></p><p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Pagamento via Pix:</strong> Chave <strong id="ctr-pix"></strong> | Titular: <strong id="ctr-pix-titular"></strong></p></div>
-      <div id="ctr-box-extras" class="hidden avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA 5 – DISPOSIÇÕES ESPECIAIS</h3><p id="out-ctr-extras" class="whitespace-pre-line text-justify"></p></div>
+    <div id="contrato-template" class="pdf-page-container p-4 text-slate-900 space-y-3 text-[11px] leading-snug">
+      <div class="text-center border-b-2 border-slate-800 pb-2 avoid-break"><div id="contrato-logo-container" class="hidden mb-1.5"><img id="contrato-logo-img" src="" alt="Logo" class="max-h-14 mx-auto object-contain"></div><h1 class="text-sm font-black uppercase text-slate-900 tracking-wide">CONTRATO DE EXECUÇÃO DE PRESTAÇÃO DE SERVIÇOS </h1></div>
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-300 avoid-break"><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[10px] mb-1.5">CONTRATADA (Prestador)</h2><p><strong>Empresa/Nome:</strong> <span id="ctr-prof-nome"></span></p><p><strong>CPF/CNPJ:</strong> <span id="ctr-prof-doc"></span> | <strong>Whats:</strong> <span id="ctr-prof-whats"></span></p></div><div><h2 class="font-bold text-slate-800 uppercase border-b pb-1 text-[10px] mb-1.5">CONTRATANTE (Cliente)</h2><p><strong>Cliente:</strong> <span id="ctr-cli-nome"></span> | <strong>Whats:</strong> <span id="ctr-cli-whats"></span></p><p id="ctr-cli-doc-linha" class="hidden"><strong id="ctr-cli-doc-label">CPF:</strong> <span id="ctr-cli-doc"></span></p><p><strong>Endereço:</strong> <span id="ctr-cli-endereco"></span></p></div></div>
+      <div><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1" style="page-break-after: avoid; break-after: avoid;">CLÁUSULA 1 – DO OBJETO E SERVIÇOS PRESTADOS</h3><div id="out-ctr-c1" class="text-justify"></div></div>
+      <div><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1" style="page-break-after: avoid; break-after: avoid;">CLÁUSULA 2 – DA RESPONSABILIDADE DOS MATERIAIS</h3><div id="out-ctr-c2" class="text-justify"></div></div>
+      <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1">CLÁUSULA 3 – DOS PRAZOS</h3><div id="out-ctr-c3" class="text-justify"></div></div>
+      <div class="avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1">CLÁUSULA 4 – VALORES E FLUXO FINANCEIRO</h3><div id="out-ctr-c4" class="text-justify mb-1.5"></div><p class="bg-slate-50 p-2 rounded border border-slate-200"><strong>Pagamento via Pix:</strong> Chave <strong id="ctr-pix"></strong> | Titular: <strong id="ctr-pix-titular"></strong></p></div>
+      <div id="ctr-box-extras" class="hidden"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1" style="page-break-after: avoid; break-after: avoid;">CLÁUSULA 5 – DISPOSIÇÕES ESPECIAIS</h3><div id="out-ctr-extras" class="text-justify"></div></div>
       <div id="ctr-dynamic-clauses"></div>
-      <div class="mt-2 avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA DE GARANTIA E COMUNICAÇÃO</h3><p id="out-ctr-garantia" class="text-justify"></p></div>
-      <div class="mt-8 pt-6 avoid-break" style="page-break-inside: avoid;"><p class="text-center font-medium mb-10">E, por estarem assim justos e contratados, firmam o presente instrumento.</p><div class="grid grid-cols-2 gap-8 text-center pt-2"><div class="border-t border-slate-800 pt-2"><p class="font-bold text-sm"><span id="ctr-ass-cli"></span></p><p class="text-[10px] text-slate-500 uppercase">CONTRATANTE (Cliente)</p></div><div class="border-t border-slate-800 pt-2"><p class="font-bold text-sm"><span id="ctr-ass-prof"></span></p><p class="text-[10px] text-slate-500 uppercase">CONTRATADA (Prestador)</p></div></div></div>
+      <div class="mt-2 avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1">CLÁUSULA DE GARANTIA E COMUNICAÇÃO</h3><p id="out-ctr-garantia" class="text-justify"></p></div>
+      <div class="mt-4 pt-3 avoid-break" style="page-break-inside: avoid;"><p class="text-center font-medium mb-6">E, por estarem assim justos e contratados, firmam o presente instrumento.</p><div class="grid grid-cols-2 gap-8 text-center pt-2"><div class="border-t border-slate-800 pt-1.5"><p class="font-bold text-sm"><span id="ctr-ass-cli"></span></p><p class="text-[10px] text-slate-500 uppercase">CONTRATANTE (Cliente)</p></div><div class="border-t border-slate-800 pt-1.5"><p class="font-bold text-sm"><span id="ctr-ass-prof"></span></p><p class="text-[10px] text-slate-500 uppercase">CONTRATADA (Prestador)</p></div></div></div>
     </div>
   </div>
 
@@ -2507,31 +2507,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       const nomeArquivo = `Contrato_${orcamento.cliente.nome.replace(/\s+/g, '_')}_${numero}.pdf`;
       let blob = null;
       try {
-        const logoBox = document.getElementById('contrato-logo-container'); const logoImg = document.getElementById('contrato-logo-img');
-        if (perfil.logo) { logoImg.src = perfil.logo; logoBox.classList.remove('hidden'); } else { logoBox.classList.add('hidden'); }
-        document.getElementById('ctr-prof-nome').innerText = perfil.nome || 'Prestador de Serviço';
-        document.getElementById('ctr-prof-doc').innerText = perfil.doc || 'Não informado';
-        document.getElementById('ctr-prof-whats').innerText = perfil.whats || 'Não informado';
-        document.getElementById('ctr-cli-nome').innerText = orcamento.cliente.nome;
-        document.getElementById('ctr-cli-whats').innerText = orcamento.cliente.whats;
-        document.getElementById('ctr-cli-endereco').innerText = orcamento.cliente.endereco || 'Não informado';
-        document.getElementById('out-ctr-c1').innerText = document.getElementById('edit-ctr-c1').value;
-        document.getElementById('out-ctr-c2').innerText = document.getElementById('edit-ctr-c2').value;
-        document.getElementById('out-ctr-c3').innerText = document.getElementById('edit-ctr-c3').value;
-        document.getElementById('out-ctr-c4').innerText = document.getElementById('edit-ctr-c4').value;
-        const extras = document.getElementById('edit-ctr-extras').value; const boxExtras = document.getElementById('ctr-box-extras');
-        if (extras && extras.trim() !== '') { document.getElementById('out-ctr-extras').innerText = extras; boxExtras.classList.remove('hidden'); } else { boxExtras.classList.add('hidden'); }
-        const dynContainer = document.getElementById('ctr-dynamic-clauses'); dynContainer.innerHTML = ''; let numClausulaAtual = 6;
-        document.querySelectorAll('[id^="edit-ctr-dinamica-"]').forEach(ta => {
-          const text = ta.value.trim();
-          if (text) { dynContainer.innerHTML += `<div class="mt-2 avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA ${numClausulaAtual} – DISPOSIÇÃO ADICIONAL</h3><p class="whitespace-pre-line text-justify">${text}</p></div>`; numClausulaAtual++; }
-        });
-        const tempoGarantia = orcamento.condicoes.garantia || '90 dias';
-        document.getElementById('out-ctr-garantia').innerText = `Integram este contrato as especificações acordadas por WhatsApp. A CONTRATADA concede a garantia legal de ${tempoGarantia} a contar da data de finalização e entrega da obra. Esta garantia cobre exclusivamente defeitos ou falhas decorrentes da execução do serviço prestado.`;
-        document.getElementById('ctr-pix').innerText = perfil.pix || 'A combinar';
-        document.getElementById('ctr-pix-titular').innerText = perfil.pixTitular || 'Não informado';
-        document.getElementById('ctr-ass-cli').innerText = orcamento.cliente.nome;
-        document.getElementById('ctr-ass-prof').innerText = perfil.nome || 'CONTRATADA';
+        popularTemplateContrato(orcamento);
 
         const element = document.getElementById('contrato-template');
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -2539,7 +2515,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         await Promise.all(imgs.map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
         await new Promise(r => setTimeout(r, 200));
         const opt = {
-          margin: [0.5, 0.4, 0.5, 0.4],
+          margin: [0.35, 0.35, 0.35, 0.35],
           filename: nomeArquivo,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
@@ -6639,10 +6615,31 @@ document.getElementById('pdf-footer-garantia').innerHTML = textoRodape + (respon
       document.getElementById('modal-editar-contrato').classList.remove('hidden');
     }
 
-    function confirmarEGerarPDFContrato() {
-      const id = parseInt(document.getElementById('edit-ctr-id').value); const orcamento = orcamentos.find(item => item.id === id); if(!orcamento) return;
-      const logoBox = document.getElementById('contrato-logo-container'); const logoImg = document.getElementById('contrato-logo-img'); if(perfil.logo) { logoImg.src = perfil.logo; logoBox.classList.remove('hidden'); } else { logoBox.classList.add('hidden'); }
-      document.getElementById('ctr-prof-nome').innerText = perfil.nome || 'Prestador de Serviço'; document.getElementById('ctr-prof-doc').innerText = perfil.doc || 'Não informado'; document.getElementById('ctr-prof-whats').innerText = perfil.whats || 'Não informado'; document.getElementById('ctr-cli-nome').innerText = orcamento.cliente.nome; document.getElementById('ctr-cli-whats').innerText = orcamento.cliente.whats; document.getElementById('ctr-cli-endereco').innerText = orcamento.cliente.endereco || 'Não informado';
+    function renderizarTextoClausula(el, texto) {
+      if (!el) return;
+      const linhas = String(texto || '').split('\n');
+      el.innerHTML = '';
+      linhas.forEach((linha, idx) => {
+        const p = document.createElement('p');
+        if (linha.trim() === '') {
+          p.className = 'h-1.5';
+        } else {
+          p.className = 'avoid-break text-justify' + (idx > 0 ? ' mt-1' : '');
+          p.textContent = linha;
+        }
+        el.appendChild(p);
+      });
+    }
+
+    function popularTemplateContrato(orcamento) {
+      const logoBox = document.getElementById('contrato-logo-container'); const logoImg = document.getElementById('contrato-logo-img');
+      if (perfil.logo) { logoImg.src = perfil.logo; logoBox.classList.remove('hidden'); } else { logoBox.classList.add('hidden'); }
+      document.getElementById('ctr-prof-nome').innerText = perfil.nome || 'Prestador de Serviço';
+      document.getElementById('ctr-prof-doc').innerText = perfil.doc || 'Não informado';
+      document.getElementById('ctr-prof-whats').innerText = perfil.whats || 'Não informado';
+      document.getElementById('ctr-cli-nome').innerText = orcamento.cliente.nome;
+      document.getElementById('ctr-cli-whats').innerText = orcamento.cliente.whats;
+      document.getElementById('ctr-cli-endereco').innerText = orcamento.cliente.endereco || 'Não informado';
 
       // Documento opcional do cliente (CPF, RG ou CNPJ com detecção automática) - exibido apenas no contrato
       let docClienteRaw = orcamento.cliente.documento || '';
@@ -6667,22 +6664,62 @@ document.getElementById('pdf-footer-garantia').innerHTML = textoRodape + (respon
         }
       }
 
-      document.getElementById('out-ctr-c1').innerText = document.getElementById('edit-ctr-c1').value; document.getElementById('out-ctr-c2').innerText = document.getElementById('edit-ctr-c2').value; document.getElementById('out-ctr-c3').innerText = document.getElementById('edit-ctr-c3').value; document.getElementById('out-ctr-c4').innerText = document.getElementById('edit-ctr-c4').value;
-      const extras = document.getElementById('edit-ctr-extras').value; const boxExtras = document.getElementById('ctr-box-extras'); if(extras && extras.trim() !== '') { document.getElementById('out-ctr-extras').innerText = extras; boxExtras.classList.remove('hidden'); } else { boxExtras.classList.add('hidden'); }
-      const dynContainer = document.getElementById('ctr-dynamic-clauses'); dynContainer.innerHTML = ''; let numClausulaAtual = 6; 
-      document.querySelectorAll('[id^="edit-ctr-dinamica-"]').forEach(ta => { const text = ta.value.trim(); if(text) { dynContainer.innerHTML += `<div class="mt-2 avoid-break"><h3 class="font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1.5">CLÁUSULA ${numClausulaAtual} – DISPOSIÇÃO ADICIONAL</h3><p class="whitespace-pre-line text-justify">${text}</p></div>`; numClausulaAtual++; } });
-      const tempoGarantia = orcamento.condicoes.garantia || '90 dias'; document.getElementById('out-ctr-garantia').innerText = `Integram este contrato as especificações acordadas por WhatsApp. A CONTRATADA concede a garantia legal de ${tempoGarantia} a contar da data de finalização e entrega da obra. Esta garantia cobre exclusivamente defeitos ou falhas decorrentes da execução do serviço prestado.`; document.getElementById('ctr-pix').innerText = perfil.pix || 'A combinar'; document.getElementById('ctr-pix-titular').innerText = perfil.pixTitular || 'Não informado'; document.getElementById('ctr-ass-cli').innerText = orcamento.cliente.nome; document.getElementById('ctr-ass-prof').innerText = perfil.nome || 'CONTRATADA';
+      renderizarTextoClausula(document.getElementById('out-ctr-c1'), document.getElementById('edit-ctr-c1').value);
+      renderizarTextoClausula(document.getElementById('out-ctr-c2'), document.getElementById('edit-ctr-c2').value);
+      renderizarTextoClausula(document.getElementById('out-ctr-c3'), document.getElementById('edit-ctr-c3').value);
+      renderizarTextoClausula(document.getElementById('out-ctr-c4'), document.getElementById('edit-ctr-c4').value);
+
+      const extras = document.getElementById('edit-ctr-extras').value; const boxExtras = document.getElementById('ctr-box-extras');
+      if (extras && extras.trim() !== '') {
+        renderizarTextoClausula(document.getElementById('out-ctr-extras'), extras);
+        boxExtras.classList.remove('hidden');
+      } else {
+        boxExtras.classList.add('hidden');
+      }
+
+      const dynContainer = document.getElementById('ctr-dynamic-clauses'); dynContainer.innerHTML = ''; let numClausulaAtual = 6;
+      document.querySelectorAll('[id^="edit-ctr-dinamica-"]').forEach(ta => {
+        const text = ta.value.trim();
+        if (text) {
+          const wrap = document.createElement('div');
+          wrap.className = 'mt-2';
+          const h3 = document.createElement('h3');
+          h3.className = 'font-bold text-slate-900 uppercase text-[11px] border-b pb-1 mb-1';
+          h3.style.pageBreakAfter = 'avoid';
+          h3.style.breakAfter = 'avoid';
+          h3.textContent = `CLÁUSULA ${numClausulaAtual} – DISPOSIÇÃO ADICIONAL`;
+          const corpo = document.createElement('div');
+          corpo.className = 'text-justify';
+          renderizarTextoClausula(corpo, text);
+          wrap.appendChild(h3);
+          wrap.appendChild(corpo);
+          dynContainer.appendChild(wrap);
+          numClausulaAtual++;
+        }
+      });
+
+      const tempoGarantia = orcamento.condicoes.garantia || '90 dias';
+      document.getElementById('out-ctr-garantia').innerText = `Integram este contrato as especificações acordadas por WhatsApp. A CONTRATADA concede a garantia legal de ${tempoGarantia} a contar da data de finalização e entrega da obra. Esta garantia cobre exclusivamente defeitos ou falhas decorrentes da execução do serviço prestado.`;
+      document.getElementById('ctr-pix').innerText = perfil.pix || 'A combinar';
+      document.getElementById('ctr-pix-titular').innerText = perfil.pixTitular || 'Não informado';
+      document.getElementById('ctr-ass-cli').innerText = orcamento.cliente.nome;
+      document.getElementById('ctr-ass-prof').innerText = perfil.nome || 'CONTRATADA';
+    }
+
+    function confirmarEGerarPDFContrato() {
+      const id = parseInt(document.getElementById('edit-ctr-id').value); const orcamento = orcamentos.find(item => item.id === id); if(!orcamento) return;
+      popularTemplateContrato(orcamento);
       fecharModalContrato();
-     const element = document.getElementById('contrato-template');
-const opt = {
-  margin: [0.5, 0.4, 0.5, 0.4],
-  filename: `Contrato_${orcamento.cliente.nome.replace(/\s+/g, '_')}#${String(orcamento.numero || 0).padStart(4, '0')}.pdf`,
-  image: { type: 'jpeg', quality: 0.98 },
-  html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-  jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-  pagebreak: { mode: 'css' }
-};
-gerarPDFSeguro(element, opt);
+      const element = document.getElementById('contrato-template');
+      const opt = {
+        margin: [0.35, 0.35, 0.35, 0.35],
+        filename: `Contrato_${orcamento.cliente.nome.replace(/\s+/g, '_')}#${String(orcamento.numero || 0).padStart(4, '0')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: 'css' }
+      };
+      gerarPDFSeguro(element, opt);
     }
 
 function gerarPDF(id) {
