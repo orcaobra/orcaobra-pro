@@ -736,6 +736,28 @@
     </div>
   </div>
 
+  <!-- MODAL: MÚLTIPLOS LANÇAMENTOS FINANCEIROS POR ÁUDIO -->
+  <div id="modal-transacoes-lote" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 space-y-3 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-start gap-2 border-b pb-2.5 shrink-0">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-emerald-600"></i> Conferir Lançamentos (<span id="lote-trans-qtd">0</span>)
+          </h3>
+          <p class="text-xs text-slate-500">Confira ou ajuste as categorias e valores antes de salvar tudo de uma vez.</p>
+        </div>
+        <button type="button" onclick="fecharModaisFinanceiro()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="lista-transacoes-lote" class="space-y-3 overflow-y-auto pr-1 flex-1 min-h-[160px]"></div>
+      <div class="border-t pt-3 flex flex-col sm:flex-row gap-2 shrink-0">
+        <button type="button" id="btn-salvar-trans-lote" onclick="salvarTransacoesEmLote()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl shadow text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-check-double"></i> <span>Salvar Todos os Lançamentos</span>
+        </button>
+        <button type="button" onclick="fecharModaisFinanceiro()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl text-xs transition cursor-pointer">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============================================================== -->
   <!-- MODAL: TABELA DE REFERÊNCIA DE PREÇOS & INSUMOS -->
   <!-- ============================================================== -->
@@ -934,7 +956,7 @@
           <li><strong>🏷️ Categoria:</strong> Ex.: Sinal / Entrada, Parcela, Serviço Fechado, Material de Construção, Combustível ou Ajudante</li>
           <li><strong>👤 Cliente e Data:</strong> Nome do cliente (se houver) e a data (ex.: hoje, ontem)</li>
         </ul>
-        <p class="text-[11px] italic text-emerald-800 bg-white/80 rounded-lg p-2 border border-emerald-100">"Ex.: Entrou 800 reais de sinal do cliente João hoje" ou "Gastei 240 reais de material de construção ontem."</p>
+        <p class="text-[11px] italic text-emerald-800 bg-white/80 rounded-lg p-2 border border-emerald-100">"Ex.: Entrou 800 reais de sinal do cliente João hoje" ou "Saiu 100 de gasolina e 150 de ajudante hoje."</p>
       </div>
     </div>
   </div>
@@ -3987,31 +4009,175 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       return Array.from(nomes);
     }
 
+    const CATEGORIAS_FIN_ENTRADA = ['Serviço Fechado', 'Sinal / Entrada', 'Parcela', 'Aditivo de Obra', 'Outros'];
+    const CATEGORIAS_FIN_SAIDA = ['Material de Construção', 'Combustível / Transporte', 'Ferramentas / Equipamentos', 'Alimentação', 'Pagamento de Ajudante/Equipe', 'Impostos / Taxas', 'Outros'];
+    let transacoesLotePendentes = [];
+
+    function normalizarCategoriaFinanceira(tipo, catRaw) {
+      const lista = (tipo === 'saida') ? CATEGORIAS_FIN_SAIDA : CATEGORIAS_FIN_ENTRADA;
+      const clean = String(catRaw || '').trim().toLowerCase();
+      if (!clean) return 'Outros';
+      const exato = lista.find(c => c.toLowerCase() === clean);
+      return exato || 'Outros';
+    }
+
+    function atualizarCategoriasCardLote(idx) {
+      const item = transacoesLotePendentes[idx];
+      const tipoSel = document.getElementById(`lote-tipo-${idx}`);
+      const catSel = document.getElementById(`lote-cat-${idx}`);
+      if (!item || !tipoSel || !catSel) return;
+      item.tipo = (tipoSel.value === 'saida') ? 'saida' : 'entrada';
+      const lista = (item.tipo === 'saida') ? CATEGORIAS_FIN_SAIDA : CATEGORIAS_FIN_ENTRADA;
+      catSel.innerHTML = lista.map(c => `<option value="${c}">${c}</option>`).join('');
+      catSel.value = normalizarCategoriaFinanceira(item.tipo, item.categoria);
+    }
+
+    function removerItemTransacaoLote(idx) {
+      transacoesLotePendentes.splice(idx, 1);
+      if (transacoesLotePendentes.length === 0) {
+        fecharModaisFinanceiro();
+        return;
+      }
+      renderizarModalTransacoesLote();
+    }
+
+    function renderizarModalTransacoesLote() {
+      const container = document.getElementById('lista-transacoes-lote');
+      const qtdEl = document.getElementById('lote-trans-qtd');
+      if (!container) return;
+      if (qtdEl) qtdEl.innerText = transacoesLotePendentes.length;
+
+      const clientesNomes = coletarClientesParaFinanceiroIA();
+      const hojeStr = new Date().toISOString().split('T')[0];
+
+      container.innerHTML = transacoesLotePendentes.map((it, idx) => {
+        const tipo = (it.tipo === 'saida') ? 'saida' : 'entrada';
+        const cats = (tipo === 'saida') ? CATEGORIAS_FIN_SAIDA : CATEGORIAS_FIN_ENTRADA;
+        const catAtual = normalizarCategoriaFinanceira(tipo, it.categoria);
+        const valNum = parseFloat(it.valor) || 0;
+        const dataVal = (it.data && /^\d{4}-\d{2}-\d{2}$/.test(String(it.data).trim())) ? String(it.data).trim() : hojeStr;
+        const borda = (tipo === 'saida') ? 'border-l-4 border-l-red-500' : 'border-l-4 border-l-green-500';
+        return `
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 ${borda} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase text-slate-600">Lançamento #${idx + 1}</span>
+              <button type="button" onclick="removerItemTransacaoLote(${idx})" class="text-xs text-red-600 hover:text-red-800 font-semibold cursor-pointer"><i class="fa-solid fa-trash mr-1"></i> Remover</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Tipo</label>
+                <select id="lote-tipo-${idx}" onchange="atualizarCategoriasCardLote(${idx})" class="w-full border rounded-lg p-2 text-xs bg-white font-bold">
+                  <option value="entrada" ${tipo === 'entrada' ? 'selected' : ''}>🟢 Entrada</option>
+                  <option value="saida" ${tipo === 'saida' ? 'selected' : ''}>🔴 Saída</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Valor (R$)</label>
+                <input type="number" id="lote-valor-${idx}" step="0.01" value="${valNum > 0 ? valNum.toFixed(2) : ''}" class="w-full border rounded-lg p-2 text-xs bg-white font-bold">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Categoria</label>
+                <select id="lote-cat-${idx}" class="w-full border rounded-lg p-2 text-xs bg-white">
+                  ${cats.map(c => `<option value="${c}" ${c === catAtual ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Data</label>
+                <input type="date" id="lote-data-${idx}" value="${dataVal}" class="w-full border rounded-lg p-2 text-xs bg-white">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Cliente (opcional)</label>
+                <select id="lote-cli-${idx}" class="w-full border rounded-lg p-2 text-xs bg-white">
+                  <option value="">Nenhum (Avulso)</option>
+                  ${clientesNomes.map(n => `<option value="${n.replace(/"/g, '&quot;')}" ${(it.cliente && n.toLowerCase().includes(String(it.cliente).toLowerCase())) ? 'selected' : ''}>${n}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Descrição</label>
+                <input type="text" id="lote-obs-${idx}" value="${String(it.obs || '').replace(/"/g, '&quot;')}" class="w-full border rounded-lg p-2 text-xs bg-white" placeholder="O que foi entendido...">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function salvarTransacoesEmLote() {
+      const btn = document.getElementById('btn-salvar-trans-lote');
+      if (btn) btn.disabled = true;
+      let salvos = 0;
+      try {
+        for (let idx = 0; idx < transacoesLotePendentes.length; idx++) {
+          const tipo = document.getElementById(`lote-tipo-${idx}`)?.value || 'saida';
+          const valor = parseFloat(document.getElementById(`lote-valor-${idx}`)?.value) || 0;
+          if (valor <= 0) continue;
+          const payload = {
+            uid: window.usuarioAtualId,
+            tipo,
+            data: document.getElementById(`lote-data-${idx}`)?.value || new Date().toISOString().split('T')[0],
+            categoria: document.getElementById(`lote-cat-${idx}`)?.value || 'Outros',
+            valor,
+            cliente: document.getElementById(`lote-cli-${idx}`)?.value || '',
+            obs: document.getElementById(`lote-obs-${idx}`)?.value || '',
+            orcamentoId: null
+          };
+          if (window.addDoc && window.collection && window.db) {
+            await window.addDoc(window.collection(window.db, "transacoes"), payload);
+          }
+          salvos++;
+        }
+        fecharModaisFinanceiro();
+        exibirToastFeedback(`✅ ${salvos} lançamento(s) salvos no Financeiro!`);
+      } catch (err) {
+        alert('Erro ao salvar um ou mais lançamentos.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function aplicarResultadoAudioFinanceiro(data) {
       if (!data || typeof data !== 'object') return false;
-      const tipo = (data.tipo === 'saida') ? 'saida' : 'entrada';
+      const lista = Array.isArray(data.lancamentos) && data.lancamentos.length > 0
+        ? data.lancamentos
+        : ((data.tipo || data.valor || data.categoria || data.obs) ? [data] : []);
+      if (lista.length === 0) return false;
+
+      // Múltiplos lançamentos no mesmo áudio -> abre modal de revisão em lote!
+      if (lista.length > 1) {
+        transacoesLotePendentes = lista.map(it => ({ ...it }));
+        history.pushState({ modal: true, aba: abaAtivaAtual }, '', '#modal-transacoes-lote');
+        renderizarModalTransacoesLote();
+        document.getElementById('modal-transacoes-lote')?.classList.remove('hidden');
+        return true;
+      }
+
+      // 1 único lançamento -> abre o modal clássico já preenchido
+      const item = lista[0];
+      const tipo = (item.tipo === 'saida') ? 'saida' : 'entrada';
       abrirModalTransacao(tipo);
 
       const catSelect = document.getElementById('trans-categoria');
-      if (catSelect && data.categoria) {
-        const opcoes = Array.from(catSelect.options).map(o => o.value);
-        const matchExato = opcoes.find(v => v.toLowerCase() === String(data.categoria).trim().toLowerCase());
-        catSelect.value = matchExato || 'Outros';
+      if (catSelect) {
+        catSelect.value = normalizarCategoriaFinanceira(tipo, item.categoria);
       }
 
-      const valNum = parseFloat(data.valor);
+      const valNum = parseFloat(item.valor);
       if (!isNaN(valNum) && valNum > 0) {
         document.getElementById('trans-valor').value = valNum.toFixed(2);
       }
 
-      if (data.data && /^\d{4}-\d{2}-\d{2}$/.test(String(data.data).trim())) {
-        document.getElementById('trans-data').value = String(data.data).trim();
+      if (item.data && /^\d{4}-\d{2}-\d{2}$/.test(String(item.data).trim())) {
+        document.getElementById('trans-data').value = String(item.data).trim();
       }
 
-      if (data.cliente && String(data.cliente).trim() !== '') {
+      if (item.cliente && String(item.cliente).trim() !== '') {
         const cliSelect = document.getElementById('trans-cliente');
         if (cliSelect) {
-          const alvoLower = String(data.cliente).trim().toLowerCase();
+          const alvoLower = String(item.cliente).trim().toLowerCase();
           const opMatch = Array.from(cliSelect.options).find(o =>
             o.value && (o.value.toLowerCase() === alvoLower || o.value.toLowerCase().includes(alvoLower))
           );
@@ -4022,8 +4188,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         }
       }
 
-      if (data.obs && String(data.obs).trim() !== '') {
-        document.getElementById('trans-obs').value = String(data.obs).trim();
+      if (item.obs && String(item.obs).trim() !== '') {
+        document.getElementById('trans-obs').value = String(item.obs).trim();
       }
       return true;
     }
@@ -6542,6 +6708,9 @@ function gerarPDF(id) {
       document.getElementById('modal-editar-cliente').classList.add('hidden');
       document.getElementById('modal-historico-cliente').classList.add('hidden');
       document.getElementById('modal-nova-transacao').classList.add('hidden');
+      const modalLote = document.getElementById('modal-transacoes-lote');
+      if (modalLote) modalLote.classList.add('hidden');
+      transacoesLotePendentes = [];
       document.getElementById('form-novo-cliente').reset();
       document.getElementById('form-editar-cliente').reset();
       document.getElementById('form-transacao').reset();
