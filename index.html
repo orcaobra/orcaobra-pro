@@ -541,6 +541,9 @@
       <button type="button" id="btn-rever-tutorial-perfil" onclick="toggleModalPerfil(); iniciarTutorialGuiado(true);" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer">
         <i class="fa-solid fa-route"></i> Rever Tutorial Guiado do Aplicativo
       </button>
+      <button type="button" id="btn-video-tutorial-perfil" onclick="toggleModalPerfil(); abrirModalVideoTutorial();" class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+        <i class="fa-brands fa-youtube text-red-600 text-sm"></i> Vídeo Tutorial (Passo a Passo)
+      </button>
 
       <!-- SEÇÃO DE PLANOS E RENOVAÇÃO NO PERFIL -->
       <div class="border-t pt-4 mt-3 space-y-3">
@@ -966,6 +969,31 @@
     <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs"><i class="fa-solid fa-microphone"></i></span>
     <span>Áudio IA</span>
   </button>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: VÍDEO TUTORIAL DENTRO DO APLICATIVO -->
+  <!-- ============================================================== -->
+  <div id="modal-video-tutorial" class="hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-brands fa-youtube text-red-500 text-lg"></i> Vídeo Tutorial — OrçaObra Pro
+        </h3>
+        <button type="button" onclick="fecharModalVideoTutorial()" class="text-slate-300 hover:text-white text-lg leading-none cursor-pointer" title="Fechar">✕</button>
+      </div>
+      <div class="bg-black aspect-video w-full">
+        <iframe id="iframe-video-tutorial" class="w-full h-full" src="" title="Vídeo Tutorial OrçaObra Pro" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <a href="https://www.youtube.com/watch?v=vR8T05Q5YHY" target="_blank" rel="noopener noreferrer" class="text-red-700 hover:text-red-800 font-bold flex items-center gap-1.5 underline">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir direto no YouTube
+        </a>
+        <button type="button" onclick="fecharModalVideoTutorial()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ============================================================== -->
   <!-- CARD FLUTUANTE: TUTORIAL GUIADO PASSO A PASSO -->
@@ -1671,9 +1699,11 @@
     function aplicarPrecosRegionaisNaTabela() {
       const badgeEl = document.getElementById('badge-regiao-tabela-precos');
       const subEl = document.getElementById('subtitulo-regiao-tabela-precos');
-      const temPerfilCidade = !!(perfil && perfil.uf && perfil.cidade && String(perfil.cidade).trim() !== '');
+      const cidadeLimpa = perfil && perfil.cidade ? String(perfil.cidade).trim() : '';
+      const ufLimpa = perfil && perfil.uf ? String(perfil.uf).trim().toUpperCase() : '';
+      const temPerfilCidade = !!(cidadeLimpa || ufLimpa);
       const fatores = (dadosRegiaoAtiva && dadosRegiaoAtiva.fatoresMaoObra) || null;
-      const fatorEstadoFallback = temPerfilCidade ? obterIndiceEstadoFallback(perfil.uf) : 1.0;
+      const fatorEstadoFallback = ufLimpa ? obterIndiceEstadoFallback(ufLimpa) : 1.0;
 
       TABELA_REFERENCIA_PRECOS.forEach(item => {
         const baseMed = item.precoMedioBase || item.precoMedio;
@@ -1691,19 +1721,27 @@
             const maxB = parseFloat(nums[1].replace(',', '.'));
             item.faixa = `${formatarReaisSimples(Math.round(minB * fator))} a ${formatarReaisSimples(Math.round(maxB * fator))}`;
           } else {
+            item.precoMedio = Math.round(baseMed * fator);
             item.faixa = `${formatarReaisSimples(Math.round(item.precoMedio * 0.85))} a ${formatarReaisSimples(Math.round(item.precoMedio * 1.15))}`;
           }
         }
       });
 
-      if (dadosRegiaoAtiva && dadosRegiaoAtiva.cidade && dadosRegiaoAtiva.uf) {
-        const refLabel = dadosRegiaoAtiva.cidadeReferencia || `${dadosRegiaoAtiva.cidade} / ${dadosRegiaoAtiva.uf}`;
+      const refPerfil = (cidadeLimpa && ufLimpa) ? `${cidadeLimpa} / ${ufLimpa}` : (cidadeLimpa || ufLimpa);
+      const refAtivaValida = dadosRegiaoAtiva && dadosRegiaoAtiva.cidadeReferencia && !/nacional/i.test(dadosRegiaoAtiva.cidadeReferencia)
+        ? dadosRegiaoAtiva.cidadeReferencia
+        : '';
+
+      if (temPerfilCidade) {
+        const labelFinal = (dadosRegiaoAtiva && dadosRegiaoAtiva.chave === normalizarChaveRegiao(ufLimpa, cidadeLimpa) && refAtivaValida)
+          ? refAtivaValida
+          : refPerfil;
+        if (badgeEl) badgeEl.innerText = `📍 ${labelFinal}`;
+        if (subEl) subEl.innerText = `Preços de referência ajustados para ${labelFinal}${ufLimpa && !refAtivaValida ? ` (base estadual ${ufLimpa})` : ''}.`;
+      } else if (dadosRegiaoAtiva && dadosRegiaoAtiva.cidade && dadosRegiaoAtiva.uf) {
+        const refLabel = refAtivaValida || `${dadosRegiaoAtiva.cidade} / ${dadosRegiaoAtiva.uf}`;
         if (badgeEl) badgeEl.innerText = `📍 ${refLabel}`;
         if (subEl) subEl.innerText = `Preços de referência ajustados para ${refLabel} (podem variar conforme complexidade da obra).`;
-      } else if (temPerfilCidade) {
-        const refPerfil = `${String(perfil.cidade).trim()} / ${String(perfil.uf).trim().toUpperCase()}`;
-        if (badgeEl) badgeEl.innerText = `📍 ${refPerfil}`;
-        if (subEl) subEl.innerText = `Preços de referência ajustados para a região de ${refPerfil} (base estadual ${perfil.uf.toUpperCase()}).`;
       } else {
         if (badgeEl) badgeEl.innerText = '📍 Média Nacional';
         if (subEl) subEl.innerText = 'Média de preços cobrados no Brasil para apoiar sua visita técnica e orçamentos.';
@@ -2603,7 +2641,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
     let servicosContador = 0; let orcamentoEditandoId = null; let abaAtivaAtual = 'novo';
     history.replaceState({ aba: 'novo' }, '', '#novo');
-    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba(abaAtivaAtual || 'novo', false); } });
+    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); fecharModalVideoTutorial(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba(abaAtivaAtual || 'novo', false); } });
 
     function inicializarAppGeral() {
       try { localStorage.setItem('orca_ja_acessou_v1', '1'); } catch (e) {}
@@ -2731,6 +2769,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
       if (mudouRegiao) {
         await carregarOuPesquisarRegiao(ufVal, cidVal);
+      } else {
+        aplicarPrecosRegionaisNaTabela();
       }
 
       toggleModalPerfil();
@@ -2828,6 +2868,24 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         tutorialHighlightEl.classList.remove('ring-4', 'ring-amber-400', 'ring-offset-2', 'rounded-xl');
         tutorialHighlightEl = null;
       }
+    }
+
+    const VIDEO_TUTORIAL_EMBED_URL = 'https://www.youtube.com/embed/vR8T05Q5YHY?rel=0&modestbranding=1&autoplay=1';
+
+    function abrirModalVideoTutorial() {
+      const modal = document.getElementById('modal-video-tutorial');
+      const iframe = document.getElementById('iframe-video-tutorial');
+      if (iframe) iframe.src = VIDEO_TUTORIAL_EMBED_URL;
+      if (modal) modal.classList.remove('hidden');
+      history.pushState({ modal: true }, '', '#video-tutorial');
+    }
+
+    function fecharModalVideoTutorial(semHistorico = false) {
+      const modal = document.getElementById('modal-video-tutorial');
+      const iframe = document.getElementById('iframe-video-tutorial');
+      if (iframe) iframe.src = '';
+      if (modal) modal.classList.add('hidden');
+      if (!semHistorico && location.hash === '#video-tutorial') history.back();
     }
 
     function mostrarCardExemploTutorialLista(mostrar) {
