@@ -1546,6 +1546,9 @@
         { nome: 'Forro de Drywall Estruturado (Chapa ST — Área Seca)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 40,00 a R$ 60,00', precoMedio: 50, matKey: 'drywall_st', desc: 'Instalação de forro de teto em drywall (chapa branca ST) com estrutura metálica F530, tirantes nivelados a laser, parafusamento e tratamento de juntas.' },
         { nome: 'Forro de Drywall Resistente à Umidade (Chapa RU — Verde)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 48,00 a R$ 68,00', precoMedio: 58, matKey: 'drywall_ru', desc: 'Instalação de forro em chapa drywall RU (verde, resistente à umidade) para banheiros, cozinhas e lavanderias, com nivelamento a laser e tratamento de juntas.' },
         { nome: 'Forro de Gesso em Plaquinha 60x60cm', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 32,00 a R$ 48,00', precoMedio: 40, matKey: 'gesso_plaquinha', desc: 'Montagem de forro de gesso tradicional com placas 60x60cm, chumbamento com arame galvanizado e sisal, nivelamento e acabamento liso das juntas.' },
+        { nome: 'Parede em Bloco de Gesso (Bloquinho Padrão 7/7,5cm)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 35,00 a R$ 55,00', precoMedio: 45, matKey: 'bloco_gesso', desc: 'Assentamento de parede divisória em bloco de gesso maciço (7 ou 7,5cm) com gesso cola, alinhamento, prumo e tratamento de juntas pronto para pintura.' },
+        { nome: 'Parede em Bloco de Gesso Hidrofugado (Área Úmida 10cm)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 42,00 a R$ 65,00', precoMedio: 53, matKey: 'bloco_gesso_hidro', desc: 'Assentamento de parede em bloco de gesso hidrofugado (10cm, resistente à umidade) com gesso cola para banheiros, cozinhas e áreas de serviço.' },
+        { nome: 'Parede / Painel em Gesso 3D (Placas Decorativas)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 75,00', precoMedio: 60, matKey: 'gesso_3d', desc: 'Aplicação de placas decorativas em gesso 3D sobre parede existente com gesso cola, nivelamento de relevos e rejunte fino das emendas.' },
         { nome: 'Parede / Divisória em Drywall (Dupla Face)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 45,00 a R$ 70,00', precoMedio: 57, matKey: 'drywall_parede', desc: 'Execução de parede divisória em drywall dupla face com guias e montantes metálicos, fechamento nos dois lados e tratamento de juntas com fita e massa.' },
         { nome: 'Parede em Drywall com Isolamento Acústico (Lã de Vidro / Rocha)', unidade: 'm²', cobranca: 'm2', faixa: 'R$ 60,00 a R$ 90,00', precoMedio: 75, matKey: 'drywall_acustico', desc: 'Montagem de divisória drywall dupla face com banda acústica nas guias, preenchimento interno com lã de vidro/rocha e acabamento liso nas juntas.' },
         { nome: 'Sanca Aberta / Fechada / Iluminada (LED)', unidade: 'metro linear', cobranca: 'ml', faixa: 'R$ 45,00 a R$ 75,00', precoMedio: 60, matKey: 'sanca', desc: 'Execução de sanca em drywall/gesso (aberta, fechada ou invertida) estruturada com cantoneiras metálicas e preparo de rasgo para fita de LED.' },
@@ -4792,6 +4795,24 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         itens.push(`Gesso Cola para fixação e acabamento: ${pacotesCola} pacote(s) de 5kg`);
         itens.push(`Lixas finas (grão 180/220) para acabamento nas emendas: ~4 folhas`);
       }
+      else if (key === 'bloco_gesso' || key === 'bloco_gesso_hidro') {
+        const blocos = Math.ceil(qtd * 3 * 1.08);
+        const sacosCola20 = Math.max(1, Math.ceil((qtd * 2.5) / 20));
+        const mFita = Math.ceil(qtd * 1.2);
+        const descBloco = key === 'bloco_gesso_hidro'
+          ? 'Blocos de Gesso Hidrofugado (50x66,6cm — 10cm área úmida)'
+          : 'Blocos de Gesso maciço (50x66,6cm — 7/7,5cm)';
+        itens.push(`${descBloco}: ~${blocos} blocos (com 8% margem)`);
+        itens.push(`Gesso Cola (sacos de 20kg): ${sacosCola20} saco(s)`);
+        itens.push(`Fita telada/papel para encontro com pilares e vigas: ~${mFita} metros`);
+      }
+      else if (key === 'gesso_3d') {
+        const placas3d = Math.ceil(qtd * 4 * 1.08);
+        const pacotesCola5 = Math.max(1, Math.ceil((qtd * 2) / 5));
+        itens.push(`Placas de Gesso 3D decorativas (base 50x50cm): ~${placas3d} placas (com 8% margem)`);
+        itens.push(`Gesso Cola para assentamento e rejunte: ${pacotesCola5} pacote(s) de 5kg`);
+        itens.push(`Lixas finas (grão 180/220) para acabamento nas emendas: ~4 folhas`);
+      }
       else if (key === 'reparo_drywall') {
         const chapas = Math.max(1, Math.ceil(qtd / 2.16));
         itens.push(`Chapas de Drywall para reposição: ${chapas} chapas`);
@@ -5464,6 +5485,16 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             continue;
           }
         }
+        if (linha.includes('blocos de gesso')) {
+          const match = linha.match(/(\d+)\s*bloco/);
+          if (match) {
+            const b = parseInt(match[1]);
+            const hidro = linha.includes('hidrofugado');
+            minTotal += b * (hidro ? 19 : 14);
+            maxTotal += b * (hidro ? 32 : 24);
+            continue;
+          }
+        }
         if (linha.includes('placas de gesso 60x60') || (linha.includes('gesso') && linha.includes('placa'))) {
           const match = linha.match(/(\d+)\s*placa/);
           if (match) {
@@ -5482,21 +5513,28 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
             continue;
           }
         }
+        if (linha.includes('gesso cola')) {
+          const matchSac = linha.match(/(\d+)\s*saco/);
+          if (matchSac) {
+            const sac = parseInt(matchSac[1]);
+            minTotal += sac * 32;
+            maxTotal += sac * 55;
+            continue;
+          }
+          const match = linha.match(/(\d+)\s*pacote/);
+          if (match) {
+            const pac = parseInt(match[1]);
+            minTotal += pac * 14;
+            maxTotal += pac * 24;
+            continue;
+          }
+        }
         if (linha.includes('gesso em pó') || (linha.includes('gesso') && linha.includes('saco'))) {
           const match = linha.match(/(\d+)\s*saco/);
           if (match) {
             const s = parseInt(match[1]);
             minTotal += s * 22;
             maxTotal += s * 38;
-            continue;
-          }
-        }
-        if (linha.includes('gesso cola')) {
-          const match = linha.match(/(\d+)\s*pacote/);
-          if (match) {
-            const pac = parseInt(match[1]);
-            minTotal += pac * 14;
-            maxTotal += pac * 24;
             continue;
           }
         }
