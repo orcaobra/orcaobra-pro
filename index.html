@@ -910,7 +910,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button type="button" onclick="finalizarEEnviarAudio()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transition cursor-pointer">
               <i class="fa-solid fa-paper-plane"></i>
-              <span>Enviar e Montar Orçamento</span>
+              <span id="audio-btn-enviar-texto">Enviar e Montar Orçamento</span>
             </button>
             <button type="button" onclick="cancelarGravacaoAudio()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
               Cancelar
@@ -923,7 +923,7 @@
           <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mx-auto text-xl">
             <i class="fa-solid fa-wand-magic-sparkles fa-spin"></i>
           </div>
-          <p class="font-extrabold text-sm text-slate-800">Ouvindo áudio e calculando materiais...</p>
+          <p id="audio-processando-texto" class="font-extrabold text-sm text-slate-800">Ouvindo áudio e calculando materiais...</p>
           <p class="text-xs text-slate-500">Isso leva apenas alguns segundos.</p>
         </div>
 
@@ -3853,6 +3853,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
       const tituloEl = document.getElementById('modal-audio-titulo');
       const subEl = document.getElementById('modal-audio-subtitulo');
+      const btnEnviarTxt = document.getElementById('audio-btn-enviar-texto');
+      const procTxt = document.getElementById('audio-processando-texto');
       const wrapSub = document.getElementById('audio-wrap-substituir');
       const chkSub = document.getElementById('audio-chk-substituir');
       const dicaInicial = document.getElementById('audio-dica-inicial');
@@ -3862,6 +3864,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       if (audioRecorderState.modo === 'financeiro') {
         if (tituloEl) tituloEl.innerText = 'Lançar no Financeiro por Áudio (IA)';
         if (subEl) subEl.innerText = 'Fale se entrou ou saiu dinheiro, o valor, categoria, cliente e data.';
+        if (btnEnviarTxt) btnEnviarTxt.innerText = 'Enviar e Lançar no Financeiro';
+        if (procTxt) procTxt.innerText = 'Ouvindo áudio e organizando lançamentos...';
         if (wrapSub) wrapSub.classList.add('hidden');
         if (dicaInicial) dicaInicial.classList.add('hidden');
         if (dicaEdicao) dicaEdicao.classList.add('hidden');
@@ -3869,6 +3873,8 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       } else {
         if (tituloEl) tituloEl.innerText = 'Orçar por Áudio (IA)';
         if (subEl) subEl.innerText = 'Fale os serviços, medidas e valores — o app preenche o orçamento e calcula os materiais para você.';
+        if (btnEnviarTxt) btnEnviarTxt.innerText = 'Enviar e Montar Orçamento';
+        if (procTxt) procTxt.innerText = 'Ouvindo áudio e calculando materiais...';
         const jaTemPreenchido = temServicoPreenchidoNoFormulario();
         if (wrapSub) wrapSub.classList.toggle('hidden', !jaTemPreenchido);
         if (chkSub) chkSub.checked = false;
