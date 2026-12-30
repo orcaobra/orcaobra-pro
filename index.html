@@ -59,6 +59,9 @@
         <button id="btn-install-pwa" onclick="instalarPWA()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow transition">
           <i class="fa-solid fa-download"></i> Baixar App
         </button>
+        <button id="btn-agenda-cheia-header" onclick="abrirAgendaCheia()" class="hidden bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-amber-200 shadow transition cursor-pointer">
+          <span>📅</span><span class="hidden sm:inline">Agenda Cheia</span>
+        </button>
         <button id="btn-perfil" onclick="toggleModalPerfil()" class="hidden bg-blue-900 hover:bg-blue-950 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 border border-blue-600 shadow transition">
           <i class="fa-solid fa-user-gear"></i> Perfil
         </button>
@@ -375,6 +378,14 @@
 
     <!-- ABA 2: HISTÓRICO -->
 <section id="aba-lista" class="bg-white p-4 sm:p-6 rounded-b-2xl shadow-sm border border-slate-200 hidden space-y-4">
+  <!-- CARD UPSELL: AGENDA CHEIA (EXIBIDO POR 3 DIAS + 1x A CADA 7 DIAS) -->
+  <div id="card-upsell-agenda-historico" onclick="abrirModalUpsellAgenda()" class="hidden relative bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white p-3.5 pr-9 rounded-2xl shadow-md border border-amber-300 cursor-pointer transition transform hover:scale-[1.005]">
+    <button type="button" onclick="event.stopPropagation(); dispensarUpsellAgendaHistorico();" title="Fechar por enquanto" class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-black/20 hover:bg-black/35 text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
+    <p class="font-black text-xs sm:text-sm tracking-wide uppercase">AGENDA CHEIA 📅</p>
+    <p class="text-xs sm:text-sm font-semibold text-amber-50 mt-0.5">Pare de depender de indicação pra ter obra.</p>
+    <p class="text-[11px] sm:text-xs font-extrabold text-white underline underline-offset-2 mt-1">Toque e veja como encher sua agenda →</p>
+  </div>
+
   <div class="flex justify-between items-center border-b pb-3">
     <h2 class="text-base font-bold text-slate-700 flex items-center gap-2"><i class="fa-solid fa-folder-open text-blue-600"></i> Meus Orçamentos</h2>
     <span id="qtd-orcamentos" class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">0</span>
@@ -544,6 +555,13 @@
       <button type="button" id="btn-video-tutorial-perfil" onclick="toggleModalPerfil(true); abrirModalVideoTutorial();" class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer">
         <i class="fa-brands fa-youtube text-red-600 text-sm"></i> Vídeo Tutorial (Passo a Passo)
       </button>
+
+      <!-- CARD FIXO NO PERFIL: AGENDA CHEIA -->
+      <div id="card-upsell-agenda-perfil" onclick="toggleModalPerfil(true); abrirAgendaCheia();" class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white p-3.5 rounded-xl shadow-md border border-amber-300 cursor-pointer transition">
+        <p id="card-upsell-agenda-perfil-titulo" class="font-black text-xs tracking-wide uppercase">AGENDA CHEIA 📅</p>
+        <p id="card-upsell-agenda-perfil-sub" class="text-xs font-semibold text-amber-50 mt-0.5">Pare de depender de indicação pra ter obra.</p>
+        <p id="card-upsell-agenda-perfil-cta" class="text-[11px] font-extrabold text-white underline underline-offset-2 mt-1">Toque e veja como encher sua agenda →</p>
+      </div>
 
       <!-- SEÇÃO DE PLANOS E RENOVAÇÃO NO PERFIL -->
       <div class="border-t pt-4 mt-3 space-y-3">
@@ -996,6 +1014,45 @@
   </div>
 
   <!-- ============================================================== -->
+  <!-- MODAL: UPSELL AGENDA CHEIA -->
+  <!-- ============================================================== -->
+  <div id="modal-upsell-agenda-cheia" onclick="if(event.target === this) fecharModalUpsellAgenda()" class="hidden fixed inset-0 z-[76] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-amber-200">
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+        <h3 class="font-black text-base tracking-wide uppercase flex items-center gap-2">AGENDA CHEIA 📅</h3>
+        <button type="button" onclick="fecharModalUpsellAgenda()" class="text-white/90 hover:text-white text-lg leading-none cursor-pointer" title="Fechar">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-slate-800">
+        <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Sua agenda cheia, sem depender de indicação.</p>
+        <p class="text-sm text-slate-600 leading-relaxed">O Agenda Cheia é o passo a passo pra você aparecer no Google da sua cidade, reativar clientes antigos e receber pedidos de orçamento toda semana — com mensagens prontas pra copiar e colar.</p>
+        <p class="text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3 leading-snug">Acesso vitalício, pagamento único de R$ 11,90: menos que um lanche, uma vez só, pra sempre.</p>
+        <a id="btn-checkout-agenda-cheia" href="#" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-black py-3.5 px-4 rounded-xl shadow-lg text-sm sm:text-base transition">
+          Quero encher minha agenda
+        </a>
+        <button type="button" onclick="fecharModalUpsellAgenda()" class="w-full text-center text-xs font-semibold text-slate-400 hover:text-slate-600 py-1 cursor-pointer">
+          Agora não
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: AGENDA CHEIA LIBERADO (APP INTERNO) -->
+  <!-- ============================================================== -->
+  <div id="modal-app-agenda-cheia" onclick="if(event.target === this) fecharModalAppAgendaCheia()" class="hidden fixed inset-0 z-[77] bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[92vh] flex flex-col overflow-hidden border border-emerald-300">
+      <div class="bg-emerald-700 text-white px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <h3 class="font-black text-sm sm:text-base tracking-wide uppercase flex items-center gap-2">✅ AGENDA CHEIA</h3>
+        <div class="flex items-center gap-3">
+          <a href="https://orcaobra.github.io/agenda-cheia/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-100 hover:text-white underline">Abrir em nova guia</a>
+          <button type="button" onclick="fecharModalAppAgendaCheia()" class="text-white/90 hover:text-white text-lg leading-none cursor-pointer" title="Fechar">✕</button>
+        </div>
+      </div>
+      <iframe id="iframe-app-agenda-cheia" class="w-full flex-1 bg-white" src="" title="Agenda Cheia OrçaObra Pro" frameborder="0"></iframe>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
   <!-- CARD FLUTUANTE: TUTORIAL GUIADO PASSO A PASSO -->
   <!-- ============================================================== -->
   <div id="tutorial-guiado-card" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[80] w-[95%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border-2 border-amber-400 p-4 space-y-2.5">
@@ -1299,6 +1356,7 @@
       let dataExpUid = null;
       let docUidExiste = false;
       let emailUidAtual = '';
+      let temAgendaCheia = false;
 
       const considerarData = (dt) => {
         if (dt && (!melhorDataExp || dt.getTime() > melhorDataExp.getTime())) {
@@ -1312,6 +1370,7 @@
         if (docUidSnap.exists()) {
           docUidExiste = true;
           const dadosUid = docUidSnap.data();
+          if (dadosUid.agendaCheia === true) temAgendaCheia = true;
           emailUidAtual = String(dadosUid.email || '');
           dataExpUid = parseDataExpiracaoSegura(dadosUid.dataExpiracao);
           considerarData(dataExpUid);
@@ -1323,7 +1382,9 @@
         try {
           const docPreSnap = await getDoc(doc(db, "usuarios", emailClean));
           if (docPreSnap.exists()) {
-            const dtPre = parseDataExpiracaoSegura(docPreSnap.data().dataExpiracao);
+            const dadosPre = docPreSnap.data();
+            if (dadosPre.agendaCheia === true) temAgendaCheia = true;
+            const dtPre = parseDataExpiracaoSegura(dadosPre.dataExpiracao);
             considerarData(dtPre);
           }
         } catch (e) {}
@@ -1337,13 +1398,15 @@
           if (capEmail && !variantes.includes(capEmail)) variantes.push(capEmail);
           const qSnap = await getDocs(query(collection(db, "usuarios"), where("email", "in", variantes)));
           qSnap.forEach((d) => {
-            const dtDoc = parseDataExpiracaoSegura(d.data().dataExpiracao);
+            const dData = d.data();
+            if (dData.agendaCheia === true) temAgendaCheia = true;
+            const dtDoc = parseDataExpiracaoSegura(dData.dataExpiracao);
             considerarData(dtDoc);
           });
         } catch (e) {}
       }
 
-      return { melhorDataExp, dataExpUid, docUidExiste, emailUidAtual, emailClean };
+      return { melhorDataExp, dataExpUid, docUidExiste, emailUidAtual, emailClean, temAgendaCheia };
     }
 
     window.parseDataExpiracaoSegura = parseDataExpiracaoSegura;
@@ -1352,7 +1415,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        usuarioAtual = user; document.getElementById('screen-auth').classList.add('hidden'); document.getElementById('app-main-content').classList.remove('hidden'); document.getElementById('btn-perfil').classList.remove('hidden'); document.getElementById('btn-logout').classList.remove('hidden');
+        usuarioAtual = user; document.getElementById('screen-auth').classList.add('hidden'); document.getElementById('app-main-content').classList.remove('hidden'); document.getElementById('btn-agenda-cheia-header')?.classList.remove('hidden'); document.getElementById('btn-perfil').classList.remove('hidden'); document.getElementById('btn-logout').classList.remove('hidden');
         window.usuarioAtualId = user.uid;
         if (!cadastroEmAndamento) {
           await verificarAssinaturaUsuario(user.uid);
@@ -1382,7 +1445,8 @@
         inicializarAppGeral();
       } else {
         if (typeof unsubscribeAssinatura === 'function') { unsubscribeAssinatura(); unsubscribeAssinatura = null; }
-        usuarioAtual = null; document.getElementById('screen-auth').classList.remove('hidden'); document.getElementById('app-main-content').classList.add('hidden'); document.getElementById('btn-perfil').classList.add('hidden'); document.getElementById('btn-logout').classList.add('hidden'); document.getElementById('user-status-badge').innerText = ''; document.getElementById('banner-assinatura-bloqueada').classList.add('hidden');
+        usuarioAtual = null; document.getElementById('screen-auth').classList.remove('hidden'); document.getElementById('app-main-content').classList.add('hidden'); document.getElementById('btn-agenda-cheia-header')?.classList.add('hidden'); document.getElementById('btn-perfil').classList.add('hidden'); document.getElementById('btn-logout').classList.add('hidden'); document.getElementById('user-status-badge').innerText = ''; document.getElementById('banner-assinatura-bloqueada').classList.add('hidden');
+        if (typeof window.aplicarStatusAgendaCheiaUI === 'function') window.aplicarStatusAgendaCheiaUI(false);
         if (!localStorage.getItem('orca_ja_acessou_v1') && typeof window.mudarAbaAuth === 'function') {
           window.mudarAbaAuth('cad');
         }
@@ -1454,24 +1518,31 @@
           precisaSalvarNoUid = true;
         }
 
-        if (precisaSalvarNoUid) {
-          await setDoc(docRef, {
+        if (precisaSalvarNoUid || busca.temAgendaCheia) {
+          const payloadUid = {
             nome: auth.currentUser?.displayName || "Usuário",
             email: emailDoCliente || auth.currentUser?.email || "",
             dataExpiracao: dataExp.toISOString(),
             status: "ativo"
-          }, { merge: true });
+          };
+          if (busca.temAgendaCheia) payloadUid.agendaCheia = true;
+          await setDoc(docRef, payloadUid, { merge: true });
         }
 
         aplicarStatusAssinaturaUI(dataExp, emailDoCliente);
+        if (typeof window.aplicarStatusAgendaCheiaUI === 'function') window.aplicarStatusAgendaCheiaUI(!!busca.temAgendaCheia);
 
-        // Escuta em tempo real atualizações no documento do usuário (ex: renovação ou upgrade para 365 dias)
+        // Escuta em tempo real atualizações no documento do usuário (ex: renovação, plano anual ou Agenda Cheia)
         if (typeof unsubscribeAssinatura === 'function') { unsubscribeAssinatura(); unsubscribeAssinatura = null; }
         unsubscribeAssinatura = onSnapshot(docRef, (snap) => {
           if (!snap.exists()) return;
-          const dtLive = parseDataExpiracaoSegura(snap.data().dataExpiracao);
+          const dadosLive = snap.data();
+          const dtLive = parseDataExpiracaoSegura(dadosLive.dataExpiracao);
           if (dtLive) {
             aplicarStatusAssinaturaUI(dtLive, emailDoCliente);
+          }
+          if (typeof window.aplicarStatusAgendaCheiaUI === 'function') {
+            window.aplicarStatusAgendaCheiaUI(dadosLive.agendaCheia === true);
           }
         });
       } catch (err) {
@@ -2644,7 +2715,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
 
     let servicosContador = 0; let orcamentoEditandoId = null; let abaAtivaAtual = 'novo';
     history.replaceState({ aba: 'novo' }, '', '#novo');
-    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); fecharModalVideoTutorial(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba(abaAtivaAtual || 'novo', false); } });
+    window.addEventListener('popstate', (e) => { fecharModalContrato(); toggleModalPerfil(true); fecharModaisFinanceiro(); fecharModalTabelaPrecos(true); fecharModalSeletorServico(true); fecharModalOrcarAudio(true); fecharModalCentralMensagens(true); fecharModalVideoTutorial(true); fecharModalUpsellAgenda(true); fecharModalAppAgendaCheia(true); if (e.state && e.state.aba) { mudarAba(e.state.aba, false); } else { mudarAba(abaAtivaAtual || 'novo', false); } });
 
     function inicializarAppGeral() {
       try { localStorage.setItem('orca_ja_acessou_v1', '1'); } catch (e) {}
@@ -2873,6 +2944,149 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
       }
     }
 
+    const UPSELL_AGENDA_CHEIA_URL = 'https://app.mivvo.com.br/checkout/01a261c8-0ae0-70b7-b09a-ddea067b6580?src=app';
+    const APP_AGENDA_CHEIA_URL = 'https://orcaobra.github.io/agenda-cheia/';
+    window.usuarioTemAgendaCheia = false;
+
+    function aplicarStatusAgendaCheiaUI(liberado) {
+      window.usuarioTemAgendaCheia = !!liberado;
+      const btnHeader = document.getElementById('btn-agenda-cheia-header');
+      const cardHist = document.getElementById('card-upsell-agenda-historico');
+      const cardPerfil = document.getElementById('card-upsell-agenda-perfil');
+      const tituloPerfil = document.getElementById('card-upsell-agenda-perfil-titulo');
+      const subPerfil = document.getElementById('card-upsell-agenda-perfil-sub');
+      const ctaPerfil = document.getElementById('card-upsell-agenda-perfil-cta');
+
+      if (window.usuarioTemAgendaCheia) {
+        if (cardHist) cardHist.classList.add('hidden');
+        if (btnHeader) {
+          btnHeader.className = 'bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-emerald-300 shadow transition cursor-pointer';
+          btnHeader.innerHTML = '<span>✅</span><span class="hidden sm:inline">Agenda Cheia</span>';
+        }
+        if (cardPerfil) {
+          cardPerfil.className = 'bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white p-3.5 rounded-xl shadow-md border border-emerald-300 cursor-pointer transition';
+        }
+        if (tituloPerfil) tituloPerfil.innerText = '✅ AGENDA CHEIA — LIBERADO';
+        if (subPerfil) subPerfil.innerText = 'Seu acesso ao treinamento e mensagens prontas está ativo.';
+        if (ctaPerfil) ctaPerfil.innerText = 'Toque para abrir agora →';
+      } else {
+        if (btnHeader) {
+          const estavaOculto = btnHeader.classList.contains('hidden');
+          btnHeader.className = (estavaOculto ? 'hidden ' : '') + 'bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-2.5 sm:px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-amber-200 shadow transition cursor-pointer';
+          btnHeader.innerHTML = '<span>📅</span><span class="hidden sm:inline">Agenda Cheia</span>';
+        }
+        if (cardPerfil) {
+          cardPerfil.className = 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white p-3.5 rounded-xl shadow-md border border-amber-300 cursor-pointer transition';
+        }
+        if (tituloPerfil) tituloPerfil.innerText = 'AGENDA CHEIA 📅';
+        if (subPerfil) subPerfil.innerText = 'Pare de depender de indicação pra ter obra.';
+        if (ctaPerfil) ctaPerfil.innerText = 'Toque e veja como encher sua agenda →';
+        atualizarVisibilidadeUpsellAgendaHistorico();
+      }
+    }
+    window.aplicarStatusAgendaCheiaUI = aplicarStatusAgendaCheiaUI;
+
+    function abrirAgendaCheia() {
+      if (window.usuarioTemAgendaCheia) {
+        abrirModalAppAgendaCheia();
+      } else {
+        abrirModalUpsellAgenda();
+      }
+    }
+
+    function abrirModalAppAgendaCheia() {
+      const modal = document.getElementById('modal-app-agenda-cheia');
+      const iframe = document.getElementById('iframe-app-agenda-cheia');
+      if (iframe && (!iframe.getAttribute('src') || iframe.getAttribute('src') === '')) {
+        iframe.src = APP_AGENDA_CHEIA_URL;
+      }
+      if (modal) modal.classList.remove('hidden');
+      history.pushState({ modal: true }, '', '#app-agenda-cheia');
+    }
+
+    function fecharModalAppAgendaCheia(semHistorico = false) {
+      const modal = document.getElementById('modal-app-agenda-cheia');
+      if (modal) modal.classList.add('hidden');
+      if (!semHistorico && location.hash === '#app-agenda-cheia') history.back();
+    }
+
+    function obterEstadoUpsellAgenda() {
+      try { return JSON.parse(localStorage.getItem('orca_upsell_agenda_v1') || 'null') || {}; } catch (e) { return {}; }
+    }
+
+    function salvarEstadoUpsellAgenda(st) {
+      try { localStorage.setItem('orca_upsell_agenda_v1', JSON.stringify(st)); } catch (e) {}
+    }
+
+    function atualizarVisibilidadeUpsellAgendaHistorico(agoraMs = Date.now()) {
+      const card = document.getElementById('card-upsell-agenda-historico');
+      if (!card) return;
+      if (window.usuarioTemAgendaCheia) {
+        card.classList.add('hidden');
+        return;
+      }
+      const st = obterEstadoUpsellAgenda();
+      const hojeKey = new Date(agoraMs).toISOString().split('T')[0];
+      const TRES_DIAS_MS = 3 * 24 * 60 * 60 * 1000;
+      const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+
+      if (!st.firstSeenAt) {
+        st.firstSeenAt = agoraMs;
+        st.lastCycleShownAt = agoraMs;
+        salvarEstadoUpsellAgenda(st);
+      }
+
+      const nosPrimeiros3Dias = (agoraMs - st.firstSeenAt) < TRES_DIAS_MS;
+      let mostrar = false;
+
+      if (nosPrimeiros3Dias) {
+        mostrar = (st.dismissedDayKey !== hojeKey);
+      } else {
+        const passou7Dias = (agoraMs - (st.lastCycleShownAt || st.firstSeenAt)) >= SETE_DIAS_MS;
+        if (passou7Dias) {
+          st.lastCycleShownAt = agoraMs;
+          st.activeCycleDayKey = hojeKey;
+          st.dismissedDayKey = null;
+          salvarEstadoUpsellAgenda(st);
+          mostrar = true;
+        } else {
+          mostrar = (st.activeCycleDayKey === hojeKey && st.dismissedDayKey !== hojeKey);
+        }
+      }
+
+      card.classList.toggle('hidden', !mostrar);
+    }
+
+    function dispensarUpsellAgendaHistorico() {
+      const card = document.getElementById('card-upsell-agenda-historico');
+      if (card) card.classList.add('hidden');
+      const st = obterEstadoUpsellAgenda();
+      st.dismissedDayKey = new Date().toISOString().split('T')[0];
+      st.activeCycleDayKey = null;
+      salvarEstadoUpsellAgenda(st);
+    }
+
+    function abrirModalUpsellAgenda() {
+      const modal = document.getElementById('modal-upsell-agenda-cheia');
+      const btn = document.getElementById('btn-checkout-agenda-cheia');
+      if (btn) {
+        const emailUser = (typeof usuarioAtual !== 'undefined' && usuarioAtual && usuarioAtual.email) ? String(usuarioAtual.email).trim() : '';
+        let urlFinal = UPSELL_AGENDA_CHEIA_URL;
+        if (emailUser && urlFinal.startsWith('http')) {
+          urlFinal += (urlFinal.includes('?') ? '&' : '?') + 'email=' + encodeURIComponent(emailUser);
+        }
+        btn.href = urlFinal;
+      }
+      if (modal) modal.classList.remove('hidden');
+      history.pushState({ modal: true }, '', '#agenda-cheia');
+    }
+
+    function fecharModalUpsellAgenda(semHistorico = false) {
+      const modal = document.getElementById('modal-upsell-agenda-cheia');
+      if (modal) modal.classList.add('hidden');
+      if (!semHistorico && location.hash === '#agenda-cheia') history.back();
+    }
+
     const VIDEO_TUTORIAL_EMBED_URL = 'https://www.youtube.com/embed/vR8T05Q5YHY?rel=0&modestbranding=1&autoplay=1';
 
     function abrirModalVideoTutorial() {
@@ -2982,7 +3196,7 @@ Seguimos com o cronograma a todo vapor. Obrigado pela confiança em nosso trabal
         if (id === aba) { btn.className = "flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 font-bold border-b-2 border-blue-700 text-blue-700 bg-blue-50/60 transition"; section.classList.remove('hidden'); } 
         else { btn.className = "flex-1 py-3 flex flex-col sm:flex-row items-center justify-center gap-1 font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition"; section.classList.add('hidden'); }
       });
-      if (aba === 'lista') renderizarListaOrcamentos();
+      if (aba === 'lista') { renderizarListaOrcamentos(); atualizarVisibilidadeUpsellAgendaHistorico(); }
       if (aba === 'clientes') renderizarListaClientes(); 
       if (aba === 'financeiro') { renderizarListaClientes(); atualizarDashboardFinanceiro(); }
       const fabAudio = document.getElementById('fab-orcar-audio');
